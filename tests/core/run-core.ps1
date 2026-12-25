@@ -22,5 +22,13 @@ $inspector=Join-Path $b 'inspector_tests.exe'
 Write-Output "INSPECTOR_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $inspector -Algorithm SHA256).Hash.ToLowerInvariant())"
 $planner=Join-Path $b 'planner_tests.exe'
 Write-Output "PLANNER_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $planner -Algorithm SHA256).Hash.ToLowerInvariant())"
+$sim=Join-Path $b 'simulation_tests.exe'
+Write-Output "SIMULATION_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $sim -Algorithm SHA256).Hash.ToLowerInvariant())"
 $cmd=Get-Content -Raw (Join-Path $b 'compile_commands.json')
 if($cmd -notmatch '(?i)[/-]MT\b' -or $cmd -match '(?i)[/-]MDd?\b' -or $cmd -notmatch 'std:c\+\+23preview') { throw 'Language or CRT flag mismatch' }
+$noTests=Join-Path $env:RUNNER_TEMP 'thermion-no-tests'
+Checked cmake.exe @('-S','.','-B',$noTests,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_COMPILER=cl.exe','-DBUILD_TESTING=OFF')
+Checked cmake.exe @('--build',$noTests)
+$excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests' })
+if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
+Write-Output 'SIMULATION_EXCLUSION_PASS'
