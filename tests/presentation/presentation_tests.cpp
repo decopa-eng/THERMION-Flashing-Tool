@@ -85,9 +85,9 @@ int main(){
     // Integrated summaries are bounded, cannot create storage or boot success,
     // and a retired outcome cannot be silently replaced in the same operation.
     unsigned summary_denials=0;
-    for(unsigned n=0;n<8;++n){
+    for(unsigned summary_case=0;summary_case<8;++summary_case){
         p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);++z.sequence;
-        switch(n){
+        switch(summary_case){
         case 0:z.diagnostic=d::Diagnostic{d::LogState::complete,1,2,0,0};break;
         case 1:z.diagnostic=d::Diagnostic{d::LogState::complete,2,1,1,1};break;
         case 2:z.diagnostic=d::Diagnostic{d::LogState::unavailable,1,0,0,0};break;
