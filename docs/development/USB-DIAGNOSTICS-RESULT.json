@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "task": "P03-04",
+  "date": "2026-12-25",
+  "scope": "WINDOWS_HOST pure M15 USB diagnostic classifier and T02 mock integration; P03 scoped stage exit",
+  "testedCommit": "89c529a6a936815a0b0a246ffdd33497b066cf55",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/diagnostics/include/thermion/diagnostics/usb_diagnostics.hpp",
+      "blob": "4e3a8afaad3ff266a7a2c2f3167040e7f5377cb0"
+    },
+    {
+      "path": "src/diagnostics/usb_diagnostics.cpp",
+      "blob": "575f6729697a2e2a6a292124707421fde167c0ef"
+    },
+    {
+      "path": "tests/diagnostics/diagnostics_tests.cpp",
+      "blob": "b43c3cf4683ebb5d52239aba3881066d4c1ce8fc"
+    },
+    {
+      "path": "tools/check_diagnostics.cjs",
+      "blob": "7957b4ac69299d54b1dfbe87af4fd5cf2d0bb2fe"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "3c00ef28b5b5bfb4b0c39ade4fe65b1dcc1e2ca8"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "33a01bd7781be01982fe94d95f387958fe5268d7"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "3a673b113c5f76e9aefdb4403090ff5a85343c31"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "8a1b46af9d66aa3e84ae4b63c04465738c9b188b"
+    },
+    {
+      "path": "docs/development/USB-DIAGNOSTICS-V1.md",
+      "blob": "0b7d118e83bb00be427fdd106f5f7952bb47b33a"
+    }
+  ],
+  "hostRun": {
+    "id": 51827843234,
+    "conclusion": "success",
+    "linux": {
+      "job": 160229500367,
+      "releaseCtest": "10/10 PASS",
+      "sanitizerCtest": "10/10 PASS ASan/UBSan",
+      "testArtifactSha256": "8001a6e050984795dca49fe38fb25169b99bf0ee04c091d1fc36e944a08fd332",
+      "graphOn": {
+        "targets": 18,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 7,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160229500598,
+      "ctest": "10/10 PASS",
+      "testArtifactSha256": "73c3ff33d9330a6706d262cad75b4f4b0998ae4158449047be8ce53e6dac8772",
+      "graphOn": {
+        "targets": 19,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 8,
+        "mutantsRejected": 7
+      },
+      "nativeDeviceExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51827843187,
+    "job": 160229500550,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "enumCombinationsPerProfile": 7680,
+    "additional": "Focused absent/ambiguous/incomplete inventory, explicit driver/lock evidence, access denial/failure, timeout/cancel/removal/draining, identity mismatch, stale/invalid/contradictory observation. No physical readiness in any combination, pending I/O caution retained under stale and contradictory observations. Actual M03/M08 and M04 mock lifecycle integration with separate synthetic providers, no automatic open/reset, configured graph and prior suite regression."
+  },
+  "review": {
+    "method": "Same-agent source review, prior receipt readback and exact commit CI",
+    "corrections": [
+      "Reject contradictory inventory/access/driver and live generation combinations.",
+      "Preserve pending-I/O caution independently of stale or inconsistent finding."
+    ]
+  },
+  "claims": {
+    "F005": "Pure USB diagnosis and mock integration; native observation collection and actual Windows device validation pending.",
+    "A01": "Scoped host stage evidence only; P07-02 and P09-01 remain required."
+  },
+  "stageExit": {
+    "decision": "P03_WINDOWS_HOST_CLOSED_P04_HOST_MODEL_ADMITTED",
+    "previousReceiptsVerified": [
+      "P02-06",
+      "P03-01",
+      "P03-02",
+      "P03-03"
+    ],
+    "next": "P04-01",
+    "allowed": "Bounded typed ROM provider framing from admitted public contracts, synthetic fixtures only; subsequent tasks follow ledger.",
+    "denied": "No native port opening, physical reset/write, actual driver evidence, trusted physical permit or release acceptance inferred."
+  },
+  "limitations": "M15 has no native observation collector; driver/lock status must be independently established, generic errors not proof of lock or missing driver. Mock session and transport separate synthetic providers, not real end-to-end ROM protocol. Actual event pump, native cancellation and board qualification remain open. Diagnostic caution is not authority over resource lifetime. No feature/gate/release acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  }
+}

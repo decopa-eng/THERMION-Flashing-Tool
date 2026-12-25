@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "planRevision": "1.1",
-  "stageNext": "P03",
-  "taskNext": "P03-04",
+  "stageNext": "P04",
+  "taskNext": "P04-01",
   "tasks": [
     {
       "id": "P01-01",
@@ -488,8 +488,34 @@
     },
     {
       "id": "P03-04",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P03-04",
+          "stage": "P03",
+          "level": "WINDOWS_HOST",
+          "commit": "89c529a6a936815a0b0a246ffdd33497b066cf55",
+          "profile": "M15 C++23 diagnostic classifier and T02 mock integration; Windows Release, Linux Release and Linux ASan/UBSan",
+          "fixture": "tests/diagnostics/diagnostics_tests.cpp; tools/check_diagnostics.cjs; host run 51827843234; design run 51827843187; docs/development/USB-DIAGNOSTICS-RESULT.json",
+          "expected": "Windows host mock absent/locked port, driver, timeout and unknown-state reporting; no-auto-open/reset proof and scoped stage receipt",
+          "observed": "Three profiles 10/10 CTest each, 7680 enum combinations per profile and focused negatives, stale/contradictory observations and pending-I/O caution. M03/M08/M04 mock integration and no automatic open/reset. Both OSes graph ON/OFF and M15 guard passed; design 35/39/20 passed. Prior P03 receipts match.",
+          "result": "PASS",
+          "limitations": "F005 and A01 scoped host evidence only. No native observation collection or device access, real driver/lock proof, physical permit, actual protocol integration or final acceptance. P04 host model only.",
+          "artifactDigest": "73c3ff33d9330a6706d262cad75b4f4b0998ae4158449047be8ce53e6dac8772",
+          "evidencePath": "evidence/P03-04-diagnostics-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-03-session-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F005"
+          ],
+          "gateClaims": [
+            "A01"
+          ]
+        }
+      ],
       "blockers": []
     },
     {
