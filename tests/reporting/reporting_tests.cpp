@@ -42,6 +42,8 @@ struct Sink final:r::Sink{
     std::map<std::uint64_t,std::vector<std::byte>> saved;std::vector<std::byte> stage;
     r::Facts f{true,true,true,true,true};std::uint64_t key{};bool active{};
     Fault fault{};unsigned begins{},publishes{};
+    c::CancellationSource* cancel_on_publish{};
+    Witness* revoke_on_seal{};
     r::Facts facts()const noexcept override{return f;}
     r::Result<void> begin(std::uint64_t n,std::size_t cap)noexcept override{
         ++begins;if(active||saved.contains(n))return std::unexpected(r::Error::denied);
@@ -55,7 +57,7 @@ struct Sink final:r::Sink{
         if(fault==Fault::acl_lost)f.restricted=false;
         return n;
     }
-    r::Result<void> seal()noexcept override{if(fault==Fault::seal)return std::unexpected(r::Error::io);if(fault==Fault::corrupt_stage)stage[0]^=std::byte{1};return {};}
+    r::Result<void> seal()noexcept override{if(fault==Fault::seal)return std::unexpected(r::Error::io);if(fault==Fault::corrupt_stage)stage[0]^=std::byte{1};if(revoke_on_seal)revoke_on_seal->live=false;return {};}
     r::Result<std::size_t> staged_size()const noexcept override{return stage.size();}
     r::Result<std::size_t> read_staged(std::span<std::byte> s)noexcept override{
         if(s.size()!=stage.size())return std::unexpected(r::Error::io);
@@ -66,6 +68,7 @@ struct Sink final:r::Sink{
         ++publishes;if(fault==Fault::ack_only)return {};
         try{if(!saved.emplace(key,stage).second)return std::unexpected(r::Error::denied);}catch(...){return std::unexpected(r::Error::allocation);}
         if(fault==Fault::corrupt_committed)saved.at(key)[0]^=std::byte{1};
+        if(cancel_on_publish)(void)cancel_on_publish->request_cancel();
         if(fault==Fault::publish_lost)return std::unexpected(r::Error::io);
         return {};
     }
@@ -98,6 +101,7 @@ int main(){
     auto other=identity;++other.operation;reject(r::project(other,success,&src,witness,token),r::Error::invalid);
     const auto good=journal.data;
     journal.data[0]^=std::byte{1};snap=r::project(identity,success,&src,witness,token);CHECK(snap&&snap->storage()==r::Storage::unknown&&snap->journal_state()==r::JournalState::unreadable);
+    snap=r::project(identity,{r::Storage::blocked,r::Boot::not_tested,1},&src,witness,token);CHECK(snap&&snap->storage()==r::Storage::unknown&&snap->journal_state()==r::JournalState::unreadable);
     journal.data=good;witness.live=false;snap=r::project(identity,success,&src,witness,token);CHECK(snap&&snap->storage()==r::Storage::unknown&&snap->boot()==r::Boot::unknown);witness.live=true;
     snap=r::project(identity,{r::Storage::no_write_verified,r::Boot::not_tested,0},nullptr,witness,token);CHECK(snap&&snap->storage()==r::Storage::no_write_verified&&snap->journal_state()==r::JournalState::not_supplied);
     reject(r::project(identity,{r::Storage::blocked,r::Boot::observed,0},nullptr,witness,token),r::Error::invalid);
@@ -134,6 +138,14 @@ int main(){
     }
     sink.f={true,true,true,true,true};clock.t=100;reject(r::export_local(*entry,witness.expected,witness,sink,clock,token),r::Error::denied);
     clock.t=1;auto wrong=witness.expected;wrong.digest[0]^=std::byte{1};reject(r::export_local(*entry,wrong,witness,sink,clock,token),r::Error::denied);
+    const auto late_row=history.at(20);CHECK(late_row);witness.expected=approval(*late_row);clock.t=1;
+    const auto publishes=sink.publishes;sink.revoke_on_seal=&witness;
+    CHECK(!r::export_local(*late_row,witness.expected,witness,sink,clock,token)&&sink.publishes==publishes&&!sink.active);
+    sink.revoke_on_seal=nullptr;witness.live=true;
+    auto late_cancel=c::CancellationSource::create();CHECK(late_cancel);sink.cancel_on_publish=&*late_cancel;clock.t=1;
+    reject(r::export_local(*late_row,witness.expected,witness,sink,clock,late_cancel->token()),r::Error::uncertain);
+    CHECK(sink.saved.contains(late_row->sequence())&&sink.saved.at(1)==retained&&!sink.active);
+    sink.cancel_on_publish=nullptr;
     CHECK(cancel->request_cancel());reject(r::project(identity,success,&src,witness,token),r::Error::cancelled);reject(r::export_local(*entry,witness.expected,witness,sink,clock,token),r::Error::cancelled);
-    std::cout<<"P05_02_REPORTING_PASS storage_denials=31 fault_cases="<<faults<<" history_cap="<<r::history_cap<<" canonical_redaction=1\n";
+    std::cout<<"P05_02_REPORTING_PASS storage_denials=31 fault_cases="<<faults<<" history_cap="<<r::history_cap<<" canonical_redaction=1 late_revocation=1 late_cancel=1\n";
 }

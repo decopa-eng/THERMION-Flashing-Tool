@@ -31,7 +31,7 @@ Result<Snapshot> project(Identity identity,Observation o,const JournalSource* sr
     const bool accepted=witness.accept(identity,o,src?&src->binding:nullptr);
     if(token.cancelled())return std::unexpected(Error::cancelled);
     if(!accepted||(o.storage==Storage::flash_verified&&j!=JournalState::complete)||
-       (o.storage==Storage::no_write_verified&&src)||(o.storage==Storage::blocked&&(steps||pending))){
+       (o.storage==Storage::no_write_verified&&src)||(o.storage==Storage::blocked&&(steps||pending||j==JournalState::unreadable))){
         o.storage=Storage::unknown;o.boot=Boot::unknown;
     }
     return Snapshot(o.storage,o.boot,j,o.planned_steps,steps,pending);
