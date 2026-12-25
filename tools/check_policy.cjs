@@ -9,5 +9,5 @@ for(const [name,expected] of [["Prerequisite",a.flow.requiredPrerequisites],["St
 const allow=new Set(["thermion/core/core.hpp","thermion/policy/planning_facts.hpp","thermion/policy/permit.hpp","array","memory","span","algorithm","limits"]);
 for(const s of [h,c]){const inc=[...s.matchAll(/^\s*#\s*include\s*<([^>]+)>\s*$/gm)].map(m=>m[1]);if(inc.some(x=>!allow.has(x))||(s.match(/^\s*#\s*include\b/gm)||[]).length!==inc.length)throw Error("M09 include boundary");}
 if(!cm.includes("target_link_libraries(thermion_policy PUBLIC thermion_policy_contract thermion_core)")||!cm.includes("add_library(thermion_policy STATIC src/compatibility_policy/permit.cpp)"))throw Error("M09 target boundary");
-if(!h.includes("struct Qualification")||!h.includes("accept_live(const Binding&)")||!c.includes("qualified(b)")||!c.includes("original_token_.cancelled()")||!c.includes("verifier_.accept_live(binding_)"))throw Error("M09 typed qualification boundary");
+if(!h.includes("struct Qualification")||!h.includes("accept_live(const Binding&)")||!h.includes("accept_boot_observation(const GuardReceipt&)")||!c.includes("qualified(b)")||!c.includes("original_token_.cancelled()")||!c.includes("verifier_.accept_live(binding_)"))throw Error("M09 typed qualification boundary");
 console.log("M09_BOUNDARY_PASS 45 edges and 14 prerequisites match frozen architecture; host model only");

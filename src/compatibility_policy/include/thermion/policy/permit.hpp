@@ -55,6 +55,9 @@ class ModelVerifier {
 public:
     virtual ~ModelVerifier()=default;
     [[nodiscard]] virtual bool accept_live(const Binding&)const noexcept=0;
+    // Observation-only new generation; historic ROM qualification is not a
+    // claim that application firmware is currently in ROM mode.
+    [[nodiscard]] virtual bool accept_boot_observation(const GuardReceipt&)const noexcept=0;
     [[nodiscard]] virtual bool accept(const Receipt&)const noexcept=0;
     [[nodiscard]] virtual bool accept(const GuardReceipt&)const noexcept=0;
 };

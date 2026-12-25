@@ -15,6 +15,8 @@ public:
     bool enabled=true, revoke_during_receipt=false;
     mutable bool live_ok=true;
     std::uint64_t min_generation=0;
+    bool observation_ok=true;
+    bool accept_boot_observation(const GuardReceipt& r)const noexcept override{return observation_ok&&r.binding.generation>=min_generation;}
     bool accept_live(const Binding& b)const noexcept override{return live_ok&&b.generation>=min_generation;}
     bool accept(const Receipt& r)const noexcept override{if(revoke_during_receipt)live_ok=false;return enabled&&r.serial==100+static_cast<unsigned>(r.kind);}
     bool accept(const GuardReceipt& r)const noexcept override{return enabled&&r.serial==1000+static_cast<unsigned>(r.kind);}
@@ -80,9 +82,9 @@ void positive(Oracle& v,const core::CancellationToken& c){
     reject(m->issue_boot(proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),11,c),Error::wrong_state);
     CHECK(m->reset(*boot,proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),12,c));
     reject(m->reset(*boot,proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),12,c),Error::wrong_state);
-    auto fresh=b;fresh.generation++;v.min_generation=fresh.generation;
+    auto fresh=b;fresh.generation++;v.min_generation=fresh.generation;v.live_ok=false;
     step(*m,fresh,Event::observed_expected_boot,c,13);CHECK(m->boot_observed());
-    step(*m,fresh,Event::finish,c,14);CHECK(m->storage()==Storage::flash_verified);v.min_generation=0;
+    step(*m,fresh,Event::finish,c,14);CHECK(m->storage()==Storage::flash_verified);v.min_generation=0;v.live_ok=true;
     const auto z=binding(0);auto zero=backup(z,v,c);
     reject(zero->arm(receipts(z),1,c),Error::wrong_state);
     step(*zero,z,Event::already_matches,c);CHECK(zero->storage()==Storage::no_write_verified);
@@ -189,6 +191,14 @@ void qualification_tests(Oracle& v,const core::CancellationToken& c){
         auto p=m->issue_boot(r,4,c);CHECK(p);CHECK(m->reset(*p,r,5,c));
         reject(m->advance(Event::observed_expected_boot,proof(z,Guard::bounded_new_generation_expected_identity,State::BOOT_OBSERVING,Event::observed_expected_boot),6,c),Error::evidence);
         CHECK(m->state()==State::RECOVERY_REQUIRED&&!m->boot_observed()&&m->storage()==Storage::no_write_verified);
+    }
+    {
+        const auto z=binding(0);auto m=backup(z,v,c);step(*m,z,Event::already_matches,c,2);step(*m,z,Event::request_boot,c,3);
+        auto r=proof(z,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset);
+        auto p=m->issue_boot(r,4,c);CHECK(p);CHECK(m->reset(*p,r,5,c));
+        auto fresh=z;++fresh.generation;v.observation_ok=false;
+        reject(m->advance(Event::observed_expected_boot,proof(fresh,Guard::bounded_new_generation_expected_identity,State::BOOT_OBSERVING,Event::observed_expected_boot),6,c),Error::evidence);
+        CHECK(m->state()==State::RECOVERY_REQUIRED&&!m->boot_observed());v.observation_ok=true;
     }
     std::cout<<"P04_04_QUALIFICATION_PASS invalid_snapshots="<<denied<<" revoked_prerequisites=14 original_token=1\n";
 }

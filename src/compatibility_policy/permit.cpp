@@ -99,7 +99,7 @@ Result<void> ModelPolicy::time(core::Tick now,const core::CancellationToken& c)n
     }
     // After reset the old lease is retired. The observation guard alone may
     // admit a fresh generation; never require or revive the old live lease.
-    if(state_!=State::BOOT_OBSERVING&&!verifier_.accept_live(binding_)){revoke();return std::unexpected(Error::evidence);}
+    if(state_!=State::BOOT_OBSERVING&&state_!=State::BOOT_OBSERVED&&!verifier_.accept_live(binding_)){revoke();return std::unexpected(Error::evidence);}
     if(c.cancelled()||original_token_.cancelled()){revoke();return std::unexpected(Error::cancelled);}
     return {};
 }
@@ -123,7 +123,7 @@ bool ModelPolicy::guard(const GuardReceipt& r,Guard kind,Event event,core::Tick 
         auto expected=binding_;if(r.binding.generation<=expected.generation)return false;
         expected.generation=r.binding.generation;if(r.binding!=expected)return false;
     }else if(r.binding!=binding_)return false;
-    return verifier_.accept(r)&&(!fresh||verifier_.accept_live(r.binding));
+    return verifier_.accept(r)&&(!fresh||verifier_.accept_boot_observation(r));
 }
 Result<void> ModelPolicy::advance(Event e,const GuardReceipt& r,core::Tick now,const core::CancellationToken& c)noexcept{
     // Cleanup and explicit new-recovery routing are allowed after retirement, never rearm this instance.

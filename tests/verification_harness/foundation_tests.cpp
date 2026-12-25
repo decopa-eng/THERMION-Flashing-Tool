@@ -71,6 +71,7 @@ public:
     bool snapshot_ok{},before_ok{},reconciled{},whole_ok{},live{true};
     std::uint32_t current{};
     bool accept_live(const p::Binding& b)const noexcept override{return live&&b==bound;}
+    bool accept_boot_observation(const p::GuardReceipt&)const noexcept override{return false;}
     bool accept(const p::Receipt& r)const noexcept override{
         if(!live||!snapshot_ok||r.binding!=bound)return false;
         if(r.kind==p::Prerequisite::current_before_image_matches||r.kind==p::Prerequisite::journal_intent_durable)
