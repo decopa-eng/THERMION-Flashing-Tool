@@ -18,7 +18,7 @@ on:
       - 'tools/check_diagnostics.cjs'
       - 'tools/check_rom.cjs'
       - 'tools/check_optimization.cjs'
-      - 'research-fixtures/stub_reference_probe.py'
+      - 'tools/check_package.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -37,7 +37,7 @@ on:
       - 'tools/check_diagnostics.cjs'
       - 'tools/check_rom.cjs'
       - 'tools/check_optimization.cjs'
-      - 'research-fixtures/stub_reference_probe.py'
+      - 'tools/check_package.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -63,7 +63,7 @@ jobs:
           node tools/check_diagnostics.cjs
           node tools/check_rom.cjs
           node tools/check_optimization.cjs
-          python3 research-fixtures/stub_reference_probe.py
+          node tools/check_package.cjs
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
@@ -73,8 +73,9 @@ jobs:
           node tools/check_foundation.cjs build ON
           cmake --build build --verbose
           ctest --test-dir build -V --output-on-failure
-          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests build/foundation_tests build/discovery_tests build/transport_tests build/session_tests build/diagnostics_tests build/rom_tests build/optimization_tests
+          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests build/foundation_tests build/discovery_tests build/transport_tests build/session_tests build/diagnostics_tests build/rom_tests build/optimization_tests build/package_tests
           python3 tests/flash_protocol/verify_compression.py build/optimization_tests
+          python3 tests/package_intake/verify_sha.py build/package_tests
           cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
           node tools/check_foundation.cjs build/no-tests OFF
           cmake --build build/no-tests
@@ -89,6 +90,7 @@ jobs:
           test ! -e build/no-tests/diagnostics_tests
           test ! -e build/no-tests/rom_tests
           test ! -e build/no-tests/optimization_tests
+          test ! -e build/no-tests/package_tests
           test -z "$(find build/no-tests -type f -name '*thermion_simulation*' -print)"
           test -z "$(find build/no-tests -type f -name 'simulation_tests*' -print)"
       - name: Sanitized host tests
@@ -128,5 +130,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'ROM boundary check failed' }
           node tools/check_optimization.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Optimization boundary check failed' }
+          node tools/check_package.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Package boundary check failed' }
       - shell: cmd
         run: call tests\core\run-core.cmd
