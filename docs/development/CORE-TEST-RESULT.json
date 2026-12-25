@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "task": "P02-01",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL actual core implementation only",
+  "testedCommit": "46f09d136e3ccff225970d0d3473c7022975a120",
+  "sourceBlobs": [
+    {
+      "path": "src/core/include/thermion/core/core.hpp",
+      "blob": "76cafc1d007838fa0e8bd746df2e32ea26013371"
+    },
+    {
+      "path": "tests/core/core_tests.cpp",
+      "blob": "f9cf51a6e65e26550be1c27b26889cc69b30c55a"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "ee1aef62ec7b5670f8555592e7fd792098038a29"
+    },
+    {
+      "path": "tools/check_core.cjs",
+      "blob": "12dc0ea1cc44b99cc29f0221d1095cd30add5de8"
+    },
+    {
+      "path": "tests/core/run-core.cmd",
+      "blob": "93f6d849649f37c0373427edcea080746d80318f"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "adb3044e1ca45064e73dde4ea289335964efc325"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "41f71a36dd677ce81c95a95864dd79ef40f925c8"
+    },
+    {
+      "path": "docs/development/CORE-V1.md",
+      "blob": "a7136259bc343f775417b40700c50754e0db33cf"
+    }
+  ],
+  "hostRun": {
+    "id": 51817986458,
+    "conclusion": "success",
+    "linux": {
+      "job": 160198068029,
+      "runner": "ubuntu-24.04",
+      "compiler": "GNU 13.3.0",
+      "cplusplus": 202100,
+      "cmake": "3.31.6",
+      "releaseCtest": "1/1 PASS",
+      "sanitizerCtest": "1/1 PASS ASan/UBSan/leak detection",
+      "testArtifactSha256": "d0c0d7e6f55c5c6cf14b61e639ebaff5052f79d73c2edc1aa22d437b90fb41b0",
+      "boundaryPassed": true,
+      "noTestsBuildPassed": true
+    },
+    "windows": {
+      "job": 160198068307,
+      "runner": "windows-2022",
+      "image": "20261213.394.1",
+      "compiler": "MSVC 19.44.35230.0",
+      "toolset": "14.44.35207",
+      "sdk": "10.0.26100.0",
+      "ucrt": "10.0.26100.0",
+      "cplusplus": 202302,
+      "exactPriorToolHashesMatched": 4,
+      "crt": "/MT",
+      "language": "/std:c++23preview",
+      "ctest": "1/1 PASS",
+      "testArtifactSha256": "30c5c187cc247ed1f9fff2fd3811ca350308d02d12df3291bd0ac95b59b209da",
+      "boundaryPassed": true
+    }
+  },
+  "designRun": {
+    "id": 51817986440,
+    "job": 160198068244,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "testCoverage": {
+    "groupsPerProfile": 6,
+    "profilesExecuted": 3,
+    "arithmeticOperandPairsPerProfile": 65536,
+    "arithmeticOperationsPerPair": 3,
+    "alignmentOperandPairsPerProfile": 65536,
+    "alignmentOperationsPerPair": 2,
+    "rangeTriplesPerProfile": 5508,
+    "additional": "64-bit extremes, narrowing, empty/touching/overlap ranges, noncopyable and no-rvalue-view contracts, cap and copy isolation, cancel token lifetime/move/cross-thread, expiry, overflow and backward clock samples",
+    "warningLines": 0,
+    "errorLines": 0
+  },
+  "review": {
+    "method": "Same-agent source/contract review, readback and actual CI log review",
+    "corrections": [
+      "Exclude cv-qualified and bool arithmetic template parameters, negative compile-time assertions",
+      "Check immediate deadline creation before dereference",
+      "Remove stale README status and route"
+    ],
+    "limits": "No allocation-failure injection, full language conformance, exhaustive concurrency or ThreadSanitizer. Caller enforces span validity, cap, clock domain and serialized cursor. Cancellation cooperative, not I/O completion. Boundary guard narrow; full graph enforcement P02-06. Test binaries not product artifacts."
+  },
+  "admission": {
+    "featurePass": false,
+    "gatePass": false,
+    "hardware": false,
+    "release": false
+  },
+  "next": "P02-02"
+}

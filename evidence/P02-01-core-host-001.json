@@ -1,0 +1,20 @@
+{
+  "task": "P02-01",
+  "stage": "P02",
+  "level": "HOST_MODEL",
+  "commit": "46f09d136e3ccff225970d0d3473c7022975a120",
+  "profile": "M01 v1 pure C++23 subset; MSVC 19.44.35230 SDK 26100 exact prior tool hashes; GCC 13.3.0 Release and ASan/UBSan",
+  "fixture": "tests/core/core_tests.cpp; tools/check_core.cjs; host run 51817986458, design run 51817986440; docs/development/CORE-TEST-RESULT.json",
+  "expected": "Typed bounded core contracts, host builds, bounds/overflow/lifetime tests and dependency boundary checks",
+  "observed": "Three CTest executions passed 1/1 and six internal groups each. Per profile 65536 arithmetic pairs, 65536 alignment pairs, 5508 range triples plus ownership/cancellation/clock tests; four Windows tool hashes match P01-02. Header/link guard and Linux test-disabled build passed. Design 35/39/20 checks passed.",
+  "result": "PASS",
+  "limitations": "Scoped core only, no allocator fault injection, exhaustive concurrency or full module graph verification. No hardware/real permissions, feature/gate acceptance or product release. Test EXE digest observed from CI.",
+  "artifactDigest": "30c5c187cc247ed1f9fff2fd3811ca350308d02d12df3291bd0ac95b59b209da",
+  "evidencePath": "evidence/P02-01-core-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P01-07-research-exit-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}
