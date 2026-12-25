@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P01",
-  "taskNext": "P01-02",
+  "taskNext": "P01-03",
   "tasks": [
     {
       "id": "P01-01",
@@ -31,8 +31,29 @@
     },
     {
       "id": "P01-02",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P01-02",
+          "stage": "P01",
+          "level": "WINDOWS_HOST",
+          "commit": "8224bb106a469b7a7d3fe944551d56f9136f6b18",
+          "profile": "MSVC 19.44.35230.0 x64, v143 14.44.35207, SDK/UCRT 10.0.26100.0, CMake 3.31.6, Ninja 1.13.2, Windows Server 2022 runner image 20261213.394.1",
+          "fixture": "research-fixtures/toolchain; run 51812867275 job 160181715539; docs/research/TOOLCHAIN-PROFILE.json",
+          "expected": "C++23 subset compile/link/run, static CRT, x64 PE mitigations, system-only direct imports and exact profile",
+          "observed": "CTest 1/1, CNG SHA-256 known answer, Direct2D/DirectWrite/OLE/empty SetupAPI, PE32+ x64 0xC160 required 0x4160, seven system direct imports, /MT confirmed, zero warning/error lines; synthetic EXE 154624 bytes. Two earlier failures preserved.",
+          "result": "PASS",
+          "limitations": "Scoped tested development baseline only. C++23 preview subset, no full conformance; stable C++23 14.52+ requalification candidate, exact local licensing/redistribution, clean Windows 11, actual product dependency/resource/reproducibility and physical tests remain open. No application or feature acceptance.",
+          "artifactDigest": "0b96dfd9b04ef66f627936aea8809bf7ef78f940c29e8c4905943adeedb47ed9",
+          "evidencePath": "evidence/P01-02-toolchain-probe-001.json",
+          "dependencyEvidence": [
+            "evidence/P01-01-source-register-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
