@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "task": "P02-04",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL T01 synthetic flash and scripted wire only",
+  "testedCommit": "4b5a70d3f27ab634f7b286f0e2f4c1e1aef57636",
+  "sourceBlobs": [
+    {
+      "path": "tests/simulation/include/thermion/simulation/simulator.hpp",
+      "blob": "554713943fd4f41a318358be95d71dc0e5363ecb"
+    },
+    {
+      "path": "tests/simulation/simulator.cpp",
+      "blob": "cc725d2a6a3ae483dbc498fd055975f7e80feead"
+    },
+    {
+      "path": "tests/simulation/simulation_tests.cpp",
+      "blob": "70b48b141989797e112f8fc1926838195d57a50a"
+    },
+    {
+      "path": "tools/check_simulation.cjs",
+      "blob": "1aa44890bbae210d937d737a22223e44a098c3fd"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "d20195dac42b08e8aa4f5b7a6cea37bb67dae1d9"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "9c09b4d82d9a1588e04fcbc1ff6180badc34810f"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "39160458d26349aed4c62eb2e9a1ca3a6cfa3cfd"
+    },
+    {
+      "path": "docs/development/SIMULATION-V1.md",
+      "blob": "c5a65a0698209bd17836a67e7d41f9a5afd525d9"
+    }
+  ],
+  "hostRun": {
+    "id": 51821327484,
+    "conclusion": "success",
+    "linux": {
+      "job": 160208726881,
+      "releaseCtest": "4/4 PASS",
+      "sanitizerCtest": "4/4 PASS ASan/UBSan",
+      "testArtifactSha256": "c004bab3f46466e8f80a2e1c94240394023813e7149447856f7bed3cbbb318d2",
+      "testDisabledBuildExclusion": true
+    },
+    "windows": {
+      "job": 160208726635,
+      "ctest": "4/4 PASS",
+      "testArtifactSha256": "b1947118ad8138b348cfbdfc3b6a71df7c12ea705e2fb825ab609fa1345298a8",
+      "testDisabledBuildExclusion": true
+    }
+  },
+  "designRun": {
+    "id": 51821327485,
+    "job": 160208726954,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "bitTransitionPairsPerProfile": 65536,
+    "faultMatrixPerProfile": 18,
+    "seededCasesPerProfile": 64,
+    "fullGeometryBytes": 4194304,
+    "fullGeometryReadbacksPerProfile": 2,
+    "additional": "Aligned erase and page limits, 0-to-1 rejection, invalid/cancelled requests do not consume faults, stale and foreign flash/wire sessions, corrupt read, delayed fragmented wire, mismatched request, dropped response, reconnect, clock overflow. M01/M05/M10 regression and T01 source/link boundary checks."
+  },
+  "review": "Wire owner identity binding, exhaustive one-byte transition cases, independent 4 MiB comparisons after false ACK and actual model erase, Windows and Linux test-disabled exclusion.",
+  "claims": {
+    "F067": "Test-only synthetic flash and scripted transport; actual adapter integration pending",
+    "F068": "Deterministic fault schedule and seeded synthetic scenarios",
+    "A13": "T01 host fixture and release-exclusion evidence; full release composition pending"
+  },
+  "limitations": "Not a full ESP32-C3 emulator or actual ROM/stub wire encoding. Simulated prefixes and logical timing are not physical failure behavior. M04/M07/M08 adapters and full product composition/exclusion remain open. No physical activity, permit or final feature/gate acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P02-05"
+}

@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
 Status: P01_RESEARCH_CLOSED / P02_HOST_IMPLEMENTATION_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 10/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 11/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -11,7 +11,9 @@ P02-02 M05 static image and partition inspector v1 implemented and scoped HOST_M
 
 P02-03 M10 planner v1 scoped HOST_MODEL PASS. [Contract](docs/development/SECTOR-PLANNER-V1.md), [test result](docs/development/SECTOR-PLANNER-TEST-RESULT.json), [receipt](evidence/P02-03-planner-host-001.json). Exact code commit 31509f8ddcffccaba31a1890826c61e4a113a8a6; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51820476328) passed Windows/Linux Release and Linux ASan/UBSan (3/3 CTest each), 24 seeded cases per profile and deterministic full geometry/variant checks. [Design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51820476354) passed. Configuration preservation rejects unsupported schema; positive qualified variant remains open. M09 descriptive facts only, no authority or physical operation.
 
-Next ready **P02-04 — Simulated flash and transport (T01)**. Deterministic test-only device model, faults, virtual clock and reconnect behavior; no real target access. P02-05 permit/state and P02-06 integration follow. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
+P02-04 T01 test-only simulation scoped HOST_MODEL PASS. [Contract](docs/development/SIMULATION-V1.md), [test result](docs/development/SIMULATION-TEST-RESULT.json), [receipt](evidence/P02-04-simulation-host-001.json). Exact code commit 4b5a70d3f27ab634f7b286f0e2f4c1e1aef57636; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51821327484) Windows/Linux Release and Linux ASan/UBSan 4/4 each; 65536 bit transition pairs, 18 fault matrix cases, 64 seeded cases per profile, two full 4 MiB comparisons per profile. Windows/Linux test-disabled exclusion passed; [design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51821327485) passed. No real transport, physical operation or authority.
+
+Next ready **P02-05 — Permit and state contracts (M09)**. Opaque evidence-bound permits, all 14 prerequisites, lease/plan binding and revocation; fake evidence only. P02-06 integration follows. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 
