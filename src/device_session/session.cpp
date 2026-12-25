@@ -56,6 +56,7 @@ Result<void> Broker::check(const Lease& l,core::Tick now,const core::Cancellatio
     if(now>=active_->expires){invalidate();return std::unexpected(Error::expired);}
     if(!tracker_.current(active_->candidate)){invalidate();return std::unexpected(Error::stale);}
     if(!verifier_.accept(*active_)){invalidate();return std::unexpected(Error::denied);}
+    if(!tracker_.current(active_->candidate)){invalidate();return std::unexpected(Error::stale);}
     if(token.cancelled()||session_token_.cancelled()){invalidate();return std::unexpected(Error::cancelled);}
     return {};
 }

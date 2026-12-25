@@ -38,7 +38,11 @@ public:
 class Oracle final:public ModelVerifier{
 public:
     bool open_ok=true,boot_ok=true;
-    bool accept(const OpenEvidence&)const noexcept override{return open_ok;}
+    discovery::Tracker* invalidate_on_open_check{};
+    bool accept(const OpenEvidence&)const noexcept override{
+        if(invalidate_on_open_check)invalidate_on_open_check->invalidate();
+        return open_ok;
+    }
     bool accept(const BootEvidence&)const noexcept override{return boot_ok;}
 };
 struct Fixture{
@@ -166,6 +170,12 @@ int main(){
         reject(f.broker->acquire(e,1,f.source.token()),Error::denied);CHECK(f.trace.opens==0);
         e=f.evidence();e.expected.security=protocol::Security::restricted;
         reject(f.broker->acquire(e,1,f.source.token()),Error::denied);CHECK(f.trace.opens==0);
+    }
+    {
+        Fixture f;auto e=f.evidence();auto l=f.broker->acquire(e,1,f.source.token());CHECK(l);
+        const auto reads=f.trace.reads;f.oracle.invalidate_on_open_check=&f.tracker;
+        reject(f.broker->inspect(*l,2,f.source.token()),Error::stale);
+        CHECK(f.trace.reads==reads&&f.trace.closes==1&&!f.broker->locked());
     }
     std::cout<<"P03_03_SESSION_PASS masks="<<masks<<" identity_negatives=7 native_not_called=1\n";
 }

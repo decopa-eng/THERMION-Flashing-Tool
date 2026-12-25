@@ -1,5 +1,5 @@
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const fs=require("node:fs"),path=require("node:path"),root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8").replace(/\r\n/g,"\n");
 const files=["src/device_session/include/thermion/session/session.hpp","src/device_session/session.cpp","src/flash_protocol/include/thermion/protocol/session_model.hpp"];
 const a=JSON.parse(read("docs/ARCHITECTURE.json")),m=a.modules.find(x=>x.id==="M08"),p=a.modules.find(x=>x.id==="M07");
 if(JSON.stringify(m.deps)!=='["M01","M03","M07"]'||JSON.stringify(p.deps)!=='["M01","M04"]')throw Error("session graph");
