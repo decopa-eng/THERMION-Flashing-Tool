@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "1.0",
+  "revision": "1.1",
   "architecture": {
     "revision": "1.1",
     "schema": 2,
@@ -27,7 +27,9 @@
     "noSafetyWaivers": true,
     "sourceOfTruth": "docs/WORKFLOW.json",
     "priority": "lowest numbered ready stage, then task ID; blocked tasks defer only explicit dependants, retain evidence and unblock when possible",
-    "partialBrandTask": "P05-06 may remain blocked at P05 exit; P06-04 requires it; no release without exact asset"
+    "partialBrandTask": "P05-06 may remain blocked at P05 exit; P06-04 requires it; no release without exact asset",
+    "receiptDependencyBinding": "Each PASS binds latest direct task and stage-exit receipts. Changing upstream evidence invalidates affected downstream PASS until fresh verification; preserve history. No stale accepted release.",
+    "externalHistory": "External records are append-only scoped events. RECORDED is not a live device permit; current scope, identity, isolation and validity require human/agent review immediately before active work. Historical PASS retains the exact event references; later revocation blocks new work, not historical observations."
   },
   "stages": [
     {
@@ -1128,7 +1130,7 @@
       "features": [],
       "level": "ISOLATED_TARGET_RECOVERY",
       "work": "Separate safe reset approval and expected boot identity; observe bounded logs, no energized load test; decline is explicit not tested.",
-      "exit": "Expected boot observation or explicit skipped/unknown disposition; no physical functional claim.",
+      "exit": "Expected boot observation or explicit skipped/unknown disposition; no physical functional claim. A skipped or unknown boot cannot claim F037 or A09 final acceptance; a subsequent separately authorized successful observation is required.",
       "modules": [],
       "gates": [],
       "requiresExternal": [
@@ -1165,7 +1167,7 @@
       "features": [],
       "level": "RELEASE",
       "work": "Review all 69 feature contracts with their primary and necessary supplementary profile receipts; physical function not inferred from flash/boot.",
-      "exit": "Reviewed per-feature and per-gate candidate acceptance matrix with evidence references and all unmet obligations; no final ledger PASS yet.",
+      "exit": "Reviewed per-feature and per-gate candidate acceptance matrix with evidence references and all unmet obligations; no final ledger PASS yet. Explicit per-route claims and complete latest evidence; absence or skipped observation remains open.",
       "modules": [],
       "gates": [],
       "requiresExternal": [],
@@ -1232,14 +1234,18 @@
       "result",
       "limitations",
       "artifactDigest",
-      "evidencePath"
+      "evidencePath",
+      "dependencyEvidence",
+      "externalEvidence",
+      "featureClaims",
+      "gateClaims"
     ],
     "results": [
       "PASS",
       "FAIL",
       "BLOCKED"
     ],
-    "note": "PASS is a scoped receipt only; actual artifact and evidence review required. Public records redacted; private physical evidence kept local with sanitized owner-authorized receipt. No physical authorization inferred from CI. A latest FAIL/BLOCKED receipt cannot be masked by an older PASS. A receipt path is unique, its public JSON payload exactly matches the ledger object; artifactDigest identifies the tested artifact, not the receipt itself."
+    "note": "PASS is a scoped receipt only; actual artifact and evidence review required. Public records redacted; private physical evidence kept local with sanitized owner-authorized receipt. No physical authorization inferred from CI. A latest FAIL/BLOCKED receipt cannot be masked by an older PASS. A receipt path is unique, its public JSON payload exactly matches the ledger object; artifactDigest identifies the tested artifact, not the receipt itself. Dependency and authorization references and feature/gate claims are explicit arrays; latest task receipt binds exact current prerequisites. These are structural assertions only and require actual evidence review."
   },
   "acceptance": {
     "featureIds": [
@@ -1492,7 +1498,8 @@
         "primary": "P04-02",
         "supplementary": [
           "P09-01",
-          "P07-02"
+          "P07-02",
+          "P08-02"
         ]
       },
       {
@@ -1500,7 +1507,8 @@
         "primary": "P04-02",
         "supplementary": [
           "P09-01",
-          "P07-02"
+          "P07-02",
+          "P08-02"
         ]
       },
       {
@@ -1616,7 +1624,8 @@
         "primary": "P04-09",
         "supplementary": [
           "P09-01",
-          "P08-04"
+          "P08-04",
+          "P08-03"
         ]
       },
       {
@@ -1926,7 +1935,8 @@
         "required": [
           "P09-01",
           "P04-07",
-          "P08-04"
+          "P08-04",
+          "P08-03"
         ]
       },
       {
@@ -1962,6 +1972,6 @@
         ]
       }
     ],
-    "evidenceRule": "Final ledger rows reference evidencePath strings of latest PASS receipts for primary and all required supplementary tasks. Aggregate receipt must explicitly demonstrate the relevant feature/gate contract; references alone do not prove it. Incomplete or disabled selected capability remains unaccepted."
+    "evidenceRule": "Final ledger rows reference evidencePath strings of latest PASS receipts for primary and all required supplementary tasks. Aggregate receipt must explicitly demonstrate the relevant feature/gate contract; references alone do not prove it. Incomplete or disabled selected capability remains unaccepted. Each required receipt must explicitly claim the relevant feature or gate; no blanket transfer of acceptance from aggregate task receipts."
   }
 }

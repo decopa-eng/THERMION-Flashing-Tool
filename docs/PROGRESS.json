@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "planRevision": "1.0",
+  "planRevision": "1.1",
   "stageNext": "P01",
   "taskNext": "P01-01",
   "tasks": [
