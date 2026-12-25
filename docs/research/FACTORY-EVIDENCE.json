@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "task": "P01-04",
+  "date": "2026-12-25",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "sourceRegisterBlob": "a27c34b06fed7f237297cdb6eda32cc5f9b69978",
+  "baseline": "84c3f2f1aaec6ff72cc25e74aa12abd5c1d9d153",
+  "scope": "DESIGN local static package recheck; no product or physical acceptance",
+  "localEvidence": {
+    "outerBytes": 28984627,
+    "outerSha256": "e0a51b80fba2af2ee82b10e599f02e2eb200c94690cda4a68a1c0d4e617b3c5f",
+    "innerBytes": 26347401,
+    "innerSha256": "fea2369c00fc27dba2de8ee55a8637642a85b0a555479dba6a99db4b146f2c75",
+    "crcPassed": 2,
+    "configSha256": "6cd23d86b7dc52d35f068ba75a7e779fbc6df2794c4a623cf420f7d56efe6536",
+    "configEncoding": "gb18030 (UTF-8 decoding rejected)",
+    "roles": [
+      {
+        "role": "bootloader",
+        "file": "panda_breath_bootloader_2025_11_28.bin",
+        "offset": 0,
+        "bytes": 21648,
+        "sha256": "d4321f3f93aac5205c59d49901d9c6f745481a8f7d05a34a1457e9e8ff4ae29a",
+        "sectorStart": 0,
+        "sectorEnd": 24576
+      },
+      {
+        "role": "partition",
+        "file": "panda_breath_partition-table_2025_11_28.bin",
+        "offset": 32768,
+        "bytes": 3072,
+        "sha256": "44a9e7571711282ceae73a5210ca53483080bab41e0229ad3b0c467e93254a92",
+        "sectorStart": 32768,
+        "sectorEnd": 36864
+      },
+      {
+        "role": "nvs",
+        "file": "panda_breath_nvs_2025_11_28.bin",
+        "offset": 36864,
+        "bytes": 20480,
+        "sha256": "1f55ffcddc1fce4d4ab43d09da1f8e58730a19bf3aadd78331c3eaaa8b9b4410",
+        "sectorStart": 36864,
+        "sectorEnd": 57344
+      },
+      {
+        "role": "ota_metadata",
+        "file": "panda_breath_ota_data_2025_11_28.bin",
+        "offset": 57344,
+        "bytes": 8192,
+        "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+        "sectorStart": 57344,
+        "sectorEnd": 65536
+      },
+      {
+        "role": "application",
+        "file": "panda_breath_2026_03_18.bin",
+        "offset": 65536,
+        "bytes": 1318176,
+        "sha256": "dff7b17f1366da40e551246ea4813b050d7d0753bf4688a18e9c0c6db8efd79a",
+        "sectorStart": 65536,
+        "sectorEnd": 1384448
+      }
+    ],
+    "partitions": [
+      {
+        "type": 1,
+        "subtype": 2,
+        "offset": 36864,
+        "bytes": 20480,
+        "label": "nvs",
+        "flags": 0
+      },
+      {
+        "type": 1,
+        "subtype": 0,
+        "offset": 57344,
+        "bytes": 8192,
+        "label": "otadata",
+        "flags": 0
+      },
+      {
+        "type": 0,
+        "subtype": 16,
+        "offset": 65536,
+        "bytes": 1966080,
+        "label": "app0",
+        "flags": 0
+      },
+      {
+        "type": 0,
+        "subtype": 17,
+        "offset": 2031616,
+        "bytes": 1966080,
+        "label": "app1",
+        "flags": 0
+      },
+      {
+        "type": 1,
+        "subtype": 130,
+        "offset": 3997696,
+        "bytes": 192512,
+        "label": "spiffs",
+        "flags": 0
+      },
+      {
+        "type": 1,
+        "subtype": 3,
+        "offset": 4190208,
+        "bytes": 4096,
+        "label": "coredump",
+        "flags": 0
+      }
+    ],
+    "partitionMd5Verified": true,
+    "partitionPaddingErased": true,
+    "images": {
+      "bootloader": {
+        "chipId": 5,
+        "segments": 3,
+        "xorValid": true,
+        "appendedSha256Valid": true,
+        "flashMode": 2,
+        "flashSizeCode": 2
+      },
+      "application": {
+        "chipId": 5,
+        "segments": 6,
+        "xorValid": true,
+        "appendedSha256Valid": true,
+        "flashMode": 2,
+        "flashSizeCode": 2
+      }
+    },
+    "erasedStores": [
+      "nvs",
+      "ota_metadata"
+    ],
+    "sectorProtectionEnabled": false,
+    "otherConfiguredOffsetsEmpty": true
+  },
+  "geometry": {
+    "geometryBytes": 4194304,
+    "nominalSectorBytes": 1376256,
+    "roleBytes": 1371568,
+    "nominalSectorCount": 336,
+    "retainedWithinNominalSectors": 4688,
+    "retainedOutsideNominalSectors": 2818048,
+    "totalRetainedBytes": 2822736,
+    "appSlotMargin": 647904
+  },
+  "trustPolicy": {
+    "identity": "PINNED_OWNER_SUPPLIED_CONTENT_MATCH",
+    "vendorSignatureVerified": false,
+    "redistributionRightsVerified": false,
+    "physicalAdmission": false,
+    "authority": "none",
+    "untrustedImport": "inspection only; no write",
+    "allowedProfile": "exact immutable five-role catalog match and separate owner-local provenance approval",
+    "rules": [
+      "Manifest identity is a comparison anchor, not a trust grant. Never trust a manifest supplied alongside unknown bytes without independent trust.",
+      "Use strict schema and unique role identifiers; reject missing/extra/duplicate roles, wrong length/hash/offset, unknown board profile, malformed or oversized content. Filename alone cannot confer trust. No executable or configuration ingestion.",
+      "For this factory profile only use the exact five catalog identities; if loose files are recognized by hash and length, map role from pinned catalog, not filename or external offsets. Recheck bytes after immutable staging, immediately before planning and use; reject mismatches. No automatic device action from import.",
+      "Separate content-match, owner-authorized provenance, board/geometry/security qualification, provider capability, verified full backup, physical isolation and explicit destructive permit. A package result cannot issue a permit.",
+      "Full-image expected-after comparison retains every byte not in the five exact role intervals, including partial sector tails and all unlisted regions. Actual provider erase footprint remains unqualified; reject if preservation cannot be proven.",
+      "Source manufacturer config provides historical mapping only. Do not execute original utility, reuse its settings or infer its security protection from configured range. NVS and OTA erased source bytes reset those regions only; optional configuration preservation is a distinct plan, not exact factory recovery.",
+      "Retain old OTA1 risk disposition; no auto boot. Owner-local packaging only; public CI synthetic only; private data and binaries never committed. Vendor cryptographic authenticity and redistribution rights remain unverified."
+    ],
+    "nextTasks": [
+      "P02-03 pure sector planner",
+      "P04-03 strict package intake and immutable staging",
+      "P04-07 full geometry verification",
+      "P06-04 authorized local embedding",
+      "P07/P08 separate qualified device evidence"
+    ]
+  },
+  "abstractFixtures": {
+    "scope": "in-memory catalog equality/provenance policy only; not parser, actual signature, or authorization test",
+    "results": [
+      {
+        "name": "exact catalog, synthetic provenance flag",
+        "expected": true,
+        "observed": true,
+        "pass": true
+      },
+      {
+        "name": "role order independent",
+        "expected": true,
+        "observed": true,
+        "pass": true
+      },
+      {
+        "name": "missing role",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "duplicate role",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "extra role",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "changed hash",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "wrong offset",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "wrong length",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "unknown profile",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "unknown schema",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "missing provenance",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "changed staging",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "extra executable",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "unverified signature claim",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      },
+      {
+        "name": "implicit device access",
+        "expected": false,
+        "observed": false,
+        "pass": true
+      }
+    ]
+  },
+  "localMethod": "Python zipfile CRC, hashlib SHA-256, strict configparser GB18030, exact backup-folder members, checked intervals, ESP segment XOR/appended SHA-256, partition records and MD5/padding, erased stores. First UTF-8 decode attempt failed; corrected to GB18030. No archive extraction or executable launch.",
+  "next": "P01-05"
+}
