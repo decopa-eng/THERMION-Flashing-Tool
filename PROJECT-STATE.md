@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
 Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 27/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 28/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -43,7 +43,9 @@ P04-08 scoped HOST_MODEL PASS: [contract](docs/development/EXECUTOR-V1.md), [res
 
 P04-09 and P04-10 scoped host PASS; [workflow receipt](evidence/P04-09-workflow-host-001.json), [integration receipt](evidence/P04-10-integration-host-001.json), [stage review](docs/development/P04-INTEGRATION-REVIEW.md), [result](docs/development/P04-INTEGRATION-RESULT.json). Exact tested commit f3c4b16cb9f9a733b58a200be76b822cdea103bf; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51843725874) three profiles 18/18; [design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51843725924) passed. P04 scoped stage exit. F021 remains unclaimed; no physical gates closed.
 
-Next ready **P05-01 — Read-only diagnostics and comparison (M15/M11)**. Offline fingerprint, comparison and bounded log/crash/reset analysis; unsupported formats explicit, no raw serial command.
+P05-01 scoped HOST_MODEL PASS; [receipt](evidence/P05-01-diagnostics-host-001.json), [result](docs/development/READ-ONLY-DIAGNOSTICS-RESULT.json). Exact tested commit b28378ab8c529fbfcf22be2f8a5b84f12d9d44e3; three profiles 19/19, 186 log split cases each. F044 unclaimed; native monitoring, physical health and time-based boot-loop attribution remain open.
+
+Next ready **P05-02 — Reporting and local history (M16)**. Redacted report/history projections, explicit result and restricted local export.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 

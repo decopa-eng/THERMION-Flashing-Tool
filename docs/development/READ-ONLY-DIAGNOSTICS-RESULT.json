@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "task": "P05-01",
+  "testedCommit": "b28378ab8c529fbfcf22be2f8a5b84f12d9d44e3",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51845053519,
+    "conclusion": "success",
+    "windows": {
+      "job": 160284469383,
+      "ctest": "19/19",
+      "sha256": "224b5c564b106fe1938ad1f4369984bb37a49f5ebd1faeaff6d433a832827ecc"
+    },
+    "linux": {
+      "job": 160284469724,
+      "ctest": "19/19",
+      "sha256": "9bbff21a8da7d4d9248e578c4a70c1cb4f18f1676da69ead26a416547754e59d"
+    },
+    "sanitizer": {
+      "job": 160284469740,
+      "ctest": "19/19",
+      "sha256": "3eea1977e384007734b4cdf2551901d3e00a58e3ff60c5faa46a47b8023ba53c"
+    }
+  },
+  "design": {
+    "id": 51845053507,
+    "job": 160284469127,
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "logSplitsPerProfile": 186,
+    "profiles": 3
+  },
+  "limitations": "Scoped host model only. F044 binary crash dump unsupported and deliberately unclaimed. F042 native serial acquisition, F046 time-based boot-loop attribution and F008 physical health remain open; marker counts and sampled consistency only. No physical or final gate acceptance.",
+  "next": "P05-02"
+}

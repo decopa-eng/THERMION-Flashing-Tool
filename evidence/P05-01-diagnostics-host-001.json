@@ -1,0 +1,32 @@
+{
+  "task": "P05-01",
+  "stage": "P05",
+  "level": "HOST_MODEL",
+  "commit": "b28378ab8c529fbfcf22be2f8a5b84f12d9d44e3",
+  "profile": "Windows/Linux Release, Linux Debug O1 ASan/UBSan; synthetic read-only diagnostics",
+  "fixture": "tests/diagnostics/read_only_tests.cpp; tools/check_diagnostics.cjs; host 51845053519; design 51845053507",
+  "expected": "Bounded redacted log and comparison corpus, no arbitrary serial commands, explicit unsupported formats and descriptive results",
+  "observed": "19/19 CTest in three profiles; 186 log split cases per profile, invalid control/reset/overlong lines, generation/cancellation/limit checks, verified full backup comparison, selected and corrupt receipt rejection, short image rejection; graph ON/OFF 11/10 each, design 35/39/20.",
+  "result": "PASS",
+  "limitations": "Scoped host model only. F044 binary crash dump unsupported and deliberately unclaimed. F042 native serial acquisition, F046 time-based boot-loop attribution and F008 physical health remain open; marker counts and sampled consistency only. No physical or final gate acceptance.",
+  "artifactDigest": "224b5c564b106fe1938ad1f4369984bb37a49f5ebd1faeaff6d433a832827ecc",
+  "evidencePath": "evidence/P05-01-diagnostics-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-10-integration-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F008",
+    "F009",
+    "F027",
+    "F042",
+    "F043",
+    "F045",
+    "F046",
+    "F047"
+  ],
+  "gateClaims": [
+    "A06"
+  ]
+}
