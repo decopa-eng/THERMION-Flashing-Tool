@@ -11,7 +11,9 @@ Native offline Windows 11 x64 recovery and diagnostics tool for the owner-author
 - [Architecture review](docs/ARCHITECTURE-REVIEW.md)
 - [Current project state](PROJECT-STATE.md)
 - [Binding development directive](AGENTS.md)
+- [Binding task workflow](docs/WORKFLOW.md) · [Machine-readable task graph](docs/WORKFLOW.json) · [Live progress](docs/PROGRESS.json)
+- [Workflow review](docs/WORKFLOW-REVIEW.md)
 
-Design-only verification: `node tools/check_architecture.cjs`. Next stage P01 (research/admission), see P01–P09 in verification plan.
+Design-only verification: `node tools/check_architecture.cjs`. Also run `node tools/check_workflow.cjs`. Next task P01-01 (source and license register).
 
 Original THERMION logo and theme required; exact asset source and rights outstanding. Canonical docs English; UI Turkish/English. Public repository: no proprietary BINs, manufacturer executables, raw vendor assets, device dumps, backups, credentials, or private config. Owner-local packaging may embed the five authorized images into a personal single EXE. Public CI synthetic only. No eFuse writes, force flash, security bypass, automatic reset into application firmware or load control. Actual physical and implementation gates open.

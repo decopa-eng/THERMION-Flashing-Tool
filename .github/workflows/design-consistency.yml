@@ -1,0 +1,31 @@
+name: Architecture and workflow consistency
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: design-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  design:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Architecture model
+        run: node tools/check_architecture.cjs
+      - name: Workflow model
+        run: node tools/check_workflow.cjs
+      - name: Public artifact boundary
+        run: |
+          if git ls-files | grep -Ei '\.(bin|elf|hex|zip|7z|rar|exe|dll|dmp|log|pfx|pem|key)$|^(local|private|backups|dist|out)/'; then
+            echo "Disallowed tracked artifact path"; exit 1
+          fi

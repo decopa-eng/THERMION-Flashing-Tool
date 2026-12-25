@@ -1,0 +1,1967 @@
+{
+  "schema": 1,
+  "revision": "1.0",
+  "architecture": {
+    "revision": "1.1",
+    "schema": 2,
+    "commit": "0b28ede395a8caab9c95bca2d132cbc2e2fbb5ea",
+    "blob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92"
+  },
+  "scope": {
+    "approved": 69,
+    "excluded": [
+      "F025",
+      "F066",
+      "F072"
+    ]
+  },
+  "policy": {
+    "standardFreeHostedOnly": true,
+    "paid": false,
+    "selfHosted": false,
+    "ciSyntheticOnly": true,
+    "ciDeviceAccess": false,
+    "publicVendorArtifacts": false,
+    "stageExitIsNotGateAcceptance": true,
+    "physicalSeparateAuthorization": true,
+    "noSafetyWaivers": true,
+    "sourceOfTruth": "docs/WORKFLOW.json",
+    "priority": "lowest numbered ready stage, then task ID; blocked tasks defer only explicit dependants, retain evidence and unblock when possible",
+    "partialBrandTask": "P05-06 may remain blocked at P05 exit; P06-04 requires it; no release without exact asset"
+  },
+  "stages": [
+    {
+      "id": "P01",
+      "name": "Research and source admission",
+      "deps": [],
+      "exitTask": "P01-07",
+      "gates": [
+        "A02",
+        "A03",
+        "A05",
+        "A12"
+      ],
+      "external": [],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P02",
+      "name": "Contracts and pure host foundation",
+      "deps": [
+        "P01"
+      ],
+      "exitTask": "P02-06",
+      "gates": [
+        "A06",
+        "A07",
+        "A13"
+      ],
+      "external": [],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P03",
+      "name": "Windows passive discovery and transport",
+      "deps": [
+        "P02"
+      ],
+      "exitTask": "P03-04",
+      "gates": [
+        "A01",
+        "A02"
+      ],
+      "external": [],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P04",
+      "name": "Protocol providers and qualified execution model",
+      "deps": [
+        "P02",
+        "P03"
+      ],
+      "exitTask": "P04-10",
+      "gates": [
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A13"
+      ],
+      "external": [],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P05",
+      "name": "Workflow, UI and diagnostics",
+      "deps": [
+        "P03",
+        "P04"
+      ],
+      "exitTask": "P05-07",
+      "gates": [
+        "A10",
+        "A11"
+      ],
+      "external": [],
+      "stageExitExclusions": [
+        "P05-06"
+      ]
+    },
+    {
+      "id": "P06",
+      "name": "Build, resource and release-candidate hardening",
+      "deps": [
+        "P05"
+      ],
+      "exitTask": "P06-05",
+      "gates": [
+        "A12",
+        "A13"
+      ],
+      "external": [],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P07",
+      "name": "Separately approved physical read-only qualification",
+      "deps": [
+        "P06"
+      ],
+      "exitTask": "P07-03",
+      "gates": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "external": [
+        "owner_read_only_authorization",
+        "qualified_isolation_and_safe_open"
+      ],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P08",
+      "name": "Separately approved isolated physical recovery validation",
+      "deps": [
+        "P07"
+      ],
+      "exitTask": "P08-04",
+      "gates": [
+        "A04",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "external": [
+        "owner_mutation_authorization",
+        "qualified_current_isolation"
+      ],
+      "stageExitExclusions": []
+    },
+    {
+      "id": "P09",
+      "name": "Release acceptance",
+      "deps": [
+        "P08"
+      ],
+      "exitTask": "P09-03",
+      "gates": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13"
+      ],
+      "external": [
+        "owner_release_authorization",
+        "distribution_rights"
+      ],
+      "stageExitExclusions": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P01-01",
+      "stage": "P01",
+      "title": "Source and license register",
+      "deps": [],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Pin public source versions, SHA/commit, license notices, allowed use and unresolved items; separate private factory inputs.",
+      "exit": "Source register with exact identities and admitted/deferred disposition.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M20"
+    },
+    {
+      "id": "P01-02",
+      "stage": "P01",
+      "title": "Windows toolchain admission",
+      "deps": [
+        "P01-01"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Evaluate C++23 subset, compiler/SDK/CMake, static CRT, Win11 x64 target and dependency closure on standard runner; no application implementation.",
+      "exit": "Pinned compiler/SDK profile, minimal synthetic compile/link probe and limitations; no performance claim.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M20"
+    },
+    {
+      "id": "P01-03",
+      "stage": "P01",
+      "title": "ROM/stub protocol and license admission",
+      "deps": [
+        "P01-01"
+      ],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Pin official C3 serial contracts and reference implementation/fixture licensing; command capability matrix, restricted download, readback, erase footprint, no generic passthrough.",
+      "exit": "Versioned provider matrix; unqualified capabilities explicitly disabled.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M07"
+    },
+    {
+      "id": "P01-04",
+      "stage": "P01",
+      "title": "Factory evidence and trust policy",
+      "deps": [
+        "P01-01"
+      ],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Reconcile exact five roles, digests, lengths, addresses and provenance from pinned architecture; separate descriptive digest from authenticity; no private artifact publication.",
+      "exit": "Reviewed local-package trust/geometry record; no new physical admission.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M06"
+    },
+    {
+      "id": "P01-05",
+      "stage": "P01",
+      "title": "Board, reset, USB and security evidence",
+      "deps": [
+        "P01-03",
+        "P01-04"
+      ],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Map available board identity/reset/eFuse evidence and safe opening requirements; identify unknowns for P07 and deny active operations until qualified.",
+      "exit": "Evidence and gaps matrix; board-dependent paths explicitly blocked, synthetic work unblocked.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M09"
+    },
+    {
+      "id": "P01-06",
+      "stage": "P01",
+      "title": "Brand and local packaging requirements",
+      "deps": [
+        "P01-01",
+        "P01-04"
+      ],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Identify exact approved logo/palette and asset rights or explicitly defer asset admission to P05-06/P06-04; local-only embedding and no redistribution.",
+      "exit": "Asset provenance request/disposition and packaging contract; missing logo never replaced or counted accepted.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M19"
+    },
+    {
+      "id": "P01-07",
+      "stage": "P01",
+      "title": "Research exit review",
+      "deps": [
+        "P01-02",
+        "P01-03",
+        "P01-04",
+        "P01-05",
+        "P01-06"
+      ],
+      "features": [],
+      "level": "DESIGN",
+      "work": "Review pinned candidates, disposition every unknown, ensure P02 only uses admitted host-safe inputs and mocks; do not close physical gates.",
+      "exit": "Research admission receipt, concrete deferred blockers and P02 entry decision.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M20"
+    },
+    {
+      "id": "P02-01",
+      "stage": "P02",
+      "title": "Core result and bounded contracts",
+      "deps": [],
+      "features": [],
+      "level": "HOST_MODEL",
+      "work": "Implement typed errors, checked arithmetic, immutable values, cancellation, clocks and ownership interfaces; no device or UI access.",
+      "exit": "Host build, bounds/overflow/lifetime tests, dependency contract checks.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M01"
+    },
+    {
+      "id": "P02-02",
+      "stage": "P02",
+      "title": "Static image and partition inspection",
+      "deps": [
+        "P02-01"
+      ],
+      "features": [
+        "F028",
+        "F029",
+        "F048"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Implement bounded ESP header/segment/descriptor/digest and partition validation; static resource attribution.",
+      "exit": "Synthetic malformed corpus, truncation/overlap/overflow/checksum tests; exact static metadata.",
+      "modules": [
+        "M05"
+      ],
+      "gates": [
+        "A06"
+      ],
+      "requiresExternal": [],
+      "accountable": "M05"
+    },
+    {
+      "id": "P02-03",
+      "stage": "P02",
+      "title": "Pure sector planner",
+      "deps": [
+        "P02-01",
+        "P02-02"
+      ],
+      "features": [
+        "F010",
+        "F012",
+        "F013",
+        "F014",
+        "F015",
+        "F019",
+        "F031",
+        "F035",
+        "F038"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Plan recovery variants, actual erase footprint, retained bytes, NVS loss, OTA risk and no-write/dry-run; unsupported schema/configuration preservation fails closed.",
+      "exit": "Model tests of exact ranges, zero-write, old/new layouts, retained bytes and unknown capabilities; no live mutation.",
+      "modules": [
+        "M10"
+      ],
+      "gates": [
+        "A07"
+      ],
+      "requiresExternal": [],
+      "accountable": "M10"
+    },
+    {
+      "id": "P02-04",
+      "stage": "P02",
+      "title": "Simulated flash and transport",
+      "deps": [
+        "P02-01"
+      ],
+      "features": [
+        "F067",
+        "F068"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Model device identity, erase/write limits, 1→0 transition, fault schedule, virtual clock and scripted wire traffic; isolate from product.",
+      "exit": "Deterministic fixtures, seeded faults, ACK-without-write and reconnect behavior; release exclusion checks.",
+      "modules": [
+        "T01"
+      ],
+      "gates": [
+        "A13"
+      ],
+      "requiresExternal": [],
+      "accountable": "T01"
+    },
+    {
+      "id": "P02-05",
+      "stage": "P02",
+      "title": "Permit and state contracts",
+      "deps": [
+        "P02-01",
+        "P02-03",
+        "P02-04"
+      ],
+      "features": [],
+      "level": "HOST_MODEL",
+      "work": "Implement opaque M09 permit rules, immutable plan/lease binding, 14 prerequisites, typed transition and revocation tests; use fake evidence only.",
+      "exit": "Actual implementation tests across all prerequisite combinations, invalid/missing/stale tokens and state edges; no physical claim.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M09"
+    },
+    {
+      "id": "P02-06",
+      "stage": "P02",
+      "title": "Host foundation integration",
+      "deps": [
+        "P02-02",
+        "P02-03",
+        "P02-04",
+        "P02-05"
+      ],
+      "features": [],
+      "level": "HOST_MODEL",
+      "work": "Build portable host suite, enforce module include/link boundaries and no test-to-release leakage.",
+      "exit": "Exact commit host suite, mutation/negative tests and stage exit receipt.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P03-01",
+      "stage": "P03",
+      "title": "Windows passive discovery",
+      "deps": [],
+      "features": [
+        "F001",
+        "F002"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "SetupAPI enumeration, passive hotplug and COM reuse identity candidates; no port open/reset on discovery.",
+      "exit": "Mock enumeration/removal/ambiguity fixtures and native API build; actual board inventory P07.",
+      "modules": [
+        "M03"
+      ],
+      "gates": [
+        "A01"
+      ],
+      "requiresExternal": [],
+      "accountable": "M03"
+    },
+    {
+      "id": "P03-02",
+      "stage": "P03",
+      "title": "Exclusive transport and cancellation",
+      "deps": [
+        "P03-01"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Overlapped I/O, RAII exclusive COM handle, bounded queues, completion after cancellation; mock line-control and no automatic reset.",
+      "exit": "Mock short read/timeouts/removal, cancel completion, buffer lifetime and shutdown tests.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M04"
+    },
+    {
+      "id": "P03-03",
+      "stage": "P03",
+      "title": "Session, identity and safe lock",
+      "deps": [
+        "P03-01",
+        "P03-02"
+      ],
+      "features": [
+        "F003",
+        "F006",
+        "F039"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Implement typed session and device lock; reset/boot-mode line operations disabled without qualified profile and consent; simulated explicit reset only.",
+      "exit": "Mock lease generations, duplicate lock, same-chip wrong board, COM reassignment and line-control denial.",
+      "modules": [
+        "M08"
+      ],
+      "gates": [
+        "A02"
+      ],
+      "requiresExternal": [],
+      "accountable": "M08"
+    },
+    {
+      "id": "P03-04",
+      "stage": "P03",
+      "title": "USB diagnostics and transport integration",
+      "deps": [
+        "P03-03"
+      ],
+      "features": [
+        "F005"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Report absent/locked port, driver, timeout and unknown state; integrate without actual target access.",
+      "exit": "Windows host mock tests, no-auto-open/reset proof and stage receipt.",
+      "modules": [
+        "M15"
+      ],
+      "gates": [
+        "A01"
+      ],
+      "requiresExternal": [],
+      "accountable": "M15"
+    },
+    {
+      "id": "P04-01",
+      "stage": "P04",
+      "title": "ROM provider framing",
+      "deps": [],
+      "features": [],
+      "level": "HOST_MODEL",
+      "work": "Implement bounded protocol commands from admitted public contracts, parser and timeout policy; only typed operations.",
+      "exit": "Independent wire fixtures, malformed responses and capability-denial checks; fake target.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M07"
+    },
+    {
+      "id": "P04-02",
+      "stage": "P04",
+      "title": "Stub provider and transport optimization",
+      "deps": [
+        "P04-01"
+      ],
+      "features": [
+        "F004",
+        "F020",
+        "F021"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Implement admitted stub adapter or explicit capability-disabled behavior, bounded negotiation and compressed transfer; no arbitrary RAM code.",
+      "exit": "Reference differential fixtures, compression roundtrip and fail-closed fallback; actual dual-engine evidence still open. Disabled capability is a scoped engineering disposition, not satisfaction of F021; final selected functionality cannot be waived implicitly.",
+      "modules": [
+        "M07"
+      ],
+      "gates": [
+        "A05"
+      ],
+      "requiresExternal": [],
+      "accountable": "M07"
+    },
+    {
+      "id": "P04-03",
+      "stage": "P04",
+      "title": "Package trust and immutable intake",
+      "deps": [],
+      "features": [
+        "F030",
+        "F036"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Validate local strict manifest, exact recognized factory file identities, trust source and bounded staged bytes; no executable import.",
+      "exit": "Tampered/hash/role/size/duplicate/path/unsupported manifest negative corpus; no vendor bytes in CI.",
+      "modules": [
+        "M06"
+      ],
+      "gates": [
+        "A03"
+      ],
+      "requiresExternal": [],
+      "accountable": "M06"
+    },
+    {
+      "id": "P04-04",
+      "stage": "P04",
+      "title": "Security, compatibility and isolation gates",
+      "deps": [
+        "P04-01",
+        "P04-02",
+        "P04-03"
+      ],
+      "features": [
+        "F007",
+        "F032",
+        "F041"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Bind qualified board/security/isolation/provider snapshots to plan; deny unknown/restricted readback, no bypass.",
+      "exit": "14 prerequisite implementation tests, wrong board/security and revoked lease/consent fixtures.",
+      "modules": [
+        "M09"
+      ],
+      "gates": [
+        "A03"
+      ],
+      "requiresExternal": [],
+      "accountable": "M09"
+    },
+    {
+      "id": "P04-05",
+      "stage": "P04",
+      "title": "Backup and vault",
+      "deps": [
+        "P04-01",
+        "P04-02",
+        "P04-04"
+      ],
+      "features": [
+        "F022",
+        "F023",
+        "F024",
+        "F026"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Full/selected verified backup, atomic restricted local vault, free-space, no replacement of last good recovery copy.",
+      "exit": "Synthetic durable receipt and digest tests, no-space/ACL/torn backup, recovery retention; physical readback P07.",
+      "modules": [
+        "M11"
+      ],
+      "gates": [
+        "A04"
+      ],
+      "requiresExternal": [],
+      "accountable": "M11"
+    },
+    {
+      "id": "P04-06",
+      "stage": "P04",
+      "title": "Operation journal",
+      "deps": [
+        "P04-05"
+      ],
+      "features": [
+        "F040"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Write-ahead intent, monotonic checkpoint sequence, reopen and corruption detection; no automatic resume.",
+      "exit": "Faults before/after journal flush, torn/missing/unknown record and restart tests.",
+      "modules": [
+        "M13"
+      ],
+      "gates": [
+        "A08"
+      ],
+      "requiresExternal": [],
+      "accountable": "M13"
+    },
+    {
+      "id": "P04-07",
+      "stage": "P04",
+      "title": "Independent full-geometry verifier",
+      "deps": [
+        "P04-01",
+        "P04-02",
+        "P04-05"
+      ],
+      "features": [
+        "F034"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Compare expected complete after-image and retained bytes; distinguish no-write, uncertain, mismatch, exact result.",
+      "exit": "Synthetic corruption in intended and unintended sectors, short read, false ACK, full geometry proof.",
+      "modules": [
+        "M12"
+      ],
+      "gates": [
+        "A09"
+      ],
+      "requiresExternal": [],
+      "accountable": "M12"
+    },
+    {
+      "id": "P04-08",
+      "stage": "P04",
+      "title": "Exclusive flash executor and retries",
+      "deps": [
+        "P04-04",
+        "P04-05",
+        "P04-06",
+        "P04-07"
+      ],
+      "features": [
+        "F017"
+      ],
+      "level": "HOST_MODEL",
+      "work": "M14 only, typed permit and immutable before/after plan; bounded retry after reconciliation, safe cancel and physical command footprint guard.",
+      "exit": "Fake device fault injection at every destructive boundary; no auto rollback, no stale token.",
+      "modules": [
+        "M14"
+      ],
+      "gates": [
+        "A08"
+      ],
+      "requiresExternal": [],
+      "accountable": "M14"
+    },
+    {
+      "id": "P04-09",
+      "stage": "P04",
+      "title": "Factory recovery and rollback orchestration",
+      "deps": [
+        "P04-08"
+      ],
+      "features": [
+        "F011",
+        "F016",
+        "F018",
+        "F033",
+        "F037"
+      ],
+      "level": "HOST_MODEL",
+      "work": "M17 workflow: preflight, backup, exact five-role plan, interruption and rollback with fresh consent; optional observation-only reset.",
+      "exit": "Synthetic end-to-end factory/no-op/rollback/restart and boot skip/unknown paths; no actual device.",
+      "modules": [
+        "M17"
+      ],
+      "gates": [
+        "A03",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "requiresExternal": [],
+      "accountable": "M17"
+    },
+    {
+      "id": "P04-10",
+      "stage": "P04",
+      "title": "Provider and recovery integration",
+      "deps": [
+        "P04-02",
+        "P04-03",
+        "P04-04",
+        "P04-05",
+        "P04-06",
+        "P04-07",
+        "P04-08",
+        "P04-09"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Run complete synthetic workflow on Windows including disabled capabilities and boundary failures; route P07 unresolved issues.",
+      "exit": "Host/Windows receipts, negative module-authority tests and stage exit; no physical gates closed.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P05-01",
+      "stage": "P05",
+      "title": "Read-only diagnostics and comparison",
+      "deps": [],
+      "features": [
+        "F008",
+        "F009",
+        "F027",
+        "F042",
+        "F043",
+        "F044",
+        "F045",
+        "F046",
+        "F047"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Offline comparison, bounded serial log/boot/crash/reset analysis, fingerprint and flash read-only health; unsupported formats explicit.",
+      "exit": "Synthetic malformed/redacted log and comparison corpus, no arbitrary serial command, no diagnosis beyond evidence.",
+      "modules": [
+        "M11",
+        "M15"
+      ],
+      "gates": [
+        "A06",
+        "A10"
+      ],
+      "requiresExternal": [],
+      "accountable": "M15"
+    },
+    {
+      "id": "P05-02",
+      "stage": "P05",
+      "title": "Reporting and local history",
+      "deps": [
+        "P05-01"
+      ],
+      "features": [
+        "F049",
+        "F050",
+        "F061"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Redacted report/history projections, explicit result and local export with restricted paths.",
+      "exit": "Synthetic secret/identity/path redaction, retention and error/unknown reporting tests.",
+      "modules": [
+        "M16"
+      ],
+      "gates": [
+        "A10"
+      ],
+      "requiresExternal": [],
+      "accountable": "M16"
+    },
+    {
+      "id": "P05-03",
+      "stage": "P05",
+      "title": "View model and localized help",
+      "deps": [
+        "P05-01",
+        "P05-02"
+      ],
+      "features": [
+        "F051",
+        "F052",
+        "F053",
+        "F054",
+        "F055",
+        "F056",
+        "F062"
+      ],
+      "level": "HOST_MODEL",
+      "work": "Basic/Expert share same authority; truthful map/timeline/dashboard/statistics, TR/EN help and safe action guidance.",
+      "exit": "State projection and accessibility labels, unknown values and failure states; no UI writer.",
+      "modules": [
+        "M18"
+      ],
+      "gates": [
+        "A10",
+        "A11"
+      ],
+      "requiresExternal": [],
+      "accountable": "M18"
+    },
+    {
+      "id": "P05-04",
+      "stage": "P05",
+      "title": "Native UI and rendering",
+      "deps": [
+        "P05-03"
+      ],
+      "features": [
+        "F058",
+        "F059",
+        "F060"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Win32/Direct2D/DirectWrite, DPI, keyboard, GPU fallback, reduced motion and event-driven redraw.",
+      "exit": "Windows host UI tests including device-loss, resize, accessibility and idle redraw.",
+      "modules": [
+        "M19"
+      ],
+      "gates": [
+        "A11"
+      ],
+      "requiresExternal": [],
+      "accountable": "M19"
+    },
+    {
+      "id": "P05-05",
+      "stage": "P05",
+      "title": "OLE drag/drop and browse",
+      "deps": [
+        "P05-03",
+        "P05-04"
+      ],
+      "features": [
+        "F057"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Copy-only OLE STA, safe file intake, immutable staging, busy/drop denial, accessible Browse; no auto device action.",
+      "exit": "Malformed paths/UNC/reparse/oversize/archive/changed file tests, busy operation and OLE lifetime.",
+      "modules": [
+        "M19"
+      ],
+      "gates": [
+        "A11"
+      ],
+      "requiresExternal": [],
+      "accountable": "M19"
+    },
+    {
+      "id": "P05-06",
+      "stage": "P05",
+      "title": "Original THERMION brand integration",
+      "deps": [
+        "P05-04"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Use exact owner-approved logo/palette only after rights and source identity; otherwise synthetic neutral development placeholder explicitly marked, not a release asset.",
+      "exit": "Exact approved asset identity, rights and visual review; otherwise task BLOCKED, never PASS from placeholder.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M19"
+    },
+    {
+      "id": "P05-07",
+      "stage": "P05",
+      "title": "Premium UI integration review",
+      "deps": [
+        "P05-01",
+        "P05-02",
+        "P05-03",
+        "P05-04",
+        "P05-05"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Integrate UI/diagnostics with simulated recovery; run TR/EN, 100–200% DPI, keyboard, reduced motion and failure flows.",
+      "exit": "Windows integration receipt; brand task remains separate and must be satisfied before release, not claimed by placeholder.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M18"
+    },
+    {
+      "id": "P06-01",
+      "stage": "P06",
+      "title": "Portable offline packaging and self-test",
+      "deps": [],
+      "features": [
+        "F063",
+        "F064",
+        "F065",
+        "F071"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Static native composition, no network/install/CLI/updater, lazy resources, bounded startup self-tests; synthetic packaging only in CI.",
+      "exit": "Clean supported Windows offline-run receipt and dependency inventory; compatible existing driver caveat.",
+      "modules": [
+        "M20"
+      ],
+      "gates": [
+        "A12"
+      ],
+      "requiresExternal": [],
+      "accountable": "M20"
+    },
+    {
+      "id": "P06-02",
+      "stage": "P06",
+      "title": "Deterministic build and provenance",
+      "deps": [
+        "P06-01"
+      ],
+      "features": [
+        "F069"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Pin toolchain/dependency identities and build commands; compare unsigned outputs and record optional signing separately.",
+      "exit": "Two clean build hashes, provenance/license records, no hidden downloaded runtime.",
+      "modules": [
+        "T02"
+      ],
+      "gates": [
+        "A12"
+      ],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P06-03",
+      "stage": "P06",
+      "title": "Performance benchmark and optimization",
+      "deps": [
+        "P06-01",
+        "P06-02"
+      ],
+      "features": [
+        "F070"
+      ],
+      "level": "WINDOWS_HOST",
+      "work": "Measure declared EXE/private RAM/CPU targets, peak/latency; synthetic throughput separate from actual device; do not trade safety for size.",
+      "exit": "Declared host/profile/fixture results and regression comparison; unresolved budget tracked, never fabricated.",
+      "modules": [
+        "T02"
+      ],
+      "gates": [
+        "A12"
+      ],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P06-04",
+      "stage": "P06",
+      "title": "Authorized local factory packaging and brand",
+      "deps": [
+        "P06-01",
+        "P06-02",
+        "P05-06"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "After P05-06 brand admission, produce owner-local EXE only from exact authorized five images; no artifact transfer to public CI; measure personal binary separately.",
+      "exit": "Private local packaging receipt with sanitized identities/digests, rights, asset checks; blocked if inputs/rights missing.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "M20"
+    },
+    {
+      "id": "P06-05",
+      "stage": "P06",
+      "title": "Release-candidate regression",
+      "deps": [
+        "P06-02",
+        "P06-03",
+        "P06-04"
+      ],
+      "features": [],
+      "level": "WINDOWS_HOST",
+      "work": "Full host and Windows regression, feature trace and dependency/security/license audit; actual physical admission remains false.",
+      "exit": "Candidate commit/build identity, regression and measured goals/owner-approved deviations; P07 entry review only. Actual clean supported Windows 11 x64 evidence required; Windows Server CI alone is insufficient.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P07-01",
+      "stage": "P07",
+      "title": "Physical read-only authorization and isolation",
+      "deps": [],
+      "features": [],
+      "level": "ISOLATED_TARGET_READ_ONLY",
+      "work": "Obtain separate scope-specific owner approval and qualified board/isolation/reset/open profile; no active connection until prerequisites.",
+      "exit": "Sanitized authorization and qualified isolation/identity record; no flash mutation.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_read_only_authorization",
+        "qualified_isolation_and_safe_open"
+      ],
+      "accountable": "M09"
+    },
+    {
+      "id": "P07-02",
+      "stage": "P07",
+      "title": "Actual device identity and read capability",
+      "deps": [
+        "P07-01"
+      ],
+      "features": [],
+      "level": "ISOLATED_TARGET_READ_ONLY",
+      "work": "Verify exact unit/board revision, physical geometry, security/readback/provider capability and safe transport; any active RAM-loader bootstrap separately authorized within qualified profile.",
+      "exit": "Sanitized observed evidence, full read proof if allowed; no flash writes or automatic application boot.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_read_only_authorization",
+        "qualified_isolation_and_safe_open"
+      ],
+      "accountable": "M08"
+    },
+    {
+      "id": "P07-03",
+      "stage": "P07",
+      "title": "Physical recovery entry review",
+      "deps": [
+        "P07-02"
+      ],
+      "features": [],
+      "level": "ISOLATED_TARGET_READ_ONLY",
+      "work": "Reconcile P01 unknowns, actual erase/provider constraints and safe boot selection; explicitly identify blocked operations.",
+      "exit": "Scope-specific qualified read-only receipt and P08 admission decision; no mutation authorization.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_read_only_authorization",
+        "qualified_isolation_and_safe_open"
+      ],
+      "accountable": "M17"
+    },
+    {
+      "id": "P08-01",
+      "stage": "P08",
+      "title": "Separate mutation authorization and backup",
+      "deps": [],
+      "features": [],
+      "level": "ISOLATED_TARGET_RECOVERY",
+      "work": "Separate explicit owner consent, qualified isolation, device/session revalidation, immutable exact plan and verified pre-operation full backup.",
+      "exit": "Sanitized real-device backup and preflight receipt, all 14 current prerequisites; no write without permit.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_mutation_authorization",
+        "qualified_current_isolation"
+      ],
+      "accountable": "M17"
+    },
+    {
+      "id": "P08-02",
+      "stage": "P08",
+      "title": "Controlled recovery and readback",
+      "deps": [
+        "P08-01"
+      ],
+      "features": [],
+      "level": "ISOLATED_TARGET_RECOVERY",
+      "work": "Execute only authorized exact plan on isolated unit; reconcile uncertainty, verify entire geometry and retained bytes, no automatic reset.",
+      "exit": "Qualified actual result and full after-image readback receipt; failed/unknown blocks.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_mutation_authorization",
+        "qualified_current_isolation"
+      ],
+      "accountable": "M14"
+    },
+    {
+      "id": "P08-03",
+      "stage": "P08",
+      "title": "Separate optional boot observation",
+      "deps": [
+        "P08-02"
+      ],
+      "features": [],
+      "level": "ISOLATED_TARGET_RECOVERY",
+      "work": "Separate safe reset approval and expected boot identity; observe bounded logs, no energized load test; decline is explicit not tested.",
+      "exit": "Expected boot observation or explicit skipped/unknown disposition; no physical functional claim.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_mutation_authorization",
+        "qualified_current_isolation"
+      ],
+      "accountable": "M08"
+    },
+    {
+      "id": "P08-04",
+      "stage": "P08",
+      "title": "Physical result and measured recovery report",
+      "deps": [
+        "P08-02",
+        "P08-03"
+      ],
+      "features": [],
+      "level": "ISOLATED_TARGET_RECOVERY",
+      "work": "Document actual verified bytes, reset outcome, timing/throughput and unresolved device behavior; rollback only independently approved.",
+      "exit": "Sanitized physical recovery receipt, actual performance/limitations and scope of verified recovery.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_mutation_authorization",
+        "qualified_current_isolation"
+      ],
+      "accountable": "M16"
+    },
+    {
+      "id": "P09-01",
+      "stage": "P09",
+      "title": "All feature and gate evidence audit",
+      "deps": [],
+      "features": [],
+      "level": "RELEASE",
+      "work": "Review all 69 feature contracts with their primary and necessary supplementary profile receipts; physical function not inferred from flash/boot.",
+      "exit": "Reviewed per-feature and per-gate candidate acceptance matrix with evidence references and all unmet obligations; no final ledger PASS yet.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [],
+      "accountable": "T02"
+    },
+    {
+      "id": "P09-02",
+      "stage": "P09",
+      "title": "Distribution and release authority",
+      "deps": [
+        "P09-01"
+      ],
+      "features": [],
+      "level": "RELEASE",
+      "work": "Verify owner-local package rights, exact assets, dependency licensing, signing status, and any explicitly approved non-safety deviations; public source-only distribution.",
+      "exit": "Owner approval and distribution/provenance receipt; no public proprietary content.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_release_authorization",
+        "distribution_rights"
+      ],
+      "accountable": "M20"
+    },
+    {
+      "id": "P09-03",
+      "stage": "P09",
+      "title": "Release acceptance and handover",
+      "deps": [
+        "P09-02"
+      ],
+      "features": [],
+      "level": "RELEASE",
+      "work": "Publish only permitted artifacts after all required checks, preserve evidence/known limitations and recovery instructions.",
+      "exit": "Exact v1.0.0 release identity and acceptance record, not universal/perfect physical recovery. Atomically record final feature/gate acceptance and release only after all applicable evidence and approvals.",
+      "modules": [],
+      "gates": [],
+      "requiresExternal": [
+        "owner_release_authorization",
+        "distribution_rights"
+      ],
+      "accountable": "M20"
+    }
+  ],
+  "receipt": {
+    "levels": [
+      "DESIGN",
+      "HOST_MODEL",
+      "WINDOWS_HOST",
+      "ISOLATED_TARGET_READ_ONLY",
+      "ISOLATED_TARGET_RECOVERY",
+      "PHYSICAL_FUNCTIONAL",
+      "RELEASE"
+    ],
+    "fields": [
+      "task",
+      "stage",
+      "level",
+      "commit",
+      "profile",
+      "fixture",
+      "expected",
+      "observed",
+      "result",
+      "limitations",
+      "artifactDigest",
+      "evidencePath"
+    ],
+    "results": [
+      "PASS",
+      "FAIL",
+      "BLOCKED"
+    ],
+    "note": "PASS is a scoped receipt only; actual artifact and evidence review required. Public records redacted; private physical evidence kept local with sanitized owner-authorized receipt. No physical authorization inferred from CI. A latest FAIL/BLOCKED receipt cannot be masked by an older PASS. A receipt path is unique, its public JSON payload exactly matches the ledger object; artifactDigest identifies the tested artifact, not the receipt itself."
+  },
+  "acceptance": {
+    "featureIds": [
+      "F001",
+      "F002",
+      "F003",
+      "F004",
+      "F005",
+      "F006",
+      "F007",
+      "F008",
+      "F009",
+      "F010",
+      "F011",
+      "F012",
+      "F013",
+      "F014",
+      "F015",
+      "F016",
+      "F017",
+      "F018",
+      "F019",
+      "F020",
+      "F021",
+      "F022",
+      "F023",
+      "F024",
+      "F026",
+      "F027",
+      "F028",
+      "F029",
+      "F030",
+      "F031",
+      "F032",
+      "F033",
+      "F034",
+      "F035",
+      "F036",
+      "F037",
+      "F038",
+      "F039",
+      "F040",
+      "F041",
+      "F042",
+      "F043",
+      "F044",
+      "F045",
+      "F046",
+      "F047",
+      "F048",
+      "F049",
+      "F050",
+      "F051",
+      "F052",
+      "F053",
+      "F054",
+      "F055",
+      "F056",
+      "F057",
+      "F058",
+      "F059",
+      "F060",
+      "F061",
+      "F062",
+      "F063",
+      "F064",
+      "F065",
+      "F067",
+      "F068",
+      "F069",
+      "F070",
+      "F071"
+    ],
+    "gateIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09",
+      "A10",
+      "A11",
+      "A12",
+      "A13"
+    ],
+    "terminalStage": "P09",
+    "allFeaturesRequireEvidence": true,
+    "allGatesRequireEvidence": true,
+    "releaseRequiresOwner": true,
+    "forbidSafetyWaivers": true,
+    "finalLedgerTransaction": "P09-03 PASS, all 69 feature PASS, 13 gate PASS and ACCEPTED release are recorded atomically only after P09-01 evidence audit and P09-02 authority; prior task PASS is scoped only.",
+    "featureRoutes": [
+      {
+        "id": "F001",
+        "primary": "P03-01",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F002",
+        "primary": "P03-01",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F003",
+        "primary": "P03-03",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F004",
+        "primary": "P04-02",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F005",
+        "primary": "P03-04",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F006",
+        "primary": "P03-03",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F007",
+        "primary": "P04-04",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F008",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F009",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F010",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F011",
+        "primary": "P04-09",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F012",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F013",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F014",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F015",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F016",
+        "primary": "P04-09",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F017",
+        "primary": "P04-08",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F018",
+        "primary": "P04-09",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F019",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F020",
+        "primary": "P04-02",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F021",
+        "primary": "P04-02",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F022",
+        "primary": "P04-05",
+        "supplementary": [
+          "P09-01",
+          "P07-02",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F023",
+        "primary": "P04-05",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F024",
+        "primary": "P04-05",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F026",
+        "primary": "P04-05",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F027",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F028",
+        "primary": "P02-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F029",
+        "primary": "P02-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F030",
+        "primary": "P04-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F031",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F032",
+        "primary": "P04-04",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F033",
+        "primary": "P04-09",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F034",
+        "primary": "P04-07",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F035",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F036",
+        "primary": "P04-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F037",
+        "primary": "P04-09",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F038",
+        "primary": "P02-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F039",
+        "primary": "P03-03",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F040",
+        "primary": "P04-06",
+        "supplementary": [
+          "P09-01",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "F041",
+        "primary": "P04-04",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F042",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "F043",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F044",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F045",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F046",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F047",
+        "primary": "P05-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F048",
+        "primary": "P02-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F049",
+        "primary": "P05-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F050",
+        "primary": "P05-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F051",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F052",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F053",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F054",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F055",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F056",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F057",
+        "primary": "P05-05",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F058",
+        "primary": "P05-04",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F059",
+        "primary": "P05-04",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F060",
+        "primary": "P05-04",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F061",
+        "primary": "P05-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F062",
+        "primary": "P05-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F063",
+        "primary": "P06-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F064",
+        "primary": "P06-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F065",
+        "primary": "P06-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F067",
+        "primary": "P02-04",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F068",
+        "primary": "P02-04",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F069",
+        "primary": "P06-02",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F070",
+        "primary": "P06-03",
+        "supplementary": [
+          "P09-01"
+        ]
+      },
+      {
+        "id": "F071",
+        "primary": "P06-01",
+        "supplementary": [
+          "P09-01"
+        ]
+      }
+    ],
+    "gateRoutes": [
+      {
+        "id": "A01",
+        "required": [
+          "P09-01",
+          "P03-04",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "A02",
+        "required": [
+          "P09-01",
+          "P03-03",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "A03",
+        "required": [
+          "P09-01",
+          "P04-04",
+          "P07-03",
+          "P08-01"
+        ]
+      },
+      {
+        "id": "A04",
+        "required": [
+          "P09-01",
+          "P04-05",
+          "P08-01"
+        ]
+      },
+      {
+        "id": "A05",
+        "required": [
+          "P09-01",
+          "P04-10",
+          "P07-02"
+        ]
+      },
+      {
+        "id": "A06",
+        "required": [
+          "P09-01",
+          "P02-02",
+          "P05-01"
+        ]
+      },
+      {
+        "id": "A07",
+        "required": [
+          "P09-01",
+          "P02-03",
+          "P08-02"
+        ]
+      },
+      {
+        "id": "A08",
+        "required": [
+          "P09-01",
+          "P04-08",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "A09",
+        "required": [
+          "P09-01",
+          "P04-07",
+          "P08-04"
+        ]
+      },
+      {
+        "id": "A10",
+        "required": [
+          "P09-01",
+          "P05-02",
+          "P05-07"
+        ]
+      },
+      {
+        "id": "A11",
+        "required": [
+          "P09-01",
+          "P05-07",
+          "P05-06"
+        ]
+      },
+      {
+        "id": "A12",
+        "required": [
+          "P09-01",
+          "P06-05",
+          "P09-02"
+        ]
+      },
+      {
+        "id": "A13",
+        "required": [
+          "P09-01",
+          "P02-06",
+          "P04-10"
+        ]
+      }
+    ],
+    "evidenceRule": "Final ledger rows reference evidencePath strings of latest PASS receipts for primary and all required supplementary tasks. Aggregate receipt must explicitly demonstrate the relevant feature/gate contract; references alone do not prove it. Incomplete or disabled selected capability remains unaccepted."
+  }
+}

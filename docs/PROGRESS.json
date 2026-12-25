@@ -1,0 +1,718 @@
+{
+  "schema": 1,
+  "planRevision": "1.0",
+  "stageNext": "P01",
+  "taskNext": "P01-01",
+  "tasks": [
+    {
+      "id": "P01-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-05",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-06",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P01-07",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-05",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P02-06",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P03-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P03-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P03-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P03-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-05",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-06",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-07",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-08",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-09",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P04-10",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-05",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-06",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P05-07",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P06-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P06-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P06-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P06-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P06-05",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P07-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P07-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P07-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P08-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P08-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P08-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P08-04",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P09-01",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P09-02",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    },
+    {
+      "id": "P09-03",
+      "status": "NOT_STARTED",
+      "receipts": [],
+      "blockers": []
+    }
+  ],
+  "features": [
+    {
+      "id": "F001",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F002",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F003",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F004",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F005",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F006",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F007",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F008",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F009",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F010",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F011",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F012",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F013",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F014",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F015",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F016",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F017",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F018",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F019",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F020",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F021",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F022",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F023",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F024",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F026",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F027",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F028",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F029",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F030",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F031",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F032",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F033",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F034",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F035",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F036",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F037",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F038",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F039",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F040",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F041",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F042",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F043",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F044",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F045",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F046",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F047",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F048",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F049",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F050",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F051",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F052",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F053",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F054",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F055",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F056",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F057",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F058",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F059",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F060",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F061",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F062",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F063",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F064",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F065",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F067",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F068",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F069",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F070",
+      "status": "PLANNED",
+      "receipts": []
+    },
+    {
+      "id": "F071",
+      "status": "PLANNED",
+      "receipts": []
+    }
+  ],
+  "gates": [
+    {
+      "id": "A01",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A02",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A03",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A04",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A05",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A06",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A07",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A08",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A09",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A10",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A11",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A12",
+      "status": "OPEN",
+      "receipts": []
+    },
+    {
+      "id": "A13",
+      "status": "OPEN",
+      "receipts": []
+    }
+  ],
+  "external": [],
+  "release": "NOT_ACCEPTED"
+}
