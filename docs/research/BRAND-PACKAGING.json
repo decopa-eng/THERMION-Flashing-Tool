@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "task": "P01-06",
+  "date": "2026-12-25",
+  "baseline": "53ed7e8f98a44484f4d49267ba28d90a17b4662a",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "factoryBlob": "ea9f53e07a93e0337ff1ba94879125b359e22540",
+  "scope": "DESIGN brand disposition and owner-local packaging contract; no asset admission, product implementation or executable build",
+  "brand": {
+    "status": "DEFERRED_EXACT_ASSET",
+    "approval": "Prior owner-approved design identity (conversation history, not recovered asset bytes)",
+    "description": "Brushed-metal hexagon, silver central T monogram, cyan/turquoise precision accents, thermal-orange core, power-symbol O in THERMION wordmark, dark anthracite premium theme",
+    "tagline": "Precision Thermal Intelligence",
+    "exactLogoSha256": null,
+    "exactPalette": null,
+    "font": null,
+    "rightsVerified": false,
+    "assetAdmitted": false,
+    "search": {
+      "flashingRepoCommit": "53ed7e8f98a44484f4d49267ba28d90a17b4662a",
+      "flashingTreeEntries": 46,
+      "firmwareRepoCommit": "292dae267621f81b2ae30553779daa0837a5b574",
+      "firmwareTreeEntries": 1686,
+      "treeTruncated": false,
+      "matchingBrandAssetPaths": 0,
+      "localMountedFiles": "No identifiable approved logo source; manufacturer previews excluded",
+      "conversationAndLibrary": "Search and prior approval retrieval yielded description only; concept SVG palette is not approved asset evidence"
+    },
+    "requirements": [
+      "Original master source or exact owner-approved raster/vector export and approved palette reference",
+      "Source provenance and owner permission for intended local use; separate permission for public redistribution",
+      "SHA-256 of original, asset version, dimensions/format, exact palette and typography identity (if applicable)",
+      "Derived icon/scale variants have their own digest and transformation record; owner-approved visual comparison, no invented replacement",
+      "P05-06 remains BLOCKED if exact source or rights unavailable; P06-04 depends on P05-06. Neutral synthetic UI placeholder permitted only for development and never accepted as brand."
+    ]
+  },
+  "contract": {
+    "publicProfile": "Synthetic-only development/CI; no factory BIN, private brand bytes, personal EXE, dumps or credentials; no real device operation from CI. Synthetic package cannot obtain a real mutation permit.",
+    "localProfile": "Owner-local controlled build outside public checkout/artifact upload paths, exact five immutable verified inputs and approved brand assets, no network fetch, no installer, no app updater or CLI. No personal EXE publication or redistribution absent rights.",
+    "format": "Candidate Win32 PE RCDATA, fixed versioned role IDs and independent length/hash metadata, standard icon/version/manifest resources; asInvoker, Per-Monitor V2. Read resource spans with checked size and bounds; never execute resource data, extract helper executable or trust package metadata as permit.",
+    "integrity": "Independent trusted catalog and owner-authorized acquisition, exact decompressed size/hash, no missing/duplicate/extra role, staged bytes reverified. Host executable signing distinct from firmware authenticity; if signed, sign final artifact after resource embedding and verify signature; record unsigned/signed identities separately. No signing key or paid service assumed.",
+    "performance": "Raw RCDATA is default baseline for minimal code and memory; independent per-role compressed resources candidate only after P04 codec/security and P06 paired EXE/working-set/time measurements. No whole-package decompression at startup; bounded streaming on demand, exact output cap, complete stream, no trailing data; release never weakens backup/readback to hit size. Compression storage framing separate from serial transfer.",
+    "privacy": "Local restricted non-reparse output path, no public uploads/logs, no private paths in receipts. Portable executable creates ACL-restricted local data only as needed. No claim encryption or self-update. Verify exact artifact on clean Windows 11 offline, native dependencies and preexisting USB driver caveat.",
+    "budget": {
+      "exeExclusive": 5000000,
+      "rawPayload": 1371568,
+      "nominalRemainingBeforeOverheads": 3628432,
+      "compressedLevel6Payload": 699167,
+      "compressedLevel6Savings": 672401,
+      "level9AdditionalSavings": 955,
+      "note": "Arithmetic only; PE alignment, metadata, icons, codec, executable and signing overhead excluded. No installed EXE measured."
+    }
+  },
+  "experiment": {
+    "scope": "Actual local isolated payload compression only; no extraction to disk, no vendor bytes published",
+    "archiveSha256": "e0a51b80fba2af2ee82b10e599f02e2eb200c94690cda4a68a1c0d4e617b3c5f",
+    "codec": "Python zlib compile/runtime 1.3.1 (experiment only; P01-03 v1.4 candidate remains unadmitted)",
+    "framing": "RFC1950 separate stream per role",
+    "levels": [
+      1,
+      3,
+      6,
+      9
+    ],
+    "rows": [
+      {
+        "role": "bootloader",
+        "raw": 21648,
+        "compressed": {
+          "1": 13696,
+          "3": 13511,
+          "6": 13235,
+          "9": 13234
+        },
+        "sha256": "d4321f3f93aac5205c59d49901d9c6f745481a8f7d05a34a1457e9e8ff4ae29a",
+        "roundTrips": 4
+      },
+      {
+        "role": "partition",
+        "raw": 3072,
+        "compressed": {
+          "1": 165,
+          "3": 162,
+          "6": 148,
+          "9": 148
+        },
+        "sha256": "44a9e7571711282ceae73a5210ca53483080bab41e0229ad3b0c467e93254a92",
+        "roundTrips": 4
+      },
+      {
+        "role": "nvs",
+        "raw": 20480,
+        "compressed": {
+          "1": 113,
+          "3": 113,
+          "6": 43,
+          "9": 43
+        },
+        "sha256": "1f55ffcddc1fce4d4ab43d09da1f8e58730a19bf3aadd78331c3eaaa8b9b4410",
+        "roundTrips": 4
+      },
+      {
+        "role": "ota_metadata",
+        "raw": 8192,
+        "compressed": {
+          "1": 59,
+          "3": 59,
+          "6": 31,
+          "9": 31
+        },
+        "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+        "roundTrips": 4
+      },
+      {
+        "role": "application",
+        "raw": 1318176,
+        "compressed": {
+          "1": 728217,
+          "3": 709792,
+          "6": 685710,
+          "9": 684756
+        },
+        "sha256": "dff7b17f1366da40e551246ea4813b050d7d0753bf4688a18e9c0c6db8efd79a",
+        "roundTrips": 4
+      }
+    ],
+    "sums": {
+      "1": 742250,
+      "3": 723637,
+      "6": 699167,
+      "9": 698212,
+      "raw": 1371568
+    },
+    "roundTrips": 20,
+    "method": "Exact backup-folder members SHA-256 and lengths; zlib.compress per role/level; bounded decompress(len+1), compare bytes, EOF true, no unused or unconsumed data. No product codec or memory benchmark."
+  },
+  "abstractFixtures": {
+    "scope": "Synthetic packaging admission flags, not actual permissions or executable tests",
+    "cases": [
+      {
+        "name": "synthetic profile",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "public vendorBytes",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "public realDevice",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "public privateUpload",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "public claimsBrand",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "public non-synthetic",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "hypothetical fully qualified local raw",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "local missing exactFive",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing provenance",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing brandExact",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing rights",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing safeLocalOutput",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing resourcesVerified",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local missing offline",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local privateUpload",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "local realDevice",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unqualified compression",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "qualified compression",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "unverified signature",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "verified signature",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "unknown profile",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown local brandExact",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown local rights",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown local compressed",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown local signed",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown local privateUpload",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown public syntheticOnly",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown public vendorBytes",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown public realDevice",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown public privateUpload",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown public claimsBrand",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      }
+    ],
+    "reviewCorrection": "Public prohibitions use explicit false, not falsiness; unknown values denied. All previous 26 outcomes replayed and five unknown-public-field cases added. This is an abstract policy model only."
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/windows/win32/menurc/rcdata-resource",
+    "https://learn.microsoft.com/en-us/windows/win32/menurc/finding-and-loading-resources",
+    "https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows",
+    "https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool"
+  ],
+  "admission": {
+    "brand": false,
+    "personalExe": false,
+    "release": false,
+    "physical": false
+  },
+  "next": "P01-07"
+}
