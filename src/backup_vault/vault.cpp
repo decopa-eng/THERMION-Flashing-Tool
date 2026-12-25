@@ -16,6 +16,7 @@ Result<void> ready(const Identity& id,Kind kind,ReadModel& src,StoreModel& store
     if(token.cancelled())return std::unexpected(Error::cancelled);
     if(!safe(store))return std::unexpected(Error::unqualified);
     if(!src.qualified(id,kind))return std::unexpected(Error::stale);
+    if(!safe(store))return std::unexpected(Error::unqualified);
     if(token.cancelled())return std::unexpected(Error::cancelled);
     return {};
 }

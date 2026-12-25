@@ -16,7 +16,11 @@ struct Source final:b::ReadModel{
     bool live=true,pre=true,short_read=false,corrupt_second=false;
     unsigned reads{},revoke_at{};
     c::CancellationSource* cancel{};
-    bool qualified(const b::Identity& x,b::Kind k)const noexcept override{return live&&x==id&&(k!=b::Kind::pre_operation_full||pre);}
+    b::StorageFacts* revoke_storage_on_qualification{};
+    bool qualified(const b::Identity& x,b::Kind k)const noexcept override{
+        if(revoke_storage_on_qualification)revoke_storage_on_qualification->restricted=false;
+        return live&&x==id&&(k!=b::Kind::pre_operation_full||pre);
+    }
     b::Result<std::size_t> read(const b::Identity&,std::uint32_t off,std::span<std::byte> out)noexcept override{
         ++reads;
         for(std::size_t j=0;j<out.size();++j)out[j]=pattern(off+static_cast<std::uint32_t>(j));
@@ -93,6 +97,8 @@ int main(){
     CHECK(first&&first->pre_operation_full()&&first->identity()==id&&first->bytes()==b::record_cap&&src.reads==128);
     CHECK(store.saved.size()==1&&store.saved.at(1).size()==b::record_cap&&!store.active);
     CHECK(b::recheck(*first,store,token));
+    constexpr std::array<unsigned,32> golden{0x08,0x19,0x06,0xc4,0x1b,0x81,0x8a,0x56,0x0f,0xce,0xd9,0x16,0xd2,0xad,0x4e,0x6d,0xd6,0xb7,0x60,0x0d,0x4f,0x19,0x80,0x46,0x26,0x77,0xd2,0x06,0x74,0x9f,0x2f,0xe2};
+    for(std::size_t j=0;j<golden.size();++j)CHECK(std::to_integer<unsigned>(first->digest()[j])==golden[j]);
     const auto old=store.saved.at(1);
     CHECK(old[0]==std::byte{0x54}&&old[1]==std::byte{0x56}&&old[2]==std::byte{0x42}&&old[3]==std::byte{0x31});
     for(std::uint32_t off=0;off<b::geometry;++off)CHECK(old[b::header_bytes+off]==pattern(off));
@@ -122,6 +128,10 @@ int main(){
         CHECK(src.reads==before);reject(b::recheck(*first,store,token),b::Error::unqualified);
     }
     store.f={true,true,true,true,true};
+    src.revoke_storage_on_qualification=&store.f;
+    const auto before_revocation=src.reads;
+    reject(b::capture({id,90,b::Kind::selected,selected},src,store,token),b::Error::unqualified);
+    CHECK(src.reads==before_revocation);src.revoke_storage_on_qualification=nullptr;store.f={true,true,true,true,true};
     store.available=1;const auto reads=src.reads;reject(b::capture({id,90,b::Kind::selected,selected},src,store,token),b::Error::no_space);CHECK(src.reads==reads);
     store.available=10000000;store.space_queries=0;store.space_lost=true;
     const auto starts=store.begins;
