@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "task": "P04-06",
+  "testedCommit": "4aed535e67337c6dd8c804131bd5446c89d0d9a0",
+  "scope": "F040 scoped WINDOWS_HOST synthetic model only. A08 acceptance explicitly routed through P04-08/P08-04/P09-01; P04-08 depends on P04-06. No native journal file/ACL/flush/power-loss durability, no authenticated external anchor or anti-truncation proof, no real M09/M14 integration or device mutation. Historical complete does not establish actual flash or boot state; fresh recovery review mandatory. No final acceptance.",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51836852843,
+    "conclusion": "success",
+    "windows": {
+      "job": 160258262012,
+      "ctest": "15/15 PASS",
+      "sha256": "6b3788019351f11f38c3b24ff09db28aed865cd9127a7b9b87dd172747a56c73",
+      "graphOn": 29,
+      "graphOff": 13
+    },
+    "linux": {
+      "job": 160258261838,
+      "release": "15/15 PASS",
+      "sanitizer": "15/15 PASS ASan/UBSan",
+      "sha256": "1a771c065f865b5583bc27ddbf076620cd90b68bd3f78ea84513ec88115c4634",
+      "graphOn": 28,
+      "graphOff": 12
+    }
+  },
+  "design": {
+    "id": 51836852889,
+    "job": 160258262251,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "recordBytes": 224,
+    "maxSteps": 1024,
+    "maxRecords": 2050,
+    "maxJournalBytes": 459200,
+    "tornOrEmptyPrefixesPerProfile": 1339,
+    "intactIncompletePrefixesPerProfile": 5,
+    "singleByteMutationsPerProfile": 1344,
+    "faultCasesPerProfile": 28,
+    "storageDenialsPerProfile": 15,
+    "rehashedInvalidRecordsPerProfile": 6,
+    "additional": "Wrong generation, plan/backup digests, out-of-range or unordered step, duplicate intent, invalid readback proof, early complete, prior tail corruption, canceled operation, appended record after completion, create-new collision and review-only complete log."
+  },
+  "review": "Same-agent source review; append-only tail guard and independent restart validation; hash chain is not authentication or anti-truncation. A08 route is preserved via P04-08 prerequisite.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-07"
+}

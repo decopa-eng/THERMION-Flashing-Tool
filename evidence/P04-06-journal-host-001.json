@@ -1,0 +1,24 @@
+{
+  "task": "P04-06",
+  "stage": "P04",
+  "level": "WINDOWS_HOST",
+  "commit": "4aed535e67337c6dd8c804131bd5446c89d0d9a0",
+  "profile": "M13 C++23 append-only journal and read-only restart inspection; Windows/Linux Release, Linux ASan/UBSan",
+  "fixture": "tests/operation_journal/journal_tests.cpp; tools/check_journal.cjs; host CI 51836852843; design CI 51836852889; docs/development/JOURNAL-V1.md",
+  "expected": "Write-ahead intent, monotonic checkpoint sequence, exact binding, torn/missing/unknown record, flush faults and restart inspection; no automatic resume",
+  "observed": "15/15 CTest per profile; 1339 torn or empty prefixes, 1344 single-byte mutations, 28 append/flush/readback fault cases and 15 storage denials per profile; valid prefixes review-only, recomputed invalid records rejected, no restart writer; graph ON/OFF and design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "F040 scoped WINDOWS_HOST synthetic model only. A08 acceptance explicitly routed through P04-08/P08-04/P09-01; P04-08 depends on P04-06. No native journal file/ACL/flush/power-loss durability, no authenticated external anchor or anti-truncation proof, no real M09/M14 integration or device mutation. Historical complete does not establish actual flash or boot state; fresh recovery review mandatory. No final acceptance.",
+  "artifactDigest": "6b3788019351f11f38c3b24ff09db28aed865cd9127a7b9b87dd172747a56c73",
+  "evidencePath": "evidence/P04-06-journal-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-05-backup-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F040"
+  ],
+  "gateClaims": []
+}
