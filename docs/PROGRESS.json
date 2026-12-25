@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P04",
-  "taskNext": "P04-08",
+  "taskNext": "P04-09",
   "tasks": [
     {
       "id": "P01-01",
@@ -752,8 +752,38 @@
     },
     {
       "id": "P04-08",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P04-08",
+          "stage": "P04",
+          "level": "HOST_MODEL",
+          "commit": "e6955a31c765aeab396057be5d7eaffb0daad180",
+          "profile": "M14 C++23 private synthetic executor with actual M09/M10/M13/M12 and M11 backup test composition; Windows/Linux Release and Linux ASan/UBSan",
+          "fixture": "tests/flash_executor/executor_tests.cpp; tools/check_executor.cjs; host CI 51840039861; design CI 51840039849; docs/development/EXECUTOR-V1.md",
+          "expected": "Typed permit, immutable full-image plan, durable intent, bounded no-effect retry, independent reconciliation and fake-device faults at every destructive boundary",
+          "observed": "17/17 CTest in each of three profiles; 29 fault cases, 4 retry scenarios, 3 preflight denials, final deadline denial with zero commands per profile. One/two-sector positive, journal/receipt faults and retained-region corruption; graph ON/OFF and design 35/39/20 passed.",
+          "result": "PASS",
+          "limitations": "F017/A08 scoped HOST_MODEL only; no physical provider, native durability, atomic real-time dispatch or actual readback independence established. Test composition uses synthetic backup, journal and flash. No automatic rollback/reset/resume, physical admission or final acceptance. Actual RAM and performance unmeasured.",
+          "artifactDigest": "146403d4ef5bbecdfc24d0bb022e3b349fc509e0e386e3d6106785fcb29e22d7",
+          "evidencePath": "evidence/P04-08-executor-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-04-diagnostics-host-001.json",
+            "evidence/P04-04-qualification-host-001.json",
+            "evidence/P04-05-backup-host-001.json",
+            "evidence/P04-06-journal-host-001.json",
+            "evidence/P04-07-verification-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F017"
+          ],
+          "gateClaims": [
+            "A08"
+          ]
+        }
+      ],
       "blockers": []
     },
     {

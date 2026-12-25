@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "P04-08",
+  "testedCommit": "e6955a31c765aeab396057be5d7eaffb0daad180",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "scope": "F017/A08 scoped HOST_MODEL only; no physical provider, native durability, atomic real-time dispatch or actual readback independence established. Test composition uses synthetic backup, journal and flash. No automatic rollback/reset/resume, physical admission or final acceptance. Actual RAM and performance unmeasured.",
+  "host": {
+    "id": 51840039861,
+    "conclusion": "success",
+    "windows": {
+      "job": 160268467940,
+      "ctest": "17/17 PASS",
+      "sha256": "146403d4ef5bbecdfc24d0bb022e3b349fc509e0e386e3d6106785fcb29e22d7",
+      "graphOn": 33,
+      "graphOff": 15
+    },
+    "linux": {
+      "job": 160268468171,
+      "release": "17/17 PASS",
+      "sanitizer": "17/17 PASS ASan/UBSan",
+      "sha256": "0286af356b0163df33d7dddeba86d08d1c8a8b8066a244f56fb6431254dbd3b0",
+      "graphOn": 32,
+      "graphOff": 14
+    }
+  },
+  "design": {
+    "id": 51840039849,
+    "job": 160268468029,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "faultCasesPerProfile": 29,
+    "retryCasesPerProfile": 4,
+    "preflightDenialsPerProfile": 3,
+    "finalDeadlineDenialsPerProfile": 1,
+    "uncertainFaultAll17CommandBoundaries": true
+  },
+  "review": "Same-agent source review; final command minimum permit expiry sampled again; exact final commit only.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-09"
+}
