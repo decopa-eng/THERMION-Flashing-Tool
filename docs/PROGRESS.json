@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P04",
-  "taskNext": "P04-03",
+  "taskNext": "P04-04",
   "tasks": [
     {
       "id": "P01-01",
@@ -580,8 +580,33 @@
     },
     {
       "id": "P04-03",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P04-03",
+          "stage": "P04",
+          "level": "HOST_MODEL",
+          "commit": "c053f0f0f6426468d73a643ca3b6bc09646e49cc",
+          "profile": "M06/M02 C++23 package intake and SHA-256; Windows/Linux Release and Linux ASan/UBSan; separate private local Linux exact-source factory replay",
+          "fixture": "tests/package_intake/package_tests.cpp; tests/package_intake/verify_sha.py; host run 51831908717; design run 51831908627; docs/development/PACKAGE-INTAKE-RESULT.json",
+          "expected": "Strict pinned catalog, immutable staged bytes, malformed/tampered/name/size/role rejection, independent digest reference, no executable import or vendor bytes in CI",
+          "observed": "Three profiles 13/13 CTest each, 469 manifest truncations and 120 order permutations per profile; Windows/Linux independent SHA-256 oracles 264 each. Local archive CRC 2/2 and identities 5/5; six exact source blobs, local actual five-role C++ staging/recheck and five separate tampered roles rejected, owned-copy and moved-from/cancel checks passed. Graph and design 35/39/20 passed.",
+          "result": "PASS",
+          "limitations": "F030/F036 scoped intake/integrity evidence only, no vendor signature or separate trusted owner-local source approval. Native file opening/ZIP safety/UI, semantic image/plan integration, physical admission and final acceptance remain open. No vendor bytes uploaded.",
+          "artifactDigest": "2ef145eb2da0b9f7913ed3dd04789665c2d7b2ba3a896b17d6738ba436f1c10d",
+          "evidencePath": "evidence/P04-03-package-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-04-diagnostics-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F030",
+            "F036"
+          ],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {

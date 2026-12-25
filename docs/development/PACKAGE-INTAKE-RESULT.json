@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "task": "P04-03",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL M06 strict in-memory package intake and M02 SHA-256; private local actual factory content replay",
+  "testedCommit": "c053f0f0f6426468d73a643ca3b6bc09646e49cc",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/core/include/thermion/core/core.hpp",
+      "blob": "76cafc1d007838fa0e8bd746df2e32ea26013371"
+    },
+    {
+      "path": "src/platform/include/thermion/platform/sha256.hpp",
+      "blob": "ab7de1fdc38598dc34ce5cbf4cfc1898430c2c20"
+    },
+    {
+      "path": "src/platform/sha256.cpp",
+      "blob": "aade0285ce7372b02b0c39f0d6c72f6bf67a18a2"
+    },
+    {
+      "path": "src/package_intake/include/thermion/package/intake.hpp",
+      "blob": "d829bff7867a4e848d74b5c881ab43edde895d3b"
+    },
+    {
+      "path": "src/package_intake/intake_detail.hpp",
+      "blob": "7a5c017eff1b4f12eca13f59e6a1776f3e165571"
+    },
+    {
+      "path": "src/package_intake/intake.cpp",
+      "blob": "9e109ba754c90dcf886f81ae4353da052d1bd6d4"
+    },
+    {
+      "path": "tests/package_intake/package_tests.cpp",
+      "blob": "b07eaad0b7b9f4ddeaf1a68c32d05cf8acbdcc3a"
+    },
+    {
+      "path": "tests/package_intake/verify_sha.py",
+      "blob": "ca5af988d4fbf8508a5523a56c4b3e26bff29317"
+    },
+    {
+      "path": "tools/check_package.cjs",
+      "blob": "f072c866fabb04c183090d63737133b31b06fbd2"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "45c4bae31e0f06bf33e3db057987a3a9d75f1ae8"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "b89ce7dfb2a3cd6a4b93530261495642d52f08a2"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "78dfa35e10ea6e1737f52dbc8e92bf72d5d0fe79"
+    },
+    {
+      "path": ".github/workflows/stub-reference.yml",
+      "blob": "5f9275a982e17c1630a06a5fbf3e3cc804b7d2c1"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "7fa692afe9662089878068efd3f74c3f894eb90d"
+    },
+    {
+      "path": "docs/development/PACKAGE-INTAKE-V1.md",
+      "blob": "c2d38285e57f09e0e4253046a9e5f40011e7f115"
+    }
+  ],
+  "hostRun": {
+    "id": 51831908717,
+    "conclusion": "success",
+    "linux": {
+      "job": 160242464376,
+      "releaseCtest": "13/13 PASS",
+      "sanitizerCtest": "13/13 PASS ASan/UBSan",
+      "testArtifactSha256": "1b88ad6a5e2efef9cc4e075a844d6d2c45690bb3d828d5659fb0e443b608d515",
+      "graphOn": {
+        "targets": 24,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 10,
+        "mutantsRejected": 7
+      },
+      "shaOracle": 264
+    },
+    "windows": {
+      "job": 160242464123,
+      "ctest": "13/13 PASS",
+      "testArtifactSha256": "2ef145eb2da0b9f7913ed3dd04789665c2d7b2ba3a896b17d6738ba436f1c10d",
+      "graphOn": {
+        "targets": 25,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 11,
+        "mutantsRejected": 7
+      },
+      "shaOracle": 264
+    }
+  },
+  "designRun": {
+    "id": 51831908627,
+    "job": 160242464611,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "localArchive": {
+    "outerSha256": "e0a51b80fba2af2ee82b10e599f02e2eb200c94690cda4a68a1c0d4e617b3c5f",
+    "innerSha256": "fea2369c00fc27dba2de8ee55a8637642a85b0a555479dba6a99db4b146f2c75",
+    "crcPassed": 2,
+    "roleLengthHashMatches": 5,
+    "totalBytes": 1371568
+  },
+  "localCppReplay": {
+    "scope": "Same-agent private local Linux C++23 run; not native Windows file ingestion or physical access",
+    "compiler": "g++ Debian 14.2.0-19",
+    "flags": "-std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror",
+    "sourceBlobMatches": 6,
+    "sourceBlobs": [
+      {
+        "path": "src/core/include/thermion/core/core.hpp",
+        "blob": "76cafc1d007838fa0e8bd746df2e32ea26013371"
+      },
+      {
+        "path": "src/platform/include/thermion/platform/sha256.hpp",
+        "blob": "ab7de1fdc38598dc34ce5cbf4cfc1898430c2c20"
+      },
+      {
+        "path": "src/platform/sha256.cpp",
+        "blob": "aade0285ce7372b02b0c39f0d6c72f6bf67a18a2"
+      },
+      {
+        "path": "src/package_intake/include/thermion/package/intake.hpp",
+        "blob": "d829bff7867a4e848d74b5c881ab43edde895d3b"
+      },
+      {
+        "path": "src/package_intake/intake_detail.hpp",
+        "blob": "7a5c017eff1b4f12eca13f59e6a1776f3e165571"
+      },
+      {
+        "path": "src/package_intake/intake.cpp",
+        "blob": "9e109ba754c90dcf886f81ae4353da052d1bd6d4"
+      }
+    ],
+    "harnessSha256": "af61d39e329df3dd3dae6a5719fd5249843508a35e021ff513d4f670d6b85f1b",
+    "replayScriptSha256": "f2850c098de7dcfbb8a813262e9b2b43e8e8089c79bc343512c2747729f31fb0",
+    "testExecutableSha256": "19bd786d6bc2ccc56c54ec44a8b72b7f0e52e4f86765759fe1261ce85ad18ad5",
+    "observed": [
+      "PRIVATE_FACTORY_STAGE_PASS roles=5 bytes=1371568",
+      "PRIVATE_FACTORY_NEGATIVES_PASS tampered_roles=5 immutable=5 reverse_order=1 moved_from=1 invalid_role=1 cancellation=1"
+    ],
+    "dataHandling": "Exact owner-supplied archive read and decompressed in local memory; five exact backup members streamed through stdin into locally compiled test. No vendor bytes or test executable uploaded. Local source transcription initially mismatched one unused core line, corrected before exact 6/6 blob check and compilation."
+  },
+  "coverage": {
+    "profiles": 3,
+    "manifestTruncationsPerProfile": 469,
+    "orderPermutationsPerProfile": 120,
+    "independentShaOracleProfiles": 2,
+    "shaFixturesPerOracle": 264,
+    "additional": "Known SHA vectors, wrong role/offset/size/hash/schema/profile, traversal/UNC/ADS/alias/executable name rejection at metadata boundary, duplicate/missing/extra rows, NUL/CRLF/trailing data rejection, forged same-size factory package, five individual synthetic tamper tests, owned-copy preservation and cancellation."
+  },
+  "review": {
+    "method": "Same-agent source and exact CI review, independently recomputed archive hashes and local real-data replay",
+    "corrections": [
+      "Single owned payload buffer; no redundant second full payload copy.",
+      "Compile-time canonical catalog invariants and factory-sized synthetic forgery negative.",
+      "Removed Stub network fetch from unrelated host regression; manual workflow retained."
+    ]
+  },
+  "claims": {
+    "F030": "Scoped strict bounded package memory intake and exact factory content matching; native local file import/picker and UI remain open.",
+    "F036": "Scoped exact pinned content integrity comparison only; independent owner-local provenance and final product acceptance remain open. No manufacturer signature verified."
+  },
+  "limitations": "Manifest is THERMION-defined ASCII LF interchange format, not manufacturer archive parser. Caller supplies stable memory; no ZIP/Windows filesystem access, safe file handle/reparse/TOCTOU qualification or file-picker UI. Private local Linux replay confirms exact content, not manufacturer authenticity or actual Windows file acquisition. No owner provenance or mutation permission minted, no M05 semantic image integration or M09 admission. No total RAM/CPU measurement, physical operation or release acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-04"
+}
