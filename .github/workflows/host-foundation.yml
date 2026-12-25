@@ -21,6 +21,7 @@ on:
       - 'tools/check_package.cjs'
       - 'tools/check_backup.cjs'
       - 'tools/check_journal.cjs'
+      - 'tools/check_verification.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -42,6 +43,7 @@ on:
       - 'tools/check_package.cjs'
       - 'tools/check_backup.cjs'
       - 'tools/check_journal.cjs'
+      - 'tools/check_verification.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -70,6 +72,7 @@ jobs:
           node tools/check_package.cjs
           node tools/check_backup.cjs
           node tools/check_journal.cjs
+          node tools/check_verification.cjs
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
@@ -79,7 +82,7 @@ jobs:
           node tools/check_foundation.cjs build ON
           cmake --build build --verbose
           ctest --test-dir build -V --output-on-failure
-          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests build/foundation_tests build/discovery_tests build/transport_tests build/session_tests build/diagnostics_tests build/rom_tests build/optimization_tests build/package_tests build/backup_tests build/journal_tests
+          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests build/foundation_tests build/discovery_tests build/transport_tests build/session_tests build/diagnostics_tests build/rom_tests build/optimization_tests build/package_tests build/backup_tests build/journal_tests build/verification_tests
           python3 tests/flash_protocol/verify_compression.py build/optimization_tests
           python3 tests/package_intake/verify_sha.py build/package_tests
           cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
@@ -99,6 +102,7 @@ jobs:
           test ! -e build/no-tests/package_tests
           test ! -e build/no-tests/backup_tests
           test ! -e build/no-tests/journal_tests
+          test ! -e build/no-tests/verification_tests
           test -z "$(find build/no-tests -type f -name '*thermion_simulation*' -print)"
           test -z "$(find build/no-tests -type f -name 'simulation_tests*' -print)"
       - name: Sanitized host tests
@@ -144,5 +148,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Backup boundary check failed' }
           node tools/check_journal.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Journal boundary check failed' }
+          node tools/check_verification.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Verification boundary check failed' }
       - shell: cmd
         run: call tests\core\run-core.cmd
