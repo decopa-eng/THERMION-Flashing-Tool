@@ -27,14 +27,19 @@ Result<std::uint16_t> parse_com(std::wstring_view s)noexcept{
     return number(s.substr(3));
 }
 void Tracker::invalidate()noexcept{
-    ready_=false;rows_.clear();
+    ready_=false;pending_=false;rows_.clear();
     const auto n=core::add(generation_,std::uint64_t{1});
     if(n)generation_=*n;else exhausted_=true;
 }
-Result<void> Tracker::refresh(const platform::Inventory& input,const core::CancellationToken& cancel)noexcept{
-    // Every scan retires prior candidates, even if the same COM and ID reappear.
+Result<std::uint64_t> Tracker::begin_scan()noexcept{
     invalidate();
     if(exhausted_)return std::unexpected(Error::exhausted);
+    pending_=true;return generation_;
+}
+Result<void> Tracker::finish_scan(std::uint64_t scan,const platform::Inventory& input,const core::CancellationToken& cancel)noexcept{
+    // A hotplug hint or a newer scan retires earlier outstanding results.
+    if(!pending_||scan!=generation_)return std::unexpected(Error::stale);
+    pending_=false;
     if(cancel.cancelled())return std::unexpected(Error::cancelled);
     if(!input||input->size()>platform::inventory_limit)return std::unexpected(Error::incomplete);
     try{

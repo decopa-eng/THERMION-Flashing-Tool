@@ -32,7 +32,8 @@ public:
     // On any arrival/removal/change hint, invalidate immediately; caller then
     // supplies a fresh complete scan. No polling thread or callback owns this object.
     void invalidate() noexcept;
-    [[nodiscard]] Result<void> refresh(const platform::Inventory&,const core::CancellationToken&) noexcept;
+    [[nodiscard]] Result<std::uint64_t> begin_scan() noexcept;
+    [[nodiscard]] Result<void> finish_scan(std::uint64_t scan,const platform::Inventory&,const core::CancellationToken&) noexcept;
     [[nodiscard]] Result<Candidate> candidate(std::uint16_t port,std::uint64_t generation) const noexcept;
     [[nodiscard]] bool current(const Candidate&) const noexcept;
     [[nodiscard]] bool ready() const noexcept{return ready_;}
@@ -42,6 +43,6 @@ private:
     std::vector<Candidate> rows_;
     std::shared_ptr<const int> identity_;
     std::uint64_t generation_{};
-    bool ready_{},exhausted_{};
+    bool ready_{},exhausted_{},pending_{};
 };
 }
