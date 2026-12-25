@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "task": "P06-01",
+  "scope": "CLIENT_HARNESS_CONTRACT_PASS_ACTUAL_CLIENT_BLOCKED",
+  "testedCommit": "3dd04b9b62a3470ac81155599a38bdaafde23be4",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "unchangedPreview": {
+    "commit": "035be32f5ba6ec09a5233e2c12dcff44c64d843a",
+    "run": 51858421858,
+    "artifact": 17876413895,
+    "exeBytes": 258048,
+    "exeSha256": "cc19c242ca475c6fd4cdd9af856d83d9f80cda2390a1399824d702551b5b51e2",
+    "archiveSha256": "494ebee1a6aeb5811346cc698849659579e9fb355f7dc10d955ddf993830b863",
+    "smokeBlob": "63c5a93c54b70b42311942f9478f318a9ecadb95",
+    "smokeSha256LF": "d357d85a117a0dac037abec31afa1eaf1cb61d39b1ad57c0412dfbb31f9d6596",
+    "smokeSha256CRLF": "afc69c2bd8c7f4dd2d81e027fe9a5a7fe420f03521270f2a1041db025df28ba2"
+  },
+  "ci": {
+    "run": 51860366176,
+    "job": 160333683953,
+    "conclusion": "success",
+    "designRun": 51860366191,
+    "profiles": [
+      {
+        "version": "5.1.20348.6016",
+        "negativeCases": 28,
+        "actualServerDenial": 1,
+        "exactArtifact": 1
+      },
+      {
+        "version": "7.6.11",
+        "negativeCases": 28,
+        "actualServerDenial": 1,
+        "exactArtifact": 1
+      }
+    ],
+    "actualClientRuns": 0
+  },
+  "history": [
+    {
+      "commit": "c466b00b8d78fce2124079e44efcc15caa085cb3",
+      "run": 51860059274,
+      "conclusion": "success",
+      "negativeCasesPerProfile": 23,
+      "kitArtifact": 17877034940,
+      "review": "superseded by shell-relative path and cleanup-before-observation refinement"
+    }
+  ],
+  "kit": {
+    "id": 17876973027,
+    "bytes": 139289,
+    "digest": "sha256:5c277ac532448918971324cca5c0f38e77c1717d8428965a99e99a8226543853",
+    "expiresAt": "2027-01-01T22:54:03Z",
+    "url": "https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51860366176/artifacts/17876973027",
+    "scope": "temporary synthetic qualification output, not release"
+  },
+  "sources": [
+    "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+    "https://docs.github.com/en/actions/reference/runners/larger-runners"
+  ],
+  "limitations": "No eligible clean supported Windows 11 x64 environment accessible with current authorized free standard hosted runners. Windows 11 standard hosted labels are ARM64, Windows x64 standard runners are Server; larger/paid and self-hosted not authorized. No client smoke execution or independently documented fresh VM/support/standard user/network/device isolation evidence. Client wrapper successful path tested only by its component contract; no end-to-end actual eligible client. No driver, device, brand, vendor payload, performance or product acceptance. Artifact digest refers to qualification kit archive, not executable. Kit expires; original artifact pinned, not silently replaceable.",
+  "next": "P06-01"
+}

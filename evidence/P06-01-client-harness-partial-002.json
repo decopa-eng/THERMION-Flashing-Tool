@@ -1,0 +1,20 @@
+{
+  "task": "P06-01",
+  "stage": "P06",
+  "level": "WINDOWS_HOST",
+  "commit": "3dd04b9b62a3470ac81155599a38bdaafde23be4",
+  "profile": "Windows Server 2022 standard hosted runner; Windows PowerShell 5.1.20348.6016 and PowerShell 7.6.11 client qualification contract only",
+  "fixture": "tools/client-qualification/contract.ps1, verify.ps1, test-contract.ps1; CI 51860366176; design 51860366191; kit artifact 17876973027",
+  "expected": "Retained exact preview and smoke identities verified before staging; fail closed on wrong platform, modified bytes, stale proof or invalid output path; sanitized client observation only after actual eligible offline run",
+  "observed": "Client harness subresult PASS. Actual prior archive downloaded and SHA-256 494ebee1a6aeb5811346cc698849659579e9fb355f7dc10d955ddf993830b863 checked by pinned action. Exact original EXE and smoke verified in both PowerShell profiles; 28 negative contract cases each (56 executions), two actual Windows Server preflight denials with no observation, successful relative-path and create-new synthetic observation tests. New six-file synthetic kit published, 139289 bytes. Actual eligible Windows 11 client runs=0; existing EXE unchanged.",
+  "result": "BLOCKED",
+  "limitations": "No eligible clean supported Windows 11 x64 environment accessible with current authorized free standard hosted runners. Windows 11 standard hosted labels are ARM64, Windows x64 standard runners are Server; larger/paid and self-hosted not authorized. No client smoke execution or independently documented fresh VM/support/standard user/network/device isolation evidence. Client wrapper successful path tested only by its component contract; no end-to-end actual eligible client. No driver, device, brand, vendor payload, performance or product acceptance. Artifact digest refers to qualification kit archive, not executable. Kit expires; original artifact pinned, not silently replaceable.",
+  "artifactDigest": "5c277ac532448918971324cca5c0f38e77c1717d8428965a99e99a8226543853",
+  "evidencePath": "evidence/P06-01-client-harness-partial-002.json",
+  "dependencyEvidence": [
+    "evidence/P05-07-ui-integration-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}
