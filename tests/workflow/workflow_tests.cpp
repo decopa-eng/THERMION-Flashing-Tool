@@ -16,6 +16,7 @@ struct Operation {
     x::PlanIdentity id{};
     v::Binding vb{};
     Clock clock;
+    std::optional<w::Prior> retired_history;
     static c::CancellationSource make_source(){auto s=c::CancellationSource::create();CHECK(s);return std::move(*s);}
     Operation(const Buffer& initial,const Buffer& payload,std::vector<std::uint32_t> offsets,
         std::uint64_t generation=2,std::uint64_t operation=91,k::Kind kind=k::Kind::pre_operation_full):
@@ -39,11 +40,17 @@ struct Operation {
         oracle->vb=vb;dev.verify_bound=vb;
         auto model=p::ModelPolicy::create(bound,*oracle);CHECK(model);policy=std::move(*model);
     }
+    void retire_for_restart(){
+        CHECK(policy&&writer&&policy->state()==p::State::RECOVERY_REQUIRED);
+        retired_history=w::Prior{bound.device,bound.generation,bound.operation,backup->digest(),writer->head()};
+        // The prior operation's live authority and writer do not survive.
+        writer.reset();policy.reset();CHECK(!writer&&!policy);
+    }
     w::Request request(w::Mode mode=w::Mode::factory,Operation* prior=nullptr){
         w::Request r{};r.mode=mode;r.binding=bound;r.verification=vb;r.fresh=&*backup;r.fresh_store=&vault;
         if(prior){
-            CHECK(prior->writer);
-            r.prior={prior->bound.device,prior->bound.generation,prior->bound.operation,prior->backup->digest(),prior->writer->head()};
+            CHECK(prior->retired_history&&!prior->writer&&!prior->policy);
+            r.prior=*prior->retired_history;
             r.original=&*prior->backup;r.original_store=&prior->vault;
         }
         r.consent={bound,mode,r.prior,id.after,operation_serial(),100000,true,true};return r;
@@ -60,8 +67,8 @@ struct Bridge final:w::Evidence,w::ModelRun,w::ObservationModel{
     }
     bool accept(const w::Approval& a)const noexcept override{return consent_ok&&a==approval;}
     bool prior_retired(const w::Prior& p0)const noexcept override{
-        if(deny_prior||!prior||!prior->writer||prior->policy->state()!=p::State::RECOVERY_REQUIRED||p0.device!=prior->bound.device||
-           p0.operation!=prior->bound.operation||p0.generation!=prior->bound.generation||p0.original_backup!=prior->backup->digest()||p0.journal!=prior->writer->head())return false;
+        if(deny_prior||!prior||prior->writer||prior->policy||!prior->retired_history||p0!=*prior->retired_history||
+           prior->journal.data.size()<j::record_bytes||!std::equal(p0.journal.begin(),p0.journal.end(),prior->journal.data.end()-32))return false;
         const auto r=j::inspect(prior->oracle->jb,prior->journal,op.token);
         return r&&r->recovery_review_required&&r->pending_intent;
     }
@@ -136,6 +143,7 @@ void restart(bool rollback,unsigned negative){
     const auto history=j::inspect(interrupted.oracle->jb,interrupted.journal,interrupted.token);CHECK(history&&history->pending_intent);
     const auto original=interrupted.vault.bytes;
     CHECK(run(interrupted,first,interrupted.request()).storage==w::Status::blocked&&first.runs==1&&interrupted.dev.calls==2);
+    interrupted.retire_for_restart();
     auto target=f.payload;if(rollback)target[53392]=std::byte{0x44};
     const auto generation=negative==1?2u:3u;
     const auto operation=negative==2?91u:92u;
@@ -151,6 +159,7 @@ void restart(bool rollback,unsigned negative){
     if(negative==9){fresh.oracle->consent_live=false;}
     if(negative==10){r.fresh_store=&interrupted.vault;}
     if(negative==11){r.consent.serial=0;}
+    if(negative==12){interrupted.journal.data[0]^=std::byte{1};}
     const auto result=run(fresh,next,r);
     if(negative)CHECK(result.storage==w::Status::blocked&&fresh.dev.calls==0&&next.runs==0);
     else{
@@ -159,12 +168,12 @@ void restart(bool rollback,unsigned negative){
         CHECK(finish(fresh,next).boot==w::Boot::not_tested);
     }
     if(negative==8)interrupted.vault.bytes=original;
-    CHECK(interrupted.vault.bytes==original&&interrupted.policy->state()==p::State::RECOVERY_REQUIRED);
+    CHECK(interrupted.vault.bytes==original&&!interrupted.policy&&!interrupted.writer&&interrupted.retired_history);
 }
 int main(){
     factory();for(unsigned b=0;b<4;++b)no_write(b);
     for(unsigned n=0;n<13;++n)denial(n);
     restart(false,0);restart(true,0);
-    for(unsigned n=1;n<=11;++n)restart(false,n);
-    std::cout<<"P04_09_WORKFLOW_PASS factory_roles=5 noop_boot_paths=4 preflight_denials=13 restart_positive=2 restart_denials=11\n";
+    for(unsigned n=1;n<=12;++n)restart(false,n);
+    std::cout<<"P04_09_WORKFLOW_PASS factory_roles=5 noop_boot_paths=4 preflight_denials=13 restart_positive=2 restart_denials=12 historical_only=1\n";
 }

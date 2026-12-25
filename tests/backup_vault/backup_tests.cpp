@@ -102,6 +102,7 @@ int main(){
     const auto old=store.saved.at(1);
     CHECK(old[0]==std::byte{0x54}&&old[1]==std::byte{0x56}&&old[2]==std::byte{0x42}&&old[3]==std::byte{0x31});
     for(std::uint32_t off=0;off<b::geometry;++off)CHECK(old[b::header_bytes+off]==pattern(off));
+    {const auto loaded=b::load_full(*first,store,token);CHECK(loaded&&loaded->view().size()==b::geometry&&std::equal(loaded->view().begin(),loaded->view().end(),old.begin()+b::header_bytes));}
     src.pre=false;
     reject(b::capture({id,2,b::Kind::pre_operation_full,full},src,store,token),b::Error::stale);
     auto partial=b::capture({id,2,b::Kind::partial_recovery_full,full},src,store,token);CHECK(partial&&!partial->pre_operation_full()&&b::recheck(*partial,store,token));
@@ -109,6 +110,8 @@ int main(){
     CHECK(pick&&!pick->pre_operation_full()&&b::recheck(*pick,store,token));
     std::size_t pos=b::header_bytes;for(auto r:selected)for(std::uint32_t n=0;n<r.length;++n)CHECK(store.saved.at(3)[pos++]==pattern(r.offset+n));
     CHECK(pos==pick->bytes());
+    reject(b::load_full(*pick,store,token),b::Error::invalid);
+    {const auto loaded=b::load_full(*partial,store,token);CHECK(loaded&&loaded->view().size()==b::geometry);}
     reject(b::capture({id,1,b::Kind::selected,selected},src,store,token),b::Error::collision);
     CHECK(store.saved.at(1)==old);
     src.pre=true;
@@ -147,7 +150,7 @@ int main(){
     src.short_read=true;reject(b::capture({id,90,b::Kind::selected,selected},src,store,token),b::Error::io);src.short_read=false;
     src.reads=0;src.corrupt_second=true;reject(b::capture({id,90,b::Kind::pre_operation_full,full},src,store,token),b::Error::integrity);src.corrupt_second=false;
     src.revoke_at=src.reads+1;reject(b::capture({id,90,b::Kind::selected,selected},src,store,token),b::Error::stale);src.live=true;src.revoke_at=0;
-    store.saved.at(1)[0]^=std::byte{1};reject(b::recheck(*first,store,token),b::Error::integrity);store.saved.at(1)=old;
+    store.saved.at(1)[0]^=std::byte{1};reject(b::load_full(*first,store,token),b::Error::integrity);reject(b::recheck(*first,store,token),b::Error::integrity);store.saved.at(1)=old;
     store.saved.at(1).push_back(std::byte{0});reject(b::recheck(*first,store,token),b::Error::integrity);store.saved.at(1)=old;
     auto cancelled=c::CancellationSource::create();CHECK(cancelled);src.cancel=&*cancelled;
     reject(b::capture({id,90,b::Kind::selected,selected},src,store,cancelled->token()),b::Error::cancelled);src.cancel=nullptr;
