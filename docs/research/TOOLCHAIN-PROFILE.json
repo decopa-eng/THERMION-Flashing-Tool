@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "task": "P01-02",
+  "date": "2026-12-25",
+  "scope": "WINDOWS_HOST_SYNTHETIC_PROBE_ONLY",
+  "testedCommit": "8224bb106a469b7a7d3fe944551d56f9136f6b18",
+  "runId": 51812867275,
+  "jobId": 160181715539,
+  "runner": "windows-2022",
+  "imageVersion": "20261213.394.1",
+  "visualStudioMajor": "17.0",
+  "toolset": "14.44.35207",
+  "sdk": "10.0.26100.0",
+  "ucrt": "10.0.26100.0",
+  "compiler": "MSVC 19.44.35230.0",
+  "cmake": "3.31.6",
+  "ninja": "1.13.2",
+  "toolIdentities": [
+    {
+      "name": "cl.exe",
+      "fileVersion": "19.44.35230.0",
+      "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+    },
+    {
+      "name": "link.exe",
+      "fileVersion": "14.44.35230.0",
+      "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+    },
+    {
+      "name": "cmake.exe",
+      "fileVersion": "3.31.6",
+      "sha256": "3fe22eb02e1c6184ec207366ed21a6f2f9c3828c1e9f3324546befadfb362be3"
+    },
+    {
+      "name": "ninja.exe",
+      "fileVersion": "1.0.0.0",
+      "sha256": "3028b2971c3fced33f28ee8d9816c7c1f89f6ad8ca71734971861215ca4ffeef"
+    }
+  ],
+  "fixtureBlobs": [
+    {
+      "path": "research-fixtures/toolchain/CMakeLists.txt",
+      "blob": "9bfeef5a108d2a39ea1ec5992dd3137db012babe"
+    },
+    {
+      "path": "research-fixtures/toolchain/probe.cpp",
+      "blob": "70c10562ff166c60f9ff9df87b2637832997047e"
+    },
+    {
+      "path": "research-fixtures/toolchain/run.cmd",
+      "blob": "8fe6cf7e5c6e8275d9d6233ab71a5c92ef4c78e1"
+    },
+    {
+      "path": "research-fixtures/toolchain/run.ps1",
+      "blob": "dd97b8e9f68da91484ca092e3477b5a0c0aa5f9c"
+    },
+    {
+      "path": ".github/workflows/toolchain-probe.yml",
+      "blob": "8c931526975f8b905ad278d582d3c355fa337dcb"
+    }
+  ],
+  "flags": {
+    "language": "/std:c++23preview",
+    "cplusplus": 202302,
+    "msvcLang": 202302,
+    "crt": "/MT",
+    "optimization": "/O2 (probe, not final optimum)",
+    "warnings": "/W4 /WX",
+    "machine": "0x8664",
+    "dllCharacteristics": "0xC160",
+    "requiredMask": "0x4160",
+    "mitigations": [
+      "HIGH_ENTROPY_VA",
+      "DYNAMIC_BASE",
+      "NX_COMPAT",
+      "GUARD_CF"
+    ]
+  },
+  "artifact": {
+    "sha256": "0b96dfd9b04ef66f627936aea8809bf7ef78f940c29e8c4905943adeedb47ed9",
+    "bytes": 154624,
+    "directImports": [
+      "bcrypt.dll",
+      "d2d1.dll",
+      "dwrite.dll",
+      "kernel32.dll",
+      "ole32.dll",
+      "setupapi.dll",
+      "user32.dll"
+    ],
+    "retainedOrDistributed": false
+  },
+  "checks": {
+    "compileLink": true,
+    "ctestPassed": 1,
+    "ctestFailed": 0,
+    "sha256KnownAnswer": true,
+    "direct2dFactory": true,
+    "directwriteFactory": true,
+    "oleInitialization": true,
+    "emptySetupApiSet": true,
+    "staticCrtFlag": true,
+    "peFlags": true,
+    "allowedDirectImports": true,
+    "warningLines": 0
+  },
+  "previousFailures": [
+    {
+      "commit": "9b593fb5db1c17d327cf95661fc84fb803d4c4f0",
+      "run": 51812571212,
+      "job": 160180766854,
+      "reason": "Nested cmd quoting split Program Files path before compiler discovery",
+      "correction": "Explicit quoted vswhere invocation and file-based readback"
+    },
+    {
+      "commit": "205cf95f73cdd264db0e4bec93d2ce5bf7c732d3",
+      "run": 51812723223,
+      "job": 160181249752,
+      "reason": "Compile/link/run passed; text-based PE verification failed",
+      "correction": "Check numerical PE32+ machine/magic and mitigation bits; accept MSVC slash or dash spelling for static CRT check"
+    }
+  ],
+  "decision": {
+    "developmentBaseline": "Exact observed MSVC 14.44 toolset and SDK profile for P02-P06 host development; requalify on drift. This is a tested subset, not latest or stable-full-C++23 conformance.",
+    "newerToolchain": "Microsoft documents production /std:c++23 with toolset 14.52 (Visual Studio 2026 18.12); evaluate supported standard runner and exact profile before release, not silently adopt untested version. No need to repeat passing fixture merely for version churn.",
+    "clangCl": "Alternative untested; not selected",
+    "licensing": "Hosted preinstalled tool usage for synthetic test only. No separate compiler, SDK or runtime files distributed. Local edition entitlement and exact redistribution terms for compiled product remain P06/P09 gate; public repo alone not license. Static CRT must be rebuilt on servicing updates.",
+    "release": "Clean Windows 11, whole-product imports, resource budgets, exact licenses, reproducible builds remain open."
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/cpp/overview/what-s-new-for-msvc?view=msvc-180",
+    "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files/",
+    "https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp?view=msvc-170",
+    "https://visualstudio.microsoft.com/downloads/",
+    "https://docs.github.com/en/actions/reference/runners/github-hosted-runners"
+  ],
+  "limitations": "Direct import screening, not full dynamic dependency/OS/CFG enforcement proof. Probe size is not product size. Windows Server runner is not Windows 11 client acceptance. No target interaction, product build, benchmark or feature/gate PASS."
+}
