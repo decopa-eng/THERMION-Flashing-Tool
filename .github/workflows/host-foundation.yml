@@ -10,6 +10,7 @@ on:
       - 'tools/check_inspector.cjs'
       - 'tools/check_planner.cjs'
       - 'tools/check_simulation.cjs'
+      - 'tools/check_policy.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - 'tools/check_inspector.cjs'
       - 'tools/check_planner.cjs'
       - 'tools/check_simulation.cjs'
+      - 'tools/check_policy.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -38,18 +40,20 @@ jobs:
           node tools/check_inspector.cjs
           node tools/check_planner.cjs
           node tools/check_simulation.cjs
+          node tools/check_policy.cjs
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
           cmake --build build --verbose
           ctest --test-dir build -V --output-on-failure
-          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests
+          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests
           cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
           cmake --build build/no-tests
           test ! -e build/no-tests/core_tests
           test ! -e build/no-tests/inspector_tests
           test ! -e build/no-tests/planner_tests
+          test ! -e build/no-tests/policy_tests
           test -z "$(find build/no-tests -type f -name '*thermion_simulation*' -print)"
           test -z "$(find build/no-tests -type f -name 'simulation_tests*' -print)"
       - name: Sanitized host tests
@@ -75,5 +79,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Planner boundary check failed' }
           node tools/check_simulation.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Simulation boundary check failed' }
+          node tools/check_policy.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Policy boundary check failed' }
       - shell: cmd
         run: call tests\core\run-core.cmd
