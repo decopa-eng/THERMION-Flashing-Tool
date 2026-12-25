@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "task": "P01-01",
+  "date": "2026-12-25",
+  "architectureCommit": "0b28ede395a8caab9c95bca2d132cbc2e2fbb5ea",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "reviewedWorkflowCommit": "5c09105be2017c7c7f694eebb0827e79f7fbba30",
+  "scope": "Source and license register only. No code, toolchain binary, runtime dependency, stub payload, vendor artifact or physical operation admitted.",
+  "sources": [
+    {
+      "id": "S01",
+      "repository": "espressif/esptool",
+      "commit": "0c7cc45fb2a35a8e3208f2079c146abe46739767",
+      "license": "GPL-2.0-or-later (README; file-specific exceptions must be checked)",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob": "9efa6fbc962836e243e20f7f23db062e2c077d28"
+        },
+        {
+          "path": "README.md",
+          "blob": "de9ac188eb7b5fe72193057b8a3cd8d49d5eb837"
+        }
+      ],
+      "disposition": "REFERENCE_ONLY",
+      "use": "Official protocol concepts and isolated upstream behavioral reference. No GPL source, Python executable, package, or linked code in the product. No license conclusion for separately supplied stub bytes."
+    },
+    {
+      "id": "S02",
+      "repository": "espressif/esptool",
+      "commit": "0c7cc45fb2a35a8e3208f2079c146abe46739767",
+      "license": "Repository GPL-2.0-or-later statement; per-document terms not independently adjudicated",
+      "files": [
+        {
+          "path": "docs/en/advanced-topics/serial-protocol.rst",
+          "blob": "2abb2cb2e3d6a35110f0ef1ba44942fd771becef"
+        },
+        {
+          "path": "docs/en/esptool/advanced-commands.rst",
+          "blob": "4ee0cd0fb632ea5e75952279fc55b79034806bb3"
+        },
+        {
+          "path": "docs/en/esptool/basic-commands.rst",
+          "blob": "bfa35d97661c5d8b1c4e99730abf633615a3b945"
+        },
+        {
+          "path": "docs/en/esptool/flasher-stub.rst",
+          "blob": "45a4eaa084c84d1c9980976e0dd9779210f1a678"
+        },
+        {
+          "path": "docs/en/troubleshooting.rst",
+          "blob": "450051a1bd9c06b91768dab81e87a13e78d90d56"
+        }
+      ],
+      "disposition": "REFERENCE_ONLY",
+      "use": "Pinned document paths/identities from upstream tree; P01-03 reads exact content and chip-conditioned sections. Independently authored protocol contracts, no verbatim document or code import."
+    },
+    {
+      "id": "S03",
+      "repository": "espressif/esp-flasher-stub",
+      "commit": "8681bcbb97cbaff32e4b9147fd2ba59a71252e63",
+      "license": "Apache-2.0 OR MIT (upstream README and licenses)",
+      "files": [
+        {
+          "path": "README.md",
+          "blob": "184f47029baa072e3fbc018256e9533d3020d2ae"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "blob": "73068b768c59810784f26b00b6e1f5caed4aade8"
+        },
+        {
+          "path": "LICENSE-APACHE",
+          "blob": "d11f8e7ae81a61d117dcb9624240250778f1af93"
+        },
+        {
+          "path": ".gitmodules",
+          "blob": "110e4f557c8db2d8947b59ec035cc6792cb1118e"
+        }
+      ],
+      "disposition": "DEFERRED_PROVIDER",
+      "use": "Permissive source candidate, not payload admission. P01-03/P04-02 verify release artifact, exact C3 payload digest, embedded third-party terms, toolchain and capabilities. Select MIT only where dual license applies, preserve notices and separately applicable terms."
+    },
+    {
+      "id": "S04",
+      "repository": "espressif/esp-stub-lib",
+      "commit": "a42b0902a4bd19727fb5337268daa84735dcae7b",
+      "license": "Apache-2.0 OR MIT",
+      "files": [
+        {
+          "path": "README.md",
+          "blob": "bfbe74b1dc3cd749e986f38e8df25dcc99f1609a"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "blob": "73068b768c59810784f26b00b6e1f5caed4aade8"
+        },
+        {
+          "path": "LICENSE-APACHE",
+          "blob": "d11f8e7ae81a61d117dcb9624240250778f1af93"
+        }
+      ],
+      "disposition": "DEFERRED_PROVIDER",
+      "use": "Exact gitlink at S03 esp-stub-lib path (mode 160000); not moving master fcfae44c06d170d542ed2246e63bf4c2609b73f2. Review per-file/generated payload and transitive terms before any embedding."
+    },
+    {
+      "id": "S05",
+      "repository": "espressif/esp-serial-flasher",
+      "commit": "00a147df784c5556a89b6db6aa3c6f98dbe55961",
+      "license": "Apache-2.0; bundled stubs separately Apache-2.0 OR MIT per README",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        {
+          "path": "README.md",
+          "blob": "c11d2b4b26dc432b5f9dc133d93738b8cdc31f90"
+        }
+      ],
+      "disposition": "REFERENCE_ONLY",
+      "use": "Compare capabilities and portable C design; no source import/adaptation into original native engine. Its Linux/MCU support does not prove Windows or exact board support."
+    },
+    {
+      "id": "S06",
+      "repository": "MicrosoftDocs/win32",
+      "commit": "bc82a65f74ef2c4f2f44a3d7db5f7cfebfdc3583",
+      "license": "CC-BY-4.0 documentation; MIT separately designated code",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob": "e056e7c3ec54533985dfb3a4c6ef70dab8ca2e42"
+        },
+        {
+          "path": "LICENSE-CODE",
+          "blob": "b17b032a43088ac7f3d2f3e34a2431c778a95e6f"
+        },
+        {
+          "path": "desktop-src/DevIO/communications-resource-handles.md",
+          "blob": "c32136c302e00cfdb0774f830a3ad8f1a9272d86"
+        },
+        {
+          "path": "desktop-src/DevIO/communications-resources.md",
+          "blob": "5627d945d277bf97a4cf89029e338977ac5e56ed"
+        },
+        {
+          "path": "desktop-src/com/drag-and-drop.md",
+          "blob": "22eb1f98ab6575da8c53ddc95969483203a420fd"
+        },
+        {
+          "path": "desktop-src/FileIO/flushing-system-buffered-i-o-data-to-disk.md",
+          "blob": "d57887d519d83ac3099f9dcdeb0ca6d43ae45d15"
+        }
+      ],
+      "disposition": "ADMITTED_REFERENCE",
+      "use": "Use public native API contracts, original code only. Attribution if distributing adapted documentation; MIT notice if actually distributing covered code. Not a license for Windows SDK/compiler or OS binary redistribution."
+    },
+    {
+      "id": "S07",
+      "repository": "microsoft/STL",
+      "commit": "7581ffdf333eb8d85f5daf254687a0cc332f9336",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "blob": "487531ff77d343cd8a1cb64719c94dcc0ef8cbfb"
+        }
+      ],
+      "disposition": "DEFERRED_TOOLCHAIN",
+      "use": "Reference license snapshot, not the exact installed toolset. P01-02 selects compiler/CRT/SDK and validates corresponding installed licenses, C++23 subset, imports and eligible redistribution."
+    },
+    {
+      "id": "S08",
+      "repository": "Kitware/CMake",
+      "commit": "c5e1c06734bc90071a24045c1c7e9781b5709664",
+      "license": "BSD-3-Clause",
+      "files": [
+        {
+          "path": "LICENSE.rst",
+          "blob": "3ddcf8774af6d2d08b8bda6f28c970948b39f60e"
+        }
+      ],
+      "disposition": "ADMITTED_BUILD_TOOL_CLASS",
+      "use": "Build-only tool; do not ship CMake. Pin exact installed version and generator in P01-02; source snapshot is license evidence, not selected binary."
+    },
+    {
+      "id": "S09",
+      "repository": "madler/zlib",
+      "commit": "99623ef7097352da7993ba614161fd6a311e046e",
+      "license": "Zlib",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob": "b7a69d058e616651eae27b3f90c0b7fd36c099b2"
+        }
+      ],
+      "disposition": "DEFERRED_DEPENDENCY",
+      "use": "Candidate for bounded DEFLATE and ZIP; not admitted runtime code. P01-03/P04-02/P04-03 select audited stable version and validate exact framing, stream bounds, dependency footprint and security advisories. No moving branch runtime dependency."
+    },
+    {
+      "id": "S10",
+      "repository": "llvm/llvm-project",
+      "commit": "222947bd011ec062bb3f2881949ffeab7f9a511b",
+      "license": "Apache-2.0 WITH LLVM-exception, component-specific exceptions",
+      "files": [
+        {
+          "path": "LICENSE.TXT",
+          "blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe"
+        }
+      ],
+      "disposition": "DEFERRED_TOOLCHAIN",
+      "use": "clang-cl candidate, not installed compiler admission; MSVC ABI/runtime/SDK terms remain separate."
+    },
+    {
+      "id": "S11",
+      "repository": "actions/checkout",
+      "commit": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "LICENSE",
+          "blob": "a67dca8b4f65d6bd351f6b1e333ce2cd84d843a5"
+        }
+      ],
+      "disposition": "ADMITTED_CI_ONLY",
+      "use": "Existing exact v6.0.2 pin, Node24, standard free runner, read-only credentials. No runtime dependency."
+    }
+  ],
+  "nonGitTerms": [
+    {
+      "id": "T01",
+      "url": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files/",
+      "disposition": "DEFERRED_TOOLCHAIN",
+      "finding": "Redistribution is limited by applicable Microsoft license terms; exact installed edition/version and REDIST terms must be checked at P01-02/P09-02."
+    },
+    {
+      "id": "T02",
+      "url": "https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp",
+      "disposition": "DEFERRED_TOOLCHAIN",
+      "finding": "Static linking can avoid separate CRT DLL deployment but requires rebuilding for runtime security updates; no update system selected, manual rebuild/release needed."
+    },
+    {
+      "id": "T03",
+      "url": "https://visualstudio.microsoft.com/downloads/",
+      "disposition": "DEFERRED_TOOLCHAIN",
+      "finding": "Build Tools licensing depends on valid license/use conditions. Public repo alone does not establish OSI license or eligibility. Verify selected edition and use/redistribution conditions; no paid tools without owner approval."
+    }
+  ],
+  "privateInputs": [
+    {
+      "id": "V01",
+      "kind": "BIQU owner-supplied five factory files",
+      "identity": "e0a51b80fba2af2ee82b10e599f02e2eb200c94690cda4a68a1c0d4e617b3c5f",
+      "source": "Pinned architecture/recovery evidence; no package reopened in this task",
+      "disposition": "PRIVATE_LOCAL_ONLY",
+      "rights": "Owner-local authorized use; redistribution rights not established. Do not commit firmware, dumps, manufacturer utilities or archive."
+    },
+    {
+      "id": "V02",
+      "kind": "Approved original THERMION logo and theme",
+      "disposition": "DEFERRED_ASSET",
+      "rights": "Exact asset bytes/palette provenance and rights remain open P01-06/P05-06/P06-04."
+    },
+    {
+      "id": "V03",
+      "kind": "Project-authored source and public repository",
+      "disposition": "OWNER_LICENSE_UNSET",
+      "rights": "No license grant invented; public visibility is not an open-source license. Owner decision required before claiming third-party redistribution rights; P09-02."
+    }
+  ],
+  "next": [
+    "P01-02 exact toolchain/SDK/CRT/license and synthetic compile-link probe",
+    "P01-03 exact protocol/provider artifact, licenses, capabilities and compression assessment",
+    "P01-04 factory evidence/trust",
+    "P01-05 physical evidence gaps",
+    "P01-06 asset/packaging disposition"
+  ],
+  "rules": [
+    "Snapshot commits are immutable research pins, not stable runtime version selection or latest-version claims.",
+    "No GPL reference source import or copying/adaptation. Original native provider uses public behavioral contracts.",
+    "No dependency admitted to product until exact version/artifact digest, transitive and per-file license, attribution, security and capability review recorded.",
+    "No manufacturer files in public repo/CI. Project license and private redistribution permission remain distinct.",
+    "All 69 features and 13 product gates remain open. No actual hardware tests or runtime measurements."
+  ]
+}
