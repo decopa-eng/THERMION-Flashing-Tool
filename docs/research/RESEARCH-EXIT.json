@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "task": "P01-07",
+  "date": "2026-12-25",
+  "baseline": "91cabe7f04b82c664de11337ab2388f5d67e8ef9",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "ledgerBlob": "3210fa42b9f6a677fa51fe90bc8f1cf3c1004ec0",
+  "scope": "Same-agent research exit review; host-only entry decision, not independent certification",
+  "receipts": [
+    {
+      "task": "P01-01",
+      "path": "docs/research/SOURCE-REGISTER.json",
+      "blob": "a27c34b06fed7f237297cdb6eda32cc5f9b69978",
+      "receipt": "evidence/P01-01-source-register-001.json",
+      "artifactDigest": "fcc8e92bbea1a5d72a078966ea1e0f5c261a05698b43560fc5229258d86c3b0f",
+      "scope": "DESIGN",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Recomputed SHA-256 of exact current JSON and compared to receipt"
+    },
+    {
+      "task": "P01-02",
+      "path": "docs/research/TOOLCHAIN-PROFILE.json",
+      "blob": "ac01e568139ac16b63771039bde5897b8807e480",
+      "receipt": "evidence/P01-02-toolchain-probe-001.json",
+      "artifactDigest": "0b96dfd9b04ef66f627936aea8809bf7ef78f940c29e8c4905943adeedb47ed9",
+      "scope": "WINDOWS_HOST",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Compared EXE digest with original CI log; binary not retained, not rehashed"
+    },
+    {
+      "task": "P01-03",
+      "path": "docs/research/PROVIDER-MATRIX.json",
+      "blob": "245276cf44204809482372d0168a705061131ea9",
+      "receipt": "evidence/P01-03-provider-matrix-001.json",
+      "artifactDigest": "c1202d4fd82218d31df8d9c64e4d18334e910b8a50dd1c35cf6a663340523cd3",
+      "scope": "DESIGN",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Recomputed SHA-256 of exact current JSON and compared to receipt"
+    },
+    {
+      "task": "P01-04",
+      "path": "docs/research/FACTORY-EVIDENCE.json",
+      "blob": "ea9f53e07a93e0337ff1ba94879125b359e22540",
+      "receipt": "evidence/P01-04-factory-evidence-001.json",
+      "artifactDigest": "a3c3d6196479d036e884f6a940c9bf55fb264c63e612ab61c16dd3d4567f9cb0",
+      "scope": "DESIGN",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Recomputed SHA-256 of exact current JSON and compared to receipt"
+    },
+    {
+      "task": "P01-05",
+      "path": "docs/research/BOARD-EVIDENCE.json",
+      "blob": "536613b3a7a28bee413237384ed10db8961be1aa",
+      "receipt": "evidence/P01-05-board-evidence-001.json",
+      "artifactDigest": "d9644a1823b499e7d00ada809d49ff8b273b0d97fc5c90303ad9696711a1ee5b",
+      "scope": "DESIGN",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Recomputed SHA-256 of exact current JSON and compared to receipt"
+    },
+    {
+      "task": "P01-06",
+      "path": "docs/research/BRAND-PACKAGING.json",
+      "blob": "505d8ebcc20ca6c928b5d8c7f7ec2c3929d89549",
+      "receipt": "evidence/P01-06-brand-packaging-001.json",
+      "artifactDigest": "81a43db14c4a312245be75ef69e323c9519e56fe6344d0e2e13f2a9acc2d8230",
+      "scope": "DESIGN",
+      "readback": true,
+      "dependencyBinding": true,
+      "digestMatch": true,
+      "digestMethod": "Recomputed SHA-256 of exact current JSON and compared to receipt"
+    }
+  ],
+  "review": {
+    "priorReceiptFilesMatch": 6,
+    "priorArtifactBlobMatches": 6,
+    "digestMatches": 6,
+    "dependencyMatches": 6,
+    "scopeMatches": 6,
+    "crossRecordChecks": 15,
+    "crossRecordFailures": 0,
+    "toolchainFixtureBlobMatches": 5,
+    "toolchainRun": {
+      "id": 51812867275,
+      "job": 160181715539,
+      "conclusion": "success",
+      "artifactDigestLogMatch": true,
+      "probePassLogMatch": true,
+      "mitigationLogMatch": true
+    },
+    "priorLedgerCI": {
+      "id": 51816468935,
+      "head": "91cabe7f04b82c664de11337ab2388f5d67e8ef9",
+      "conclusion": "success"
+    },
+    "note": "Reviewed existing receipts and historical Git blobs, recalculated five JSON digests and reconciled toolchain EXE digest with CI log. No original archive, binary, compression or physical test repeated."
+  },
+  "gaps": [
+    {
+      "id": "G01",
+      "topic": "Toolchain drift and stable C++23",
+      "task": "P02-01",
+      "condition": "Requalify actual compiler/profile before host receipt; use tested subset. Stable candidate at P06-02.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G02",
+      "topic": "Local compiler/SDK/CRT entitlement and redistribution",
+      "task": "P06-04",
+      "condition": "Check exact local tool license; final distribution P09-02.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G03",
+      "topic": "Independent ROM wire, erase and finish contracts",
+      "task": "P04-01",
+      "condition": "Original typed engine; qualify response and erase/finalization before live use, P04-10/P07.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G04",
+      "topic": "Stub exact bytes, digest and transitive licensing",
+      "task": "P04-02",
+      "condition": "Metadata only; obtain fixed payload, verify identity and capability.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G05",
+      "topic": "Compression/archive security",
+      "task": "P04-02",
+      "condition": "Exact version/license/advisories and bounded streams; archive P04-03; no codec import in P02.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G06",
+      "topic": "Factory trust and local rights",
+      "task": "P04-03",
+      "condition": "Catalog equality distinct from provenance; no verified vendor signature or public distribution; P06-04/P09-02.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G07",
+      "topic": "Original brand asset/palette/font rights",
+      "task": "P05-06",
+      "condition": "Exact asset absent; no substitute; mandatory before P06-04.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G08",
+      "topic": "Personal EXE, performance and Windows 11",
+      "task": "P06-03",
+      "condition": "Measure actual product and packaging choice; P06-04 and P06-05.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G09",
+      "topic": "Project licensing and release authority",
+      "task": "P09-02",
+      "condition": "No implied open-source grant; verify rights and approval.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G10",
+      "topic": "Physical board and authority",
+      "task": "P07-01",
+      "condition": "18 board gaps preserved; separate P08 mutation and boot consent.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G11",
+      "topic": "Feature and gate evidence",
+      "task": "P09-01",
+      "condition": "All 69 features/13 gates open; no acceptance for disabled features.",
+      "status": "OPEN"
+    }
+  ],
+  "boardGapRoutes": [
+    {
+      "id": "B01",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B02",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B03",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B04",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B05",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B06",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B07",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B08",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B09",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B10",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B11",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B12",
+      "task": "P07-02",
+      "admitted": false
+    },
+    {
+      "id": "B13",
+      "task": "P04-02",
+      "admitted": false
+    },
+    {
+      "id": "B14",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B15",
+      "task": "P07-01",
+      "admitted": false
+    },
+    {
+      "id": "B16",
+      "task": "P07-03",
+      "admitted": false
+    },
+    {
+      "id": "B17",
+      "task": "P04-10",
+      "admitted": false
+    },
+    {
+      "id": "B18",
+      "task": "P07-01",
+      "admitted": false
+    }
+  ],
+  "admit": {
+    "decision": "P02_HOST_ONLY_ADMITTED",
+    "allowed": [
+      "Original C++23 subset pure host code and standard library; tested MSVC profile or independently qualified host compiler; record actual version",
+      "Synthetic images, checked arithmetic, typed result, immutable data, cancellation and clock contracts, original planner and test-only simulator",
+      "Synthetic evidence and deterministic fixtures; no actual device or OS I/O in pure host modules",
+      "Standard free hosted runners; no private artifacts, paid runners or physical operations"
+    ],
+    "denied": [
+      "Vendor code or binaries, copied reference implementation, unqualified stub payload or runtime dependency",
+      "Actual USB/serial handles, device enumeration or active probing in P02; flash mutation, reset or eFuse writes",
+      "Real permit or physical admission inferred from synthetic model",
+      "Public owner-local package or unapproved brand assets/distribution; no feature/gate acceptance from research"
+    ],
+    "entryTask": "P02-01",
+    "exitTask": "P02-06",
+    "implementationInThisTurn": false,
+    "release": false,
+    "physical": false
+  },
+  "correction": "Removed stale fixed next-task pointers from AGENTS.md; PROGRESS.json is routing authority, PROJECT-STATE summarizes it.",
+  "next": "P02-01"
+}
