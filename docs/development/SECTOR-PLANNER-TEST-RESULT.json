@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "task": "P02-03",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL pure sector planner; no physical dispatch or authority",
+  "testedCommit": "31509f8ddcffccaba31a1890826c61e4a113a8a6",
+  "sourceBlobs": [
+    {
+      "path": "src/compatibility_policy/include/thermion/policy/planning_facts.hpp",
+      "blob": "800e5476086ab77e10fffa6034d19570d910eef3"
+    },
+    {
+      "path": "src/recovery_planner/include/thermion/planner/planner.hpp",
+      "blob": "9757baea73dac2b894a6f8188fe4d69af17a8b20"
+    },
+    {
+      "path": "src/recovery_planner/planner.cpp",
+      "blob": "e2b380aabcb3a54b70d6d3505c9088b5c953f187"
+    },
+    {
+      "path": "tests/recovery_planner/planner_tests.cpp",
+      "blob": "1764c9f003b578a4974ffb3ed3c011dd2d156d46"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "094a085c271cb6fba20468d330e2851ee7aa6320"
+    },
+    {
+      "path": "tools/check_planner.cjs",
+      "blob": "bba5d00eac29dd901d13410f88eaff4178b39b11"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "1cec2d28c8b4399d343bc7080fa1f81a9c988fca"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "85318f13ec87e79eece4054459996cf7fc82d633"
+    },
+    {
+      "path": "docs/development/SECTOR-PLANNER-V1.md",
+      "blob": "07736b63ec899ebfcf0872278469cd7ebea6b286"
+    }
+  ],
+  "hostRun": {
+    "id": 51820476328,
+    "conclusion": "success",
+    "linux": {
+      "job": 160206011898,
+      "releaseCtest": "3/3 PASS",
+      "sanitizerCtest": "3/3 PASS ASan/UBSan",
+      "testArtifactSha256": "db4fee80685b2a062b3150ade8e8f675c833c421e7a312e1956fe0191b220924"
+    },
+    "windows": {
+      "job": 160206012346,
+      "ctest": "3/3 PASS",
+      "priorToolHashesMatched": 4,
+      "testArtifactSha256": "ab4a614c24c8b48812546b6817ec1fa98e64a27534036cbc9a33d7af56af2096"
+    }
+  },
+  "designRun": {
+    "id": 51820476354,
+    "job": 160206012438,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "variants": 6,
+    "seededCasesPerProfile": 24,
+    "fullGeometry": 4194304,
+    "allChangedNominalBlocks": 336,
+    "nominalEraseBytes": 1376256,
+    "retainedTailBytes": 4688,
+    "additional": "Zero-write, exact geometry replay and independently constructed expected bytes, invalid/mismatching layouts, per-role tail and nonselected changes, 64 KiB footprint and cross-region rejection, tri-state unknown/invalid flags, malformed input, unsupported configuration preservation, moved-from and cancellation. Catalog 5/5, scoped boundary, test-disabled build; M01/M05 regressions."
+  },
+  "review": "Explicit moved-from invalidation, periodic cancellation, cached role spans, added wide-tail and no-selected-change tests, seeded full geometry independent comparisons.",
+  "claims": {
+    "F010": "Pure factory and selective plan",
+    "F012": "Bootloader-only plan",
+    "F013": "Partition repair plan with explicit invalid-layout review",
+    "F014": "NVS reset plan and loss indicator",
+    "F015": "OTA0 app/metadata plan and retained slot risk",
+    "F019": "Exact changed-sector selection",
+    "F031": "Fail-closed unsupported configuration preservation; positive schema-qualified variant still pending",
+    "F035": "Fixed-block semantic bounds and retained bytes",
+    "F038": "Offline plan only, no device operation",
+    "A07": "Synthetic sector planning and full expected-image comparison; actual provider footprint not qualified"
+  },
+  "limitations": "Synthetic metadata and digest oracle only; PlanningFacts not trusted evidence or permit; exact catalog digest/provenance, actual provider footprint and sequencing, schema-qualified configuration preservation, durable backup and physical qualification remain open. No live mutation, verified storage outcome, UI or release. One owned 4 MiB snapshot and 1,371,568-byte payload plus metadata; resource use not benchmarked.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P02-04"
+}
