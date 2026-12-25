@@ -76,7 +76,7 @@
   "claims": {
     "F067": "Test-only synthetic flash and scripted transport; actual adapter integration pending",
     "F068": "Deterministic fault schedule and seeded synthetic scenarios",
-    "A13": "T01 host fixture and release-exclusion evidence; full release composition pending"
+    "A13": "Contextual test-only component evidence; no formal gate claim from P02-04. Required routes P02-06, P04-10, P09-01."
   },
   "limitations": "Not a full ESP32-C3 emulator or actual ROM/stub wire encoding. Simulated prefixes and logical timing are not physical failure behavior. M04/M07/M08 adapters and full product composition/exclusion remain open. No physical activity, permit or final feature/gate acceptance.",
   "admission": {
@@ -85,5 +85,13 @@
     "gatePass": false,
     "release": false
   },
-  "next": "P02-05"
+  "next": "P02-05",
+  "ledgerReview": {
+    "failedCommit": "3be8ca84410b60bdee16490e9459c224b8ad5e73",
+    "run": 51821561291,
+    "job": 160209472208,
+    "conclusion": "failure",
+    "reason": "receipt claim scope P02-04: contextual A13 is not a required gate acceptance route for this task",
+    "correction": "Remove formal gateClaims A13 from P02-04 receipt, retain F067/F068 scoped feature evidence and exact host test evidence, preserve all acceptance routes. No architecture/workflow/checker changes."
+  }
 }
