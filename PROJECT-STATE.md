@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
 Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 28/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 29/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -45,7 +45,9 @@ P04-09 and P04-10 scoped host PASS; [workflow receipt](evidence/P04-09-workflow-
 
 P05-01 scoped HOST_MODEL PASS; [receipt](evidence/P05-01-diagnostics-host-001.json), [result](docs/development/READ-ONLY-DIAGNOSTICS-RESULT.json). Exact tested commit b28378ab8c529fbfcf22be2f8a5b84f12d9d44e3; three profiles 19/19, 186 log split cases each. F044 unclaimed; native monitoring, physical health and time-based boot-loop attribution remain open.
 
-Next ready **P05-02 — Reporting and local history (M16)**. Redacted report/history projections, explicit result and restricted local export.
+P05-02 scoped WINDOWS_HOST PASS; [receipt](evidence/P05-02-reporting-host-001.json), [result](docs/development/REPORTING-RESULT.json). Exact tested commit 65eed67f02a56c3e88152b9e8acb0c2c604e9700; three profiles 20/20, fixed redacted schema, 31 storage denials, 11 export faults and late revocation/cancellation per profile. Native filesystem and persistent history remain open.
+
+Next ready **P05-03 — View model and localized help (M18)**. Typed display projections, TR/EN help, Basic/Expert authority equality, unknown and failure states.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 

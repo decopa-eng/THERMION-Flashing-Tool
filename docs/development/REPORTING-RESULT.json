@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "P05-02",
+  "testedCommit": "65eed67f02a56c3e88152b9e8acb0c2c604e9700",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51846397618,
+    "conclusion": "success",
+    "windows": {
+      "job": 160288822645,
+      "ctest": "20/20",
+      "sha256": "ff717562c4fbe9950d635dd34df1ddc70eee5f1e5c3c8a5312f4491c708563c9"
+    },
+    "linux": {
+      "job": 160288823075,
+      "ctest": "20/20",
+      "sha256": "d44b197eacb15a85d627daab113d6dc8fa8862e539470e34999d5941ac970f1d"
+    },
+    "sanitizer": {
+      "job": 160288823062,
+      "ctest": "20/20",
+      "sha256": "dc6228c75fe20b2b63e2fb7988d06328366274e4968a26113ba01122cf54bb66"
+    }
+  },
+  "design": {
+    "id": 51846397617,
+    "job": 160288823206,
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "storageDenialsPerProfile": 31,
+    "exportFaultsPerProfile": 11,
+    "lateRevocationPerProfile": 1,
+    "lateCancellationPerProfile": 1,
+    "historyCap": 64,
+    "exportCap": 512
+  },
+  "limitations": "Scoped Windows host model only. Actual native restricted local filesystem adapter, persistent history, ACL/reparse/TOCTOU and durable publication remain open. No physical outcome, product feature or gate acceptance. Journal alone is not proof of flash success.",
+  "next": "P05-03"
+}

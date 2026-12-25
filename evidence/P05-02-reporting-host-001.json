@@ -1,0 +1,28 @@
+{
+  "task": "P05-02",
+  "stage": "P05",
+  "level": "WINDOWS_HOST",
+  "commit": "65eed67f02a56c3e88152b9e8acb0c2c604e9700",
+  "profile": "Windows/Linux Release and Linux Debug O1 ASan/UBSan; synthetic M16 reporting",
+  "fixture": "tests/reporting/reporting_tests.cpp; tools/check_reporting.cjs; host 51846397618; design 51846397617",
+  "expected": "Redacted report, restricted local export model, retention, explicit error and unknown state",
+  "observed": "20/20 CTest per profile; 31 denied storage combinations, 11 export fault cases, late revocation and cancellation during publication, 64-record retention, canonical fixed schema and identity binding per profile; graph 11/10 each; design 35/39/20.",
+  "result": "PASS",
+  "limitations": "Scoped Windows host model only. Actual native restricted local filesystem adapter, persistent history, ACL/reparse/TOCTOU and durable publication remain open. No physical outcome, product feature or gate acceptance. Journal alone is not proof of flash success.",
+  "artifactDigest": "ff717562c4fbe9950d635dd34df1ddc70eee5f1e5c3c8a5312f4491c708563c9",
+  "evidencePath": "evidence/P05-02-reporting-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-10-integration-host-001.json",
+    "evidence/P05-01-diagnostics-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F049",
+    "F050",
+    "F061"
+  ],
+  "gateClaims": [
+    "A10"
+  ]
+}
