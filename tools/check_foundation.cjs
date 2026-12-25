@@ -8,22 +8,22 @@ const mapping={thermion_image:"M05",thermion_planner:"M10",thermion_policy:"M09"
     planner_tests:"T02",simulation_tests:"T02",policy_tests:"T02"};
 const prod=["thermion_image","thermion_planner","thermion_policy"];
 const test=["thermion_simulation","core_tests","inspector_tests","planner_tests","simulation_tests","policy_tests","foundation_tests"];
-const module=id=>arch.modules.find(m=>m.id===id);
+const findModule=id=>arch.modules.find(m=>m.id===id);
 function reachable(id){
-    const seen=new Set();function walk(x){for(const d of module(x).deps)if(!seen.has(d)){seen.add(d);walk(d);}}
+    const seen=new Set();function walk(x){for(const d of findModule(x).deps)if(!seen.has(d)){seen.add(d);walk(d);}}
     walk(id);return seen;
 }
 function validate(rows,enabled){
     const expected=[...prod,...(enabled?test:[])].sort();
     if(JSON.stringify(rows.map(r=>r.name).sort())!==JSON.stringify(expected))throw Error("configured target inventory");
     for(const row of rows){
-        const mid=mapping[row.name],mod=module(mid),allowed=reachable(mid);
+        const mid=mapping[row.name],mod=findModule(mid),allowed=reachable(mid);
         if(new Set(row.deps).size!==row.deps.length||row.deps.includes(row.name))throw Error("invalid dependency identity");
         if(!mod)throw Error("unknown target");
         for(const dep of row.deps){
             const did=mapping[dep];
             if(!did||(!allowed.has(did)&&did!==mid))throw Error("dependency "+row.name+" -> "+dep);
-            if(mod.profile==="production"&&module(did).profile!=="production")throw Error("production to test link");
+            if(mod.profile==="production"&&findModule(did).profile!=="production")throw Error("production to test link");
         }
         const prefix=mod.profile==="production"?"src/"+mod.name+"/":row.name==="thermion_simulation"?"tests/simulation/":"tests/";
         const actual=row.sources.filter(x=>/\.(cpp|c|hpp|h)$/i.test(x));
