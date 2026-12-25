@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P03",
-  "taskNext": "P03-01",
+  "taskNext": "P03-02",
   "tasks": [
     {
       "id": "P01-01",
@@ -395,8 +395,32 @@
     },
     {
       "id": "P03-01",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P03-01",
+          "stage": "P03",
+          "level": "WINDOWS_HOST",
+          "commit": "6383778cbe82da2dda5b4080f2a0ed29d3233490",
+          "profile": "M02 native SetupAPI and Win32 notification compile/link; M03 C++23 mock tracking Windows Release, Linux Release and ASan/UBSan",
+          "fixture": "tests/device_discovery/discovery_tests.cpp; tools/check_discovery.cjs; host run 51824803994; design run 51824803936; docs/development/PASSIVE-DISCOVERY-RESULT.json",
+          "expected": "Native API build and mock enumeration, removal and ambiguity; passive discovery without port opening/reset",
+          "observed": "Three profiles 7/7 CTest each, 65535 COM numbers per profile, negative candidate and stale scan scenarios. Windows native symbols compile/link only; scoped passive API guard and configured graph checks passed. Prior test suites rerun; design 35/39/20 passed.",
+          "result": "PASS",
+          "limitations": "F001/F002 component evidence only. Native enumeration and subscription not executed; actual UI message pump, hotplug and board identity/lease qualification pending. No physical target access or A01 formal gate claim, no final feature/gate/release acceptance.",
+          "artifactDigest": "c3e6e91fd67e7b52cf82dd29abffe4bb02a35eb2a584d597fa1c0643173943e1",
+          "evidencePath": "evidence/P03-01-discovery-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F001",
+            "F002"
+          ],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {

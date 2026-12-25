@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "task": "P03-01",
+  "date": "2026-12-25",
+  "scope": "WINDOWS_HOST passive discovery native compile/link and mock candidate tracking only",
+  "testedCommit": "6383778cbe82da2dda5b4080f2a0ed29d3233490",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/platform/include/thermion/platform/port_inventory.hpp",
+      "blob": "28d93b63aee4013d48eddc5aebaf4d407e562c9b"
+    },
+    {
+      "path": "src/platform/port_inventory_win.cpp",
+      "blob": "b523dd4cb53e38996b6c451ea5ea2cc0f2c0e932"
+    },
+    {
+      "path": "src/device_discovery/include/thermion/discovery/discovery.hpp",
+      "blob": "070edee7d58ab623b166456af12f59978940d041"
+    },
+    {
+      "path": "src/device_discovery/discovery.cpp",
+      "blob": "edb86379289ee1028b55638005ee41e759476c8c"
+    },
+    {
+      "path": "tests/device_discovery/discovery_tests.cpp",
+      "blob": "3afca27634016fbeaff43cd744575f41969c7ace"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "8377f8903cbb51f88c76d16c7fd6332f5099987d"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "dbd3098e882959ff08113de2b574a759abcd9979"
+    },
+    {
+      "path": "tools/check_discovery.cjs",
+      "blob": "72a7abaa9c95a19bf21985f3301814e9888c5b5a"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "b3726ee910fdac2859deb1fbf316232e14b9c3c2"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "68c89fb9b2dc77cee552076a3b3f1230f1806d88"
+    },
+    {
+      "path": "docs/development/PASSIVE-DISCOVERY-V1.md",
+      "blob": "c37bb98127dc4d336ebd1fa5204dea631b0f157d"
+    }
+  ],
+  "hostRun": {
+    "id": 51824803994,
+    "conclusion": "success",
+    "linux": {
+      "job": 160219797658,
+      "releaseCtest": "7/7 PASS",
+      "sanitizerCtest": "7/7 PASS ASan/UBSan",
+      "testArtifactSha256": "c893d9a9e2de8e9b14db63c8fc88297039aef27846824a9d5f2e10ea6299a831",
+      "graphOn": {
+        "targets": 12,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 4,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160219797422,
+      "ctest": "7/7 PASS",
+      "testArtifactSha256": "c3e6e91fd67e7b52cf82dd29abffe4bb02a35eb2a584d597fa1c0643173943e1",
+      "graphOn": {
+        "targets": 13,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 5,
+        "mutantsRejected": 7
+      },
+      "testDisabledExclusion": true,
+      "nativeCompileLink": true,
+      "nativeInventoryExecuted": false,
+      "nativeNotificationExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51824803936,
+    "job": 160219797470,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "validComNumbersPerProfile": 65535,
+    "additional": "Malformed/aliased COM names, embedded NUL, oversized inventory and identity, LPT exclusion, duplicate ports and case-insensitive IDs, cancellation, incomplete and empty scans, COM reassignment, same-generation foreign owner, stale/duplicate/out-of-order scan completion and invalidation. Scoped passive API guard and previous suites passed."
+  },
+  "review": {
+    "method": "Same-agent source and actual CI review",
+    "corrections": [
+      "Private candidate construction and immutable owner/scan binding; old and foreign selections rejected.",
+      "RAII passive Windows COM interface notification registration; no callback or device opening.",
+      "Two-phase scan completion rejects stale and duplicate results after a hotplug hint or newer scan."
+    ]
+  },
+  "claims": {
+    "F001": "Native metadata adapter compile/link and mock inventory handling; actual board identity/discovery pending P07-02.",
+    "F002": "Mock COM reuse and hotplug-hint tracking; actual Windows event pump and physical hotplug pending."
+  },
+  "limitations": "Native functions compiled and linked, not invoked on CI. Ports class and strict ASCII candidate profile, incomplete or ambiguous data fail closed. Windows enumeration is non-atomic; no actual physical identity/lease/security proof, no port open/reset. Event pump and actual notification delivery deferred to UI/physical integration; no measured resource or product acceptance. A01 formal gate evidence routes P03-04/P07-02/P09-01.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P03-02"
+}
