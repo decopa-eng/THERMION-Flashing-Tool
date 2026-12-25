@@ -1,0 +1,22 @@
+$ErrorActionPreference = 'Stop'
+function Checked([string]$Exe, [string[]]$Arguments) {
+  & $Exe @Arguments
+  if ($LASTEXITCODE -ne 0) { throw "$Exe failed: $LASTEXITCODE" }
+}
+$p=Get-Content -Raw docs/research/TOOLCHAIN-PROFILE.json | ConvertFrom-Json
+if ($env:VCToolsVersion -ne $p.toolset -or $env:WindowsSDKVersion.TrimEnd('\') -ne $p.sdk -or $env:UCRTVersion -ne $p.ucrt) { throw 'Unqualified toolchain profile drift' }
+foreach($t in $p.toolIdentities) {
+  $file=(Get-Command $t.name -ErrorAction Stop).Source
+  $hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+  Write-Output "CORE_TOOL $($t.name) $hash"
+  if($hash -ne $t.sha256) { throw "Unqualified tool identity drift: $($t.name)" }
+}
+Write-Output "CORE_WINDOWS_PROFILE VCTools=$env:VCToolsVersion SDK=$env:WindowsSDKVersion UCRT=$env:UCRTVersion Image=$env:ImageVersion"
+$b=Join-Path $env:RUNNER_TEMP 'thermion-core-build'
+Checked cmake.exe @('-S','.','-B',$b,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_COMPILER=cl.exe','-DCMAKE_EXPORT_COMPILE_COMMANDS=ON')
+Checked cmake.exe @('--build',$b,'--verbose')
+Checked ctest.exe @('--test-dir',$b,'-V','--output-on-failure')
+$exe=Join-Path $b 'core_tests.exe'
+Write-Output "CORE_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant())"
+$cmd=Get-Content -Raw (Join-Path $b 'compile_commands.json')
+if($cmd -notmatch '(?i)[/-]MT\b' -or $cmd -match '(?i)[/-]MDd?\b' -or $cmd -notmatch 'std:c\+\+23preview') { throw 'Language or CRT flag mismatch' }
