@@ -80,3 +80,14 @@ if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
 Write-Output 'SIMULATION_EXCLUSION_PASS'
 & (Join-Path $PSScriptRoot 'portable-smoke.ps1') -Exe (Join-Path $noTests 'THERMION-Offline-Preview.exe')
 if (-not $?) { throw 'Portable smoke failed' }
+
+# CI-only synthetic preview handoff. No original binaries, brand or device data.
+$artifact=Join-Path $env:RUNNER_TEMP 'thermion-preview-ci-artifact'
+if(Test-Path -LiteralPath $artifact){throw 'Preview artifact directory already exists'}
+New-Item -ItemType Directory -Path $artifact|Out-Null
+$preview=Join-Path $noTests 'THERMION-Offline-Preview.exe'
+Copy-Item -LiteralPath $preview -Destination (Join-Path $artifact 'THERMION-Offline-Preview.exe')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'portable-smoke.ps1') -Destination (Join-Path $artifact 'portable-smoke.ps1')
+$receipt=[ordered]@{scope='CI_OFFLINE_DEVELOPMENT_PREVIEW_NOT_RELEASE';commit=$env:GITHUB_SHA;runner='windows-2022';sha256=(Get-FileHash -LiteralPath $preview -Algorithm SHA256).Hash.ToLowerInvariant();bytes=(Get-Item -LiteralPath $preview).Length;physicalAccess=$false;embeddedFactoryData=$false;cleanWindows11Verified=$false}
+$receipt|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $artifact 'preview-identity.json') -Encoding utf8
+if(@(Get-ChildItem -LiteralPath $artifact -Force).Count -ne 3){throw 'Unexpected preview artifact contents'}
