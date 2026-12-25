@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "P04-02",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL private M07 negotiation and bounded RFC1950 encoder; stub explicitly disabled",
+  "testedCommit": "bcc36df93d2c68ac00731a7445da9ec40ebf1f80",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/flash_protocol/optimization.hpp",
+      "blob": "e55c10bc8bd70ce1524e8dc2b7f761ae01fd524a"
+    },
+    {
+      "path": "src/flash_protocol/optimization.cpp",
+      "blob": "fea77c37978b6952acc40a4bb42ed31588cc9bec"
+    },
+    {
+      "path": "tests/flash_protocol/optimization_tests.cpp",
+      "blob": "df5a9265233623b8bbe778f38006d4208a0b8de7"
+    },
+    {
+      "path": "tests/flash_protocol/verify_compression.py",
+      "blob": "ebd676a3c1a3953a0bb6fa86bcfb7ca7979c3026"
+    },
+    {
+      "path": "tools/check_optimization.cjs",
+      "blob": "a38019de1b8379655aca0917c6d3cf15ba070e03"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "316ec83e67b331da2d44139abbb8ad19dfe6e0d6"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "d046ee81b06de3169b308806b4ea9760b681c7ef"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "ef87bb2fbecd7a0dbb8c2b7874b798fc3ee2f207"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "15ec1d32d87dadcba22c944f4616981dc3a56f32"
+    },
+    {
+      "path": "docs/development/OPTIMIZATION-V1.md",
+      "blob": "ce0ab6201e11e1b8c7e39c199ad2c25687da6239"
+    },
+    {
+      "path": "research-fixtures/stub_reference_probe.py",
+      "blob": "e7a638601f2eabe58c09eaec3bec3f143cdbee8f"
+    }
+  ],
+  "hostRun": {
+    "id": 51830102289,
+    "conclusion": "success",
+    "linux": {
+      "job": 160236700705,
+      "releaseCtest": "12/12 PASS",
+      "sanitizerCtest": "12/12 PASS ASan/UBSan",
+      "testArtifactSha256": "8513ffd8cfbac7c3d263a657ac9fbeadf17f0f0cdfbdff9c06c99e8a76289f75",
+      "graphOn": {
+        "targets": 21,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 8,
+        "mutantsRejected": 7
+      },
+      "oracle": {
+        "fixtures": 568,
+        "fixed": 554,
+        "stored": 14,
+        "zlibRuntime": "1.3"
+      }
+    },
+    "windows": {
+      "job": 160236701038,
+      "ctest": "12/12 PASS",
+      "testArtifactSha256": "d7d1a54f1cf8bacc594c38a87d82d2fc4577267669878f204b8519bebf134ee0",
+      "graphOn": {
+        "targets": 22,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 9,
+        "mutantsRejected": 7
+      },
+      "oracle": {
+        "fixtures": 568,
+        "fixed": 554,
+        "stored": 14,
+        "zlibRuntime": "1.3.1"
+      },
+      "nativeDeviceExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51830102459,
+    "job": 160236701034,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "stubReference": {
+    "tag": "v2.2.0",
+    "assetId": 891010874,
+    "bytes": 10652,
+    "sha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+    "digestVerifiedByLinuxRunner": true,
+    "jsonKeys": [
+      "bss_start",
+      "data",
+      "data_start",
+      "entry",
+      "plugin_start_offset",
+      "plugin_start_slots",
+      "plugins",
+      "text",
+      "text_start"
+    ],
+    "decodedPayloadVerified": false,
+    "layoutVerified": false,
+    "transitiveLicenseVerified": false,
+    "admitted": false,
+    "acquisition": "Connector 404 and local DNS failed; exact bounded HTTPS read in public CI succeeded; no asset stored or executed."
+  },
+  "coverage": {
+    "profiles": 3,
+    "capabilityCasesPerProfile": 243,
+    "stubDeniedPerProfile": 243,
+    "confirmationCasesPerProfile": 27,
+    "codecFixturesPerProfile": 568,
+    "independentOracleProfiles": 2,
+    "independentOracleFixturesPerProfile": 568,
+    "checksumAndTruncationNegativesPerOracle": 1136,
+    "inputCap": 4096,
+    "outputCap": 4107,
+    "additional": "Single-use private owner-bound proposal; foreign and stale identity, timeout, cancellation, invalid bounds, regression and retirement. All run lengths 3..258 and 256 literal values in fixtures, deterministic outputs, reference decoder exact end and length, Adler32 and negative damage checks. No automatic fallback, native operation or external product codec."
+  },
+  "review": {
+    "method": "Same-agent original source review and actual exact-commit CI",
+    "corrections": [
+      "Private per-negotiation proposal identity and stale foreign rejection.",
+      "Independent decoder damaged-checksum and truncation rejection.",
+      "Public fixed release digest/JSON-only probe; no execution."
+    ]
+  },
+  "claims": {
+    "F004": "Scoped candidate negotiation model only, actual baud switching and measurement open.",
+    "F020": "Scoped bounded RFC1950 independent-block encoder only, whole-image compression framing and physical transfer open.",
+    "F021": "NOT CLAIMED: stub deliberately disabled; primary task evidence must be supplemented or superseded by actual dual-engine implementation and tests before product acceptance."
+  },
+  "limitations": "One independent RFC1950 stream per 1..4096 byte input; distance-one run encoding only; not a general-purpose streaming compressor or native transfer. No dependency on candidate zlib 1.4 in product. Independent decoder is test-only; no actual baud switch, ROM/stub command dispatch, decoded payload/layout/transitive-license closure, device qualification or performance benchmark. Stub disabled engineering disposition does not satisfy F021. Public reference probe need not be rerun for unrelated changes; move to targeted research workflow at next relevant CI change.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-03"
+}

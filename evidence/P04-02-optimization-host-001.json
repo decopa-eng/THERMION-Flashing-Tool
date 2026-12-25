@@ -1,0 +1,25 @@
+{
+  "task": "P04-02",
+  "stage": "P04",
+  "level": "HOST_MODEL",
+  "commit": "bcc36df93d2c68ac00731a7445da9ec40ebf1f80",
+  "profile": "M07 private C++23 bounded negotiation and encoder; Windows Release, Linux Release and Linux ASan/UBSan; stub disabled",
+  "fixture": "tests/flash_protocol/optimization_tests.cpp; tests/flash_protocol/verify_compression.py; research-fixtures/stub_reference_probe.py; host run 51830102289; design run 51830102459; docs/development/OPTIMIZATION-RESULT.json",
+  "expected": "Bounded negotiation, reference compression roundtrip, fail-closed fallback, admitted stub or explicit disabled capability; no native access",
+  "observed": "Three profiles 12/12 CTest each; 243 capability combinations and 243 stub denials per profile, 27 confirmation combinations, 568 deterministic encoding fixtures per profile. Windows and Linux independent zlib decoders verified all 568 each, checksum damage and truncation rejected. Linux exact release container digest passed; stub remains disabled. Graph checks and design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "F004/F020 scoped host component only. F021 not claimed; decoded stub payload/layout and license closure, actual dual engine, native negotiation, streaming compressed transfer, physical qualification and product acceptance remain open. No real device access.",
+  "artifactDigest": "d7d1a54f1cf8bacc594c38a87d82d2fc4577267669878f204b8519bebf134ee0",
+  "evidencePath": "evidence/P04-02-optimization-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-01-rom-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F004",
+    "F020"
+  ],
+  "gateClaims": []
+}
