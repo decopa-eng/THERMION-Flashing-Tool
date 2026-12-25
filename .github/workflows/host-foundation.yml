@@ -27,6 +27,7 @@ on:
       - 'tools/check_reporting.cjs'
       - 'tools/check_presentation.cjs'
       - 'tools/check_win32_ui.cjs'
+      - 'tools/check_intake.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -54,6 +55,7 @@ on:
       - 'tools/check_reporting.cjs'
       - 'tools/check_presentation.cjs'
       - 'tools/check_win32_ui.cjs'
+      - 'tools/check_intake.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -88,6 +90,7 @@ jobs:
           node tools/check_reporting.cjs
           node tools/check_presentation.cjs
           node tools/check_win32_ui.cjs
+          node tools/check_intake.cjs
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
@@ -189,5 +192,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Presentation boundary check failed' }
           node tools/check_win32_ui.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Native UI boundary check failed' }
+          node tools/check_intake.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Intake boundary check failed' }
       - shell: cmd
         run: call tests\core\run-core.cmd

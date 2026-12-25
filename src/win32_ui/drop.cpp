@@ -1,0 +1,140 @@
+#include "drop.hpp"
+#include <ole2.h>
+#include <shellapi.h>
+#include <commdlg.h>
+#include <cstring>
+#include <algorithm>
+namespace thermion::ui {
+void Mailbox::notify()noexcept{if(hwnd_)PostMessageW(hwnd_,intake_message,0,0);}
+void Mailbox::allow(bool yes)noexcept{
+    if(dead_||allowed_==yes)return;
+    allowed_=yes;++epoch_;
+    if(!yes){queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
+    notify();
+}
+void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();hwnd_=nullptr;}
+bool Mailbox::submit(std::uint64_t epoch,std::span<const std::wstring> paths)noexcept{
+    if(!ready()||epoch!=epoch_)return false;
+    auto s=intake::select(paths);
+    if(!s){status_=IntakeStatus::rejected;notify();return false;}
+    if(next_==std::numeric_limits<std::uint64_t>::max())return false;
+    queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;++epoch_;notify();return true;
+}
+std::optional<ImportJob> Mailbox::take()noexcept{
+    if(dead_||!allowed_||!queued_||active_)return std::nullopt;
+    auto job=std::move(queued_);queued_.reset();active_=job->ticket;status_=IntakeStatus::working;notify();return job;
+}
+bool Mailbox::finish(std::uint64_t ticket)noexcept{
+    if(!active_||ticket!=active_)return false;
+    active_=0;++epoch_;
+    const bool current=allowed_&&!dead_&&status_==IntakeStatus::working;
+    status_=current?IntakeStatus::finished:IntakeStatus::retired;notify();return current;
+}
+namespace {
+FORMATETC format()noexcept{return {CF_HDROP,nullptr,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};}
+bool accepts(IDataObject* data)noexcept{auto f=format();return data&&data->QueryGetData(&f)==S_OK;}
+struct Medium{STGMEDIUM m{};bool owned{};~Medium(){if(owned)ReleaseStgMedium(&m);}};
+struct Lock{HGLOBAL h;void* p;~Lock(){if(p)GlobalUnlock(h);}};
+constexpr std::size_t max_chars=intake::file_cap*(intake::path_cap+1)+1;
+bool decode(HGLOBAL h,std::vector<std::wstring>& paths) {
+    const auto bytes=GlobalSize(h);if(bytes<sizeof(DROPFILES)+2*sizeof(wchar_t)||bytes>sizeof(DROPFILES)+max_chars*sizeof(wchar_t)+64)return false;
+    Lock lock{h,GlobalLock(h)};if(!lock.p)return false;
+    DROPFILES header{};std::memcpy(&header,lock.p,sizeof(header));
+    if(!header.fWide||header.pFiles<sizeof(header)||header.pFiles%alignof(wchar_t)||header.pFiles>=bytes||(bytes-header.pFiles)%sizeof(wchar_t))return false;
+    const auto* chars=reinterpret_cast<const wchar_t*>(static_cast<const std::byte*>(lock.p)+header.pFiles);
+    const auto n=(bytes-header.pFiles)/sizeof(wchar_t);
+    std::size_t pos=0;
+    while(pos<n){
+        if(chars[pos]==0)return !paths.empty();
+        const auto begin=pos;while(pos<n&&chars[pos]&&pos-begin<=intake::path_cap)++pos;
+        if(pos>=n||pos-begin>intake::path_cap||paths.size()>=intake::file_cap)return false;
+        paths.emplace_back(chars+begin,pos-begin);++pos;
+    }
+    return false;
+}
+}
+HRESULT DropTarget::QueryInterface(REFIID id,void** out)noexcept{
+    if(!out)return E_POINTER;
+    *out=nullptr;if(id!=__uuidof(IUnknown)&&id!=__uuidof(IDropTarget))return E_NOINTERFACE;
+    *out=static_cast<IDropTarget*>(this);AddRef();return S_OK;
+}
+HRESULT DropTarget::DragEnter(IDataObject* data,DWORD,POINTL,DWORD* effect)noexcept{
+    if(!effect)return E_POINTER;
+    const bool copy=(*effect&DROPEFFECT_COPY)!=0;*effect=DROPEFFECT_NONE;
+    epoch_=queue_->epoch();candidate_=copy&&queue_->ready()&&accepts(data)&&queue_->ready()&&epoch_==queue_->epoch();
+    if(candidate_)*effect=DROPEFFECT_COPY;
+    return S_OK;
+}
+HRESULT DropTarget::DragOver(DWORD,POINTL,DWORD* effect)noexcept{
+    if(!effect)return E_POINTER;
+    const bool copy=(*effect&DROPEFFECT_COPY)!=0;
+    *effect=copy&&candidate_&&queue_->ready()&&epoch_==queue_->epoch()?DROPEFFECT_COPY:DROPEFFECT_NONE;return S_OK;
+}
+HRESULT DropTarget::Drop(IDataObject* data,DWORD,POINTL,DWORD* effect)noexcept{
+    if(!effect)return E_POINTER;
+    const bool copy=(*effect&DROPEFFECT_COPY)!=0;*effect=DROPEFFECT_NONE;
+    const bool candidate=std::exchange(candidate_,false);const auto epoch=epoch_;
+    if(!copy||!candidate||!queue_->ready()||epoch!=queue_->epoch()||!data)return S_OK;
+    try{
+        std::vector<std::wstring> paths;
+        {auto f=format();Medium medium;
+        if(data->GetData(&f,&medium.m)!=S_OK)return S_OK;
+        medium.owned=true;
+        if(medium.m.tymed!=TYMED_HGLOBAL||!medium.m.hGlobal||!decode(medium.m.hGlobal,paths))return S_OK;}
+        if(queue_->submit(epoch,paths))*effect=DROPEFFECT_COPY;
+    }catch(const std::bad_alloc&){return E_OUTOFMEMORY;}
+    catch(const std::length_error&){return E_INVALIDARG;}
+    return S_OK;
+}
+bool DropRegistration::open(HWND hwnd,const std::shared_ptr<Mailbox>& q)noexcept{
+    if(ole_||!hwnd||!q)return false;
+    const auto hr=OleInitialize(nullptr);if(FAILED(hr))return false;
+    ole_=true;hwnd_=hwnd;
+    auto* target=new(std::nothrow) DropTarget(q);
+    if(target){registered_=SUCCEEDED(RegisterDragDrop(hwnd,target));target->Release();}
+    // Browse still available if OLE registration itself fails.
+    return true;
+}
+void DropRegistration::revoke()noexcept{
+    if(registered_){RevokeDragDrop(hwnd_);registered_=false;}hwnd_=nullptr;
+}
+void DropRegistration::close()noexcept{
+    revoke();if(ole_){OleUninitialize();ole_=false;}
+}
+void browse(HWND hwnd,Mailbox& q)noexcept{
+    if(!q.ready())return;
+    const auto epoch=q.epoch();
+    try{
+        std::vector<wchar_t> buffer(max_chars);
+        OPENFILENAMEW f{};f.lStructSize=static_cast<DWORD>(sizeof(f));f.hwndOwner=hwnd;
+        f.lpstrFilter=L"Firmware BIN / manifest.txt\0*.bin;manifest.txt\0\0";
+        f.lpstrFile=buffer.data();f.nMaxFile=static_cast<DWORD>(buffer.size());
+        f.Flags=OFN_EXPLORER|OFN_ALLOWMULTISELECT|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
+        if(!GetOpenFileNameW(&f)||!q.ready()||epoch!=q.epoch())return;
+        (void)submit_browse(q,epoch,buffer);
+    }catch(const std::bad_alloc&){}
+    catch(const std::length_error&){}
+}
+bool submit_browse(Mailbox& q,std::uint64_t epoch,std::span<const wchar_t> buffer)noexcept{
+    if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>max_chars)return false;
+    try{
+        std::vector<std::wstring> paths;
+        auto first=std::find(buffer.begin(),buffer.end(),L'\0');
+        if(first==buffer.end()||first==buffer.begin()||first+1==buffer.end())return false;
+        std::wstring base(buffer.begin(),first);
+        if(*(first+1)==0)paths.push_back(std::move(base));
+        else{
+            auto pos=first+1;
+            while(pos!=buffer.end()&&*pos){
+                auto end=std::find(pos,buffer.end(),L'\0');if(end==buffer.end()||paths.size()>=intake::file_cap)return false;
+                std::wstring leaf(pos,end);
+                if(leaf.find_first_of(L"\\/:")!=leaf.npos)return false;
+                auto full=base;if(full.empty()||full.back()!=L'\\')full+=L'\\';full+=leaf;paths.push_back(std::move(full));pos=end+1;
+            }
+            if(pos==buffer.end())return false;
+        }
+        return q.submit(epoch,paths);
+    }catch(const std::bad_alloc&){return false;}
+    catch(const std::length_error&){return false;}
+}
+}

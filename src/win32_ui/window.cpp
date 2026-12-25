@@ -1,5 +1,6 @@
 #include <thermion/ui/window.hpp>
 #include "renderer.hpp"
+#include "drop.hpp"
 #include <algorithm>
 #include <cwchar>
 #include <exception>
@@ -23,12 +24,14 @@ struct Buffer {
 };
 }
 struct Window::State {
-    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},status_label{},status{};
+    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},status_label{},status{};
     HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;
     std::size_t last_timeline_size{};std::uint64_t last_timeline_generation{},last_timeline_sequence{};
     p::Model model;p::View last{};Renderer renderer;
-    explicit State(Requests& r,bool software)noexcept:requests(r),renderer(software){}
-    ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);if(font)DeleteObject(font);}
+    std::shared_ptr<Mailbox> mailbox=std::make_shared<Mailbox>();DropRegistration drop;
+    std::uint64_t import_operation{},import_generation{};
+    explicit State(Requests& r,bool software):requests(r),renderer(software){}
+    ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);mailbox->retire();drop.close();if(font)DeleteObject(font);}
     void settings()noexcept{
         BOOL animation=FALSE;
         reduced=!SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animation,0)||!animation;
@@ -45,15 +48,16 @@ struct Window::State {
         language=child(L"BUTTON",L"Türkçe",WS_TABSTOP|BS_PUSHBUTTON,language_id);
         review=child(L"BUTTON",L"Review only",WS_TABSTOP|BS_PUSHBUTTON,review_id);
         cancel=child(L"BUTTON",L"Request cancel",WS_TABSTOP|BS_PUSHBUTTON,cancel_id);
+        browse_button=child(L"BUTTON",L"Browse files",WS_TABSTOP|BS_PUSHBUTTON,browse_id);
         status_label=child(L"STATIC",L"Status and details",SS_LEFT,106);
         status=child(L"EDIT",L"",WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,status_id,WS_EX_CLIENTEDGE);
-        return mode&&language&&review&&cancel&&status_label&&status;
+        return mode&&language&&review&&cancel&&browse_button&&status_label&&status;
     }
     void set_font()noexcept{
         HFONT fresh=CreateFontW(-scale(15,dpi),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_DONTCARE,L"Segoe UI");
         if(!fresh)return;
-        for(auto child_hwnd:{mode,language,review,cancel,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
+        for(auto child_hwnd:{mode,language,review,cancel,browse_button,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
         if(font)DeleteObject(font);
         font=fresh;
     }
@@ -62,9 +66,9 @@ struct Window::State {
         RECT b{};if(!GetClientRect(hwnd,&b)||b.right<=0||b.bottom<=0)return;
         const int margin=scale(16,dpi),gap=scale(8,dpi),button_h=scale(36,dpi),top=scale(164,dpi);
         const int width=std::max(1,static_cast<int>(b.right)-2*margin);
-        const int button_w=std::max(1,(width-3*gap)/4);
+        const int button_w=std::max(1,(width-4*gap)/5);
         unsigned i=0;
-        for(auto h:{mode,language,review,cancel}){
+        for(auto h:{mode,language,review,cancel,browse_button}){
             MoveWindow(h,margin+static_cast<int>(i)*(button_w+gap),top,button_w,button_h,TRUE);++i;
         }
         const int y=top+button_h+gap,label_h=scale(24,dpi);
@@ -79,11 +83,13 @@ struct Window::State {
         if(has_view&&!force&&v==last&&same_timeline)return;
         last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
         last=v;has_view=true;const bool tr=v.language==p::Language::tr;
+        mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle);
         if(!v.cancel_request)close_requested=false;
         SetWindowTextW(mode,v.mode==p::Mode::basic?(tr?L"Uzman modu":L"Expert mode"):(tr?L"Temel mod":L"Basic mode"));
         SetWindowTextW(language,tr?L"English":L"Türkçe");
         SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
         SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
+        SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,mailbox->ready());
         SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
         EnableWindow(review,v.review_request);EnableWindow(cancel,v.cancel_request);
         Buffer b;const auto unknown=p::fact(v.language,p::d::Fact::unknown).visible;
@@ -103,6 +109,16 @@ struct Window::State {
         b.add(tr?L"Planlanan / uzlaştırılan sektör: ":L"Planned / reconciled sectors: ");b.number(v.planned,unknown);b.add(L" / ");b.number(v.reconciled,unknown);b.add(L"\r\n");
         b.add(tr?L"Aktarım B / B/s: ":L"Transfer B / B/s: ");b.number(v.transferred,unknown);b.add(L" / ");b.number(v.bytes_per_second,unknown);b.add(L"\r\n");
         b.add(tr?L"Harita: dolu = planlanan yazma; çerçeve = korunması beklenen; nokta = bilinmeyen.\r\n":L"Map: solid = planned write; outline = expected retained; dot = unknown.\r\n");
+        b.add(tr?L"Dosya alımı: ":L"File intake: ");
+        const auto intake_status=mailbox->status();
+        switch(intake_status){
+        case IntakeStatus::queued:b.add(tr?L"İnceleme isteği sırada":L"Review request queued");break;
+        case IntakeStatus::working:b.add(tr?L"İnceleme bekleniyor":L"Review pending");break;
+        case IntakeStatus::rejected:b.add(tr?L"Dosya seçimi reddedildi":L"Selection rejected");break;
+        case IntakeStatus::retired:b.add(tr?L"Eski istek iptal edildi":L"Request retired");break;
+        case IntakeStatus::finished:b.add(tr?L"İstek tamamlandı; güven kanıtı değil":L"Request finished; not trust evidence");break;
+        default:b.add(tr?L"Hazır değilse dosya alımı kapalı":L"Intake disabled unless idle");break;
+        }b.add(L"\r\n");
         b.add(p::help(v.language,v.guidance).visible);b.add(L"\r\n");
         if(v.mode==p::Mode::expert){b.add(tr?L"Zaman çizelgesi (model):\r\n":L"Timeline (model):\r\n");
             for(const auto& entry:timeline){b.add(p::label(v.language,entry.phase).visible);b.add(L"\r\n");}}
@@ -120,6 +136,7 @@ struct Window::State {
         case WM_CREATE:
             s->dpi=GetDpiForWindow(h);if(!s->dpi)s->dpi=96;
             if(!s->controls())return -1;
+            s->mailbox->attach(h);if(!s->drop.open(h,s->mailbox))return -1;
             s->settings();s->set_font();s->layout();s->refresh(true);return 0;
         case WM_GETMINMAXINFO:{
             RECT r{0,0,640,490};AdjustWindowRectExForDpi(&r,style,FALSE,exstyle,s->dpi);
@@ -135,12 +152,15 @@ struct Window::State {
         case WM_DISPLAYCHANGE:s->renderer.discard();InvalidateRect(h,nullptr,FALSE);return 0;
         case WM_ERASEBKGND:return 1;
         case WM_PAINT:{PAINTSTRUCT ps{};HDC dc=BeginPaint(h,&ps);if(dc)s->renderer.draw(h,dc,s->dpi,s->last,s->contrast);EndPaint(h,&ps);return 0;}
+        case intake_message:s->refresh(true);return 0;
         case WM_COMMAND:
             if(HIWORD(w)!=BN_CLICKED)return 0;
             if(LOWORD(w)==mode_id&&reinterpret_cast<HWND>(l)==s->mode){
                 (void)s->model.preferences(s->last.mode==p::Mode::basic?p::Mode::expert:p::Mode::basic,s->last.language);s->refresh(true);
             }else if(LOWORD(w)==language_id&&reinterpret_cast<HWND>(l)==s->language){
                 (void)s->model.preferences(s->last.mode,s->last.language==p::Language::tr?p::Language::en:p::Language::tr);s->refresh(true);
+            }else if(LOWORD(w)==browse_id&&reinterpret_cast<HWND>(l)==s->browse_button&&s->mailbox->ready()){
+                auto q=s->mailbox;browse(h,*q);if(s->hwnd)s->refresh(true);
             }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&s->last.review_request)s->requests.request(Request::review);
             else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&s->last.cancel_request)s->requests.request(Request::cancel);
             return 0;
@@ -149,6 +169,7 @@ struct Window::State {
                 if(s->last.cancel_request&&!s->close_requested){s->close_requested=true;s->requests.request(Request::cancel);}return 0;
             }
             DestroyWindow(h);return 0;
+        case WM_DESTROY:s->mailbox->retire();s->drop.revoke();return 0;
         case WM_NCDESTROY:
             s->renderer.discard();s->hwnd=nullptr;SetWindowLongPtrW(h,GWLP_USERDATA,0);break;
         default:break;
@@ -184,8 +205,21 @@ bool Window::reduced_motion()const noexcept{return state_->reduced;}
 p::Update Window::ingest(const p::d::Frame& f)noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return p::Update::rejected;
     const auto result=state_->model.ingest(f);
-    if(result!=p::Update::stale)state_->refresh();
+    if(result!=p::Update::stale){
+        const bool changed=result==p::Update::accepted&&(state_->import_operation!=f.operation||state_->import_generation!=f.generation);
+        if(changed){state_->mailbox->allow(false);state_->import_operation=f.operation;state_->import_generation=f.generation;}
+        state_->refresh(changed);
+    }
     return result;
+}
+bool Window::drop_registered()const noexcept{return state_->drop.registered();}
+std::optional<ImportJob> Window::take_import()noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return std::nullopt;
+    auto job=state_->mailbox->take();if(job)state_->refresh(true);return job;
+}
+bool Window::finish_import(std::uint64_t ticket)noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return false;
+    const auto result=state_->mailbox->finish(ticket);state_->refresh(true);return result;
 }
 bool Window::dialog_message(MSG& m)noexcept{
     return GetCurrentThreadId()==state_->thread&&state_->hwnd&&IsDialogMessageW(state_->hwnd,&m)!=FALSE;

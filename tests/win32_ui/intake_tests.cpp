@@ -1,0 +1,121 @@
+#include "drop.hpp"
+#include <thermion/package/intake.hpp>
+#include <ole2.h>
+#include <shellapi.h>
+#include <filesystem>
+#include <fstream>
+#include <cstdlib>
+#include <iostream>
+#include <cstring>
+namespace ui=thermion::ui;
+namespace p=thermion::platform::intake;
+namespace c=thermion::core;
+namespace k=thermion::package;
+namespace fs=std::filesystem;
+#define CHECK(x) do{if(!(x)){std::cerr<<"FAIL "<<__LINE__<<": "<<#x<<'\n';std::abort();}}while(false)
+struct Data final:IDataObject{
+    ULONG refs=1;std::vector<wchar_t> payload;std::shared_ptr<ui::Mailbox> retire_on_get;unsigned gets{};
+    bool wide=true,wrong_format=false,bad_offset=false;
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id,void** out)noexcept override{
+        if(!out)return E_POINTER;*out=nullptr;
+        if(id!=__uuidof(IUnknown)&&id!=__uuidof(IDataObject))return E_NOINTERFACE;
+        *out=static_cast<IDataObject*>(this);AddRef();return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef()noexcept override{return ++refs;}
+    ULONG STDMETHODCALLTYPE Release()noexcept override{return --refs;}
+    HRESULT STDMETHODCALLTYPE GetData(FORMATETC* f,STGMEDIUM* m)noexcept override{
+        ++gets;if(!m||QueryGetData(f)!=S_OK)return DV_E_FORMATETC;
+        HGLOBAL h=GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT,sizeof(DROPFILES)+payload.size()*sizeof(wchar_t));if(!h)return E_OUTOFMEMORY;
+        auto* mem=GlobalLock(h);if(!mem){GlobalFree(h);return E_OUTOFMEMORY;}
+        DROPFILES header{};header.pFiles=bad_offset?0xffffffffu:static_cast<DWORD>(sizeof(header));header.fWide=wide?TRUE:FALSE;
+        std::memcpy(mem,&header,sizeof(header));std::memcpy(static_cast<std::byte*>(mem)+sizeof(header),payload.data(),payload.size()*sizeof(wchar_t));
+        GlobalUnlock(h);*m={};m->tymed=TYMED_HGLOBAL;m->hGlobal=h;
+        if(retire_on_get){retire_on_get->allow(false);retire_on_get->allow(true);}
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE GetDataHere(FORMATETC*,STGMEDIUM*)noexcept override{return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE QueryGetData(FORMATETC* f)noexcept override{return f&&!wrong_format&&f->cfFormat==CF_HDROP&&f->tymed==TYMED_HGLOBAL?S_OK:DV_E_FORMATETC;}
+    HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(FORMATETC*,FORMATETC*)noexcept override{return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE SetData(FORMATETC*,STGMEDIUM*,BOOL)noexcept override{return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE EnumFormatEtc(DWORD,IEnumFORMATETC**)noexcept override{return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE DAdvise(FORMATETC*,DWORD,IAdviseSink*,DWORD*)noexcept override{return OLE_E_ADVISENOTSUPPORTED;}
+    HRESULT STDMETHODCALLTYPE DUnadvise(DWORD)noexcept override{return OLE_E_ADVISENOTSUPPORTED;}
+    HRESULT STDMETHODCALLTYPE EnumDAdvise(IEnumSTATDATA**)noexcept override{return OLE_E_ADVISENOTSUPPORTED;}
+    void paths(std::initializer_list<std::wstring_view> list){payload.clear();for(auto s:list){payload.insert(payload.end(),s.begin(),s.end());payload.push_back(0);}payload.push_back(0);}
+};
+DWORD drop(ui::DropTarget& target,Data& d,DWORD effects){
+    DWORD e=effects;CHECK(SUCCEEDED(target.DragEnter(&d,0,{},&e)));
+    e=effects;CHECK(SUCCEEDED(target.DragOver(0,{},&e)));
+    e=effects;CHECK(SUCCEEDED(target.Drop(&d,0,{},&e)));return e;
+}
+void write(const fs::path& file,std::span<const std::byte> bytes){
+    std::ofstream out(file,std::ios::binary|std::ios::trunc);CHECK(out);
+    out.write(reinterpret_cast<const char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()));out.close();CHECK(out);
+}
+p::Result<p::Capture> capture(const fs::path& file,const c::CancellationToken& t){
+    const std::array names{file.wstring()};auto s=p::select(names);CHECK(s);return p::capture(*s,t);
+}
+int main(){
+    auto cancel=c::CancellationSource::create();CHECK(cancel);const auto token=cancel->token();
+    const std::array invalid{L"C:relative.bin",L"\\\\server\\share\\a.bin",L"\\\\?\\C:\\a.bin",L"C:\\a.bin:secret",L"C:\\a\\..\\b.bin",L"C:\\a.\\b.bin",L"C:\\a \\b.bin",L"C:\\CON.bin",L"C:\\LPT\u00b9.bin",L"C:/a.bin",L"C:\\x\\\\a.bin",L"C:\\A~1.bin",L"C:\\a.zip",L"C:\\run.exe",L"C:\\other.txt"};
+    for(auto path:invalid){std::array names{std::wstring(path)};CHECK(!p::select(names));}
+    const std::array dup{std::wstring(L"C:\\one\\a.bin"),std::wstring(L"D:\\two\\A.BIN")};CHECK(!p::select(dup));
+    std::wstring deep=L"C:\\";for(unsigned n=0;n<16;++n)deep+=L"a\\";deep+=L"x.bin";CHECK(!p::select(std::array{deep}));
+    std::vector<std::wstring> too_many(65,L"C:\\x.bin");CHECK(!p::select(too_many));
+    auto mailbox=std::make_shared<ui::Mailbox>();
+    auto* target=new ui::DropTarget(mailbox);Data d;d.paths({L"C:\\safe\\one.bin",L"C:\\safe\\manifest.txt"});
+    CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE&&d.gets==0);
+    mailbox->allow(true);CHECK(drop(*target,d,DROPEFFECT_MOVE)==DROPEFFECT_NONE&&d.gets==0);
+    CHECK(drop(*target,d,DROPEFFECT_COPY|DROPEFFECT_MOVE)==DROPEFFECT_COPY&&d.gets==1);
+    CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE&&d.gets==1);
+    auto job=mailbox->take();CHECK(job&&job->selection.paths().size()==2&&!mailbox->ready());
+    CHECK(!mailbox->finish(job->ticket+1));mailbox->allow(false);mailbox->allow(true);
+    CHECK(!mailbox->finish(job->ticket)&&mailbox->ready());
+    unsigned malformed=0;
+    d.wide=false;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.wide=true;++malformed;
+    d.bad_offset=true;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.bad_offset=false;++malformed;
+    d.wrong_format=true;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.wrong_format=false;++malformed;
+    d.paths({L"\\\\host\\share\\one.bin"});CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);++malformed;
+    d.paths({L"C:\\safe\\a.zip"});CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);++malformed;
+    d.paths({L"C:\\safe\\one.bin"});d.retire_on_get=mailbox;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.retire_on_get.reset();++malformed;
+    DWORD effect=DROPEFFECT_COPY;CHECK(SUCCEEDED(target->DragEnter(&d,0,{},&effect))&&effect==DROPEFFECT_COPY);
+    CHECK(SUCCEEDED(target->DragLeave()));effect=DROPEFFECT_COPY;CHECK(SUCCEEDED(target->Drop(&d,0,{},&effect))&&effect==DROPEFFECT_NONE);++malformed;
+    constexpr wchar_t browse[]=L"C:\\safe\0one.bin\0manifest.txt\0";
+    CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),browse));job=mailbox->take();CHECK(job&&job->selection.paths()[0]==L"C:\\safe\\one.bin");
+    CHECK(mailbox->finish(job->ticket));constexpr wchar_t bad[]=L"C:\\safe\0..\\x.bin\0";
+    CHECK(!ui::submit_browse(*mailbox,mailbox->epoch(),bad));
+    constexpr wchar_t one[]=L"C:\\safe\\one.bin\0";CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),one));mailbox->retire();CHECK(!mailbox->take()&&!mailbox->ready());CHECK(target->Release()==0);
+    wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
+    const auto dir=fs::path(temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));
+    struct Cleanup{fs::path p;~Cleanup(){std::error_code ec;fs::remove_all(p,ec);}} cleanup{dir};
+    const std::array good{std::byte{0xe9},std::byte{1},std::byte{2},std::byte{3}};
+    const auto path=dir/L"one.bin";write(path,good);auto captured=capture(path,token);
+    if(!captured)std::cerr<<"capture_error="<<static_cast<unsigned>(captured.error())<<"\n";
+    CHECK(captured&&captured->files().size()==1&&captured->files()[0].bytes().size()==good.size());
+    const std::array other{std::byte{0xe9},std::byte{9},std::byte{8},std::byte{7}};write(path,other);
+    CHECK(std::equal(captured->files()[0].bytes().begin(),captured->files()[0].bytes().end(),good.begin()));
+    HANDLE writer=CreateFileW(path.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);CHECK(writer!=INVALID_HANDLE_VALUE);
+    CHECK(!capture(path,token));CloseHandle(writer);
+    const auto hard=dir/L"hard.bin";CHECK(CreateHardLinkW(hard.c_str(),path.c_str(),nullptr));CHECK(!capture(hard,token));CHECK(DeleteFileW(hard.c_str()));
+    const auto link=dir/L"linked.bin";CHECK(CreateSymbolicLinkW(link.c_str(),path.c_str(),SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)||CreateSymbolicLinkW(link.c_str(),path.c_str(),0));CHECK(!capture(link,token));CHECK(DeleteFileW(link.c_str()));
+    const auto sub=dir/L"real";CHECK(fs::create_directory(sub));write(sub/L"two.bin",good);
+    const auto alias=dir/L"alias";CHECK(CreateSymbolicLinkW(alias.c_str(),sub.c_str(),SYMBOLIC_LINK_FLAG_DIRECTORY|SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)||CreateSymbolicLinkW(alias.c_str(),sub.c_str(),SYMBOLIC_LINK_FLAG_DIRECTORY));
+    CHECK(!capture(alias/L"two.bin",token));CHECK(RemoveDirectoryW(alias.c_str()));
+    const auto big=dir/L"big.bin";write(big,good);fs::resize_file(big,p::image_cap+1);auto oversize=capture(big,token);CHECK(!oversize&&oversize.error()==p::Error::size);
+    const auto disguised=dir/L"archive.bin";const std::array zip{std::byte{0x50},std::byte{0x4b},std::byte{3},std::byte{4}};write(disguised,zip);
+    const auto rejected=capture(disguised,token);CHECK(!rejected&&rejected.error()==p::Error::unsupported);
+    const auto fake_dir=dir/L"folder.bin";CHECK(fs::create_directory(fake_dir));CHECK(!capture(fake_dir,token));
+    std::vector<std::wstring> all;std::string manifest="THERMION-PACKAGE-V1\npanda-breath-c3-factory-v1\n";
+    constexpr std::array<std::string_view,5> roles{"bootloader","partition","nvs","ota_metadata","application"};
+    std::size_t n=0;
+    for(const auto& item:k::factory_catalog()){
+        const std::wstring filename(item.name.begin(),item.name.end());const auto file=dir/filename;
+        write(file,std::vector<std::byte>(item.length,std::byte{0x33}));all.push_back(file.wstring());
+        manifest+=roles[n++];manifest+='|';manifest+=item.name;manifest+='|';manifest+=std::to_string(item.offset);manifest+='|';manifest+=std::to_string(item.length);manifest+='|';manifest+=item.sha256;manifest+='\n';
+    }
+    const auto mf=dir/L"manifest.txt";write(mf,std::as_bytes(std::span(manifest.data(),manifest.size())));all.push_back(mf.wstring());
+    auto selection=p::select(all);CHECK(selection);auto files=p::capture(*selection,token);CHECK(files&&files->files().size()==6);
+    auto forged=k::stage_capture(*files,token);CHECK(!forged&&forged.error()==k::Error::digest);
+    CHECK(cancel->request_cancel());CHECK(!p::capture(*selection,token)&&!k::stage_capture(*files,token));
+    std::cout<<"P05_05_INTAKE_PASS lexical_denials="<<invalid.size()+3<<" ole_denials="<<malformed<<" browse_paths=2 immutable=1 writer_denied=1 hardlink_denied=1 reparse_denials=2 oversize_denied=1 archive_denied=1 forged_catalog_denied=1 native_device_calls=0\n";
+}

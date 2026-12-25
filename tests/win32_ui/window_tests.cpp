@@ -29,7 +29,7 @@ void name(HWND h,const wchar_t* expected){
 void next(ui::Window& window,d::Frame& f,d::Phase phase){++f.sequence;f.phase=phase;CHECK(window.ingest(f)==p::Update::accepted);}
 void layout(HWND h){
     RECT r{};CHECK(GetClientRect(h,&r));RECT previous{};
-    for(int id:{ui::mode_id,ui::language_id,ui::review_id,ui::cancel_id,ui::status_id}){
+    for(int id:{ui::mode_id,ui::language_id,ui::review_id,ui::cancel_id,ui::browse_id,ui::status_id}){
         RECT child{};HWND c=GetDlgItem(h,id);CHECK(c&&GetWindowRect(c,&child));
         MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&child),2);
         CHECK(child.left>=0&&child.top>=0&&child.right<=r.right&&child.bottom<=r.bottom&&child.right>child.left&&child.bottom>child.top);
@@ -46,6 +46,7 @@ int main(){
     CHECK(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(h),DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2));
     CHECK(window->stats().paints>0&&window->stats().hardware_attempts==0);
     CHECK(window->stats().d2d_frames+window->stats().gdi_frames>0);
+    CHECK(window->drop_registered()&&!IsWindowEnabled(GetDlgItem(h,ui::browse_id)));
     CHECK(!IsWindowEnabled(GetDlgItem(h,ui::review_id))&&!IsWindowEnabled(GetDlgItem(h,ui::cancel_id)));
     CHECK((GetWindowLongPtrW(GetDlgItem(h,ui::status_id),GWL_STYLE)&ES_READONLY)!=0);
     name(GetDlgItem(h,ui::mode_id),L"Expert mode");
@@ -53,13 +54,14 @@ int main(){
     click(h,ui::language_id);name(GetDlgItem(h,ui::mode_id),L"Uzman modu");
     click(h,ui::mode_id);CHECK(text(GetDlgItem(h,ui::mode_id))==L"Temel mod");
     d::Frame f{};f.operation=1;f.generation=1;f.sequence=1;CHECK(window->ingest(f)==p::Update::accepted);
+    CHECK(IsWindowEnabled(GetDlgItem(h,ui::browse_id)));name(GetDlgItem(h,ui::browse_id),L"Dosya seç");
     paint(h);const auto count=window->stats().paints;CHECK(window->ingest(f)==p::Update::stale&&!GetUpdateRect(h,nullptr,FALSE)&&window->stats().paints==count);
     // Cross-thread feed rejected, no UI/device operation.
     p::Update result=p::Update::accepted;std::thread other([&]{result=window->ingest(f);});other.join();CHECK(result==p::Update::rejected);
     for(auto phase:{d::Phase::import_review,d::Phase::passive,d::Phase::isolation,d::Phase::inspection})next(*window,f,phase);
     f.map.known=true;f.map.marks.fill(d::Mark::expected_retained);f.map.marks[16]=d::Mark::planned_write;f.reconciled=0;
     f.connected=f.package_trusted=f.isolated=f.preflight=d::Fact::yes;next(*window,f,d::Phase::plan_review);
-    CHECK(IsWindowEnabled(GetDlgItem(h,ui::review_id)));
+    CHECK(IsWindowEnabled(GetDlgItem(h,ui::review_id))&&!IsWindowEnabled(GetDlgItem(h,ui::browse_id)));
     click(h,ui::review_id);CHECK(requests.reviews==1);
     next(*window,f,d::Phase::backup);next(*window,f,d::Phase::armed);next(*window,f,d::Phase::writing);
     CHECK(!IsWindowEnabled(GetDlgItem(h,ui::review_id))&&IsWindowEnabled(GetDlgItem(h,ui::cancel_id)));
@@ -83,6 +85,6 @@ int main(){
     SendMessageW(h,WM_CLOSE,0,0);CHECK(!window->handle());
     auto automatic=ui::Window::create(requests,false);CHECK(automatic&&automatic->handle());ShowWindow(automatic->handle(),SW_SHOWNOACTIVATE);paint(automatic->handle());
     const auto a=automatic->stats();CHECK(a.d2d_frames+a.gdi_frames>0);
-    std::cout<<"P05_04_NATIVE_UI_PASS dpi_cases=3 accessible_names=2 close_denials=2 idle_redraw=0 injected_device_loss=1 software_frames="<<after.software_frames<<" fallback_frames="<<after.gdi_frames<<" hardware_attempts="<<a.hardware_attempts<<" auto_software_attempts="<<a.software_attempts<<" auto_hardware_frames="<<a.hardware_frames<<" auto_software_frames="<<a.software_frames<<" auto_gdi_frames="<<a.gdi_frames<<" native_device_calls=0\n";
+    std::cout<<"P05_04_NATIVE_UI_PASS dpi_cases=3 accessible_names=3 close_denials=2 idle_redraw=0 injected_device_loss=1 software_frames="<<after.software_frames<<" fallback_frames="<<after.gdi_frames<<" hardware_attempts="<<a.hardware_attempts<<" auto_software_attempts="<<a.software_attempts<<" auto_hardware_frames="<<a.hardware_frames<<" auto_software_frames="<<a.software_frames<<" auto_gdi_frames="<<a.gdi_frames<<" native_device_calls=0\n";
     automatic.reset();window.reset();SetThreadDpiAwarenessContext(prior);CoUninitialize();
 }

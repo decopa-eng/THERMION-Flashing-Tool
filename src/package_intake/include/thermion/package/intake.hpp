@@ -1,6 +1,7 @@
 #pragma once
 #include <thermion/core/core.hpp>
 #include <thermion/platform/sha256.hpp>
+#include <thermion/platform/intake.hpp>
 #include <array>
 #include <string_view>
 namespace thermion::package {
@@ -27,4 +28,6 @@ private:
 [[nodiscard]] std::span<const Identity,role_count> factory_catalog()noexcept;
 // Stable input memory only; no file or archive opening.
 [[nodiscard]] Result<Staged> stage_factory(std::string_view,std::span<const Input>,const core::CancellationToken&)noexcept;
+// Pure bridge from immutable M02 capture; no path reopening.
+[[nodiscard]] Result<Staged> stage_capture(const platform::intake::Capture&,const core::CancellationToken&)noexcept;
 }

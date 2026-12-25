@@ -1,0 +1,52 @@
+#pragma once
+#include <thermion/platform/intake.hpp>
+#include <thermion/ui/window.hpp>
+#include <oleidl.h>
+namespace thermion::ui {
+inline constexpr UINT intake_message=WM_APP+37;
+// UI thread only; independent lifetime from HWND for reentrant OLE calls.
+class Mailbox final{
+    bool allowed_{},dead_{};HWND hwnd_{};
+    void notify()noexcept;
+    std::uint64_t epoch_{1},next_{1},active_{};
+    std::optional<ImportJob> queued_;
+    IntakeStatus status_{IntakeStatus::idle};
+public:
+    void attach(HWND h)noexcept{hwnd_=h;}
+    void allow(bool)noexcept;
+    void retire()noexcept;
+    [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!active_;}
+    [[nodiscard]] std::uint64_t epoch()const noexcept{return epoch_;}
+    [[nodiscard]] IntakeStatus status()const noexcept{return status_;}
+    [[nodiscard]] bool submit(std::uint64_t,std::span<const std::wstring>)noexcept;
+    [[nodiscard]] std::optional<ImportJob> take()noexcept;
+    [[nodiscard]] bool finish(std::uint64_t)noexcept;
+};
+class DropTarget final:public IDropTarget{
+    ULONG refs_{1};std::shared_ptr<Mailbox> queue_;
+    bool candidate_{};std::uint64_t epoch_{};
+public:
+    explicit DropTarget(std::shared_ptr<Mailbox> q)noexcept:queue_(std::move(q)){}
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID,void**)noexcept override;
+    ULONG STDMETHODCALLTYPE AddRef()noexcept override{return ++refs_;}
+    ULONG STDMETHODCALLTYPE Release()noexcept override{const auto n=--refs_;if(!n)delete this;return n;}
+    HRESULT STDMETHODCALLTYPE DragEnter(IDataObject*,DWORD,POINTL,DWORD*)noexcept override;
+    HRESULT STDMETHODCALLTYPE DragOver(DWORD,POINTL,DWORD*)noexcept override;
+    HRESULT STDMETHODCALLTYPE DragLeave()noexcept override{candidate_=false;return S_OK;}
+    HRESULT STDMETHODCALLTYPE Drop(IDataObject*,DWORD,POINTL,DWORD*)noexcept override;
+};
+class DropRegistration final {
+    HWND hwnd_{};bool ole_{},registered_{};
+public:
+    DropRegistration()=default;
+    DropRegistration(const DropRegistration&)=delete;DropRegistration& operator=(const DropRegistration&)=delete;
+    ~DropRegistration(){close();}
+    [[nodiscard]] bool open(HWND,const std::shared_ptr<Mailbox>&)noexcept;
+    void revoke()noexcept;
+    void close()noexcept;
+    [[nodiscard]] bool registered()const noexcept{return registered_;}
+};
+// Only bounded path selection. No file reads or package parsing here.
+[[nodiscard]] bool submit_browse(Mailbox&,std::uint64_t,std::span<const wchar_t>)noexcept;
+void browse(HWND,Mailbox&)noexcept;
+}

@@ -103,4 +103,26 @@ Result<void> Staged::recheck(const core::CancellationToken& token)const noexcept
     for(const auto& id:catalog){const auto part=bytes(id.role);if(!part||!matches(*part,id.sha256,token))return std::unexpected(token.cancelled()?Error::cancelled:Error::digest);}
     return {};
 }
+Result<Staged> stage_capture(const platform::intake::Capture& captured,const core::CancellationToken& token)noexcept{
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(captured.files().size()!=role_count+1)return std::unexpected(Error::role);
+    std::array<Input,role_count> files{};std::array<std::array<char,256>,role_count> names_buf{};
+    std::string_view manifest;std::size_t n=0;
+    for(const auto& f:captured.files()){
+        if(token.cancelled())return std::unexpected(Error::cancelled);
+        const auto name=f.name();
+        if(name==L"manifest.txt"){
+            if(!manifest.empty()||f.bytes().empty()||f.bytes().size()>manifest_cap)return std::unexpected(Error::manifest);
+            manifest=std::string_view(reinterpret_cast<const char*>(f.bytes().data()),f.bytes().size());continue;
+        }
+        if(n>=role_count||name.empty()||name.size()>=names_buf[n].size())return std::unexpected(Error::name);
+        for(std::size_t i=0;i<name.size();++i){
+            if(name[i]<32||name[i]>126)return std::unexpected(Error::name);
+            names_buf[n][i]=static_cast<char>(name[i]);
+        }
+        files[n]={std::string_view(names_buf[n].data(),name.size()),f.bytes()};++n;
+    }
+    if(n!=role_count||manifest.empty())return std::unexpected(Error::role);
+    return stage_factory(manifest,files,token);
+}
 }

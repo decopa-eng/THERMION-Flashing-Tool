@@ -1,5 +1,6 @@
 #pragma once
 #include <thermion/presentation/view.hpp>
+#include <thermion/platform/intake.hpp>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -10,6 +11,9 @@
 #include <memory>
 namespace thermion::ui {
 namespace p=presentation;
+namespace intake=platform::intake;
+enum class IntakeStatus : std::uint8_t {idle,queued,working,rejected,retired,finished};
+struct ImportJob {std::uint64_t ticket;intake::Selection selection;};
 enum class Request : std::uint8_t {review,cancel};
 class Requests{
 public:
@@ -19,7 +23,7 @@ public:
 struct RenderStats {
     unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{};
 };
-inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105;
+inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107;
 class Window final {
     struct State;
     std::unique_ptr<State> state_;
@@ -35,6 +39,11 @@ public:
     [[nodiscard]] RenderStats stats()const noexcept;
     [[nodiscard]] bool reduced_motion()const noexcept;
     [[nodiscard]] p::Update ingest(const p::d::Frame&)noexcept;
+    [[nodiscard]] bool drop_registered()const noexcept;
+    // UI takes a bounded path request; M20 worker performs M02 capture and
+    // M06 validation. Completion reports only current ticket, never trust.
+    [[nodiscard]] std::optional<ImportJob> take_import()noexcept;
+    [[nodiscard]] bool finish_import(std::uint64_t)noexcept;
     [[nodiscard]] bool dialog_message(MSG&)noexcept;
 };
 }
