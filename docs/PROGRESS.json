@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P01",
-  "taskNext": "P01-03",
+  "taskNext": "P01-04",
   "tasks": [
     {
       "id": "P01-01",
@@ -58,8 +58,29 @@
     },
     {
       "id": "P01-03",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P01-03",
+          "stage": "P01",
+          "level": "DESIGN",
+          "commit": "7d1ec08b625b6d59da9802d222cd378481098668",
+          "profile": "Pinned ESP32-C3 ROM/stub protocol and license reference review; no provider admission",
+          "fixture": "docs/research/PROVIDER-MATRIX.json and PROVIDER-REVIEW.md",
+          "expected": "Versioned capability matrix, pinned official protocol/license references, explicit unqualified capabilities disabled",
+          "observed": "15 capability rows across ROM/stub/SDM, 7 contract reconciliations, 5 pinned documents and 4 reference source files, exact stub v2.2.0 tag/gitlink and reported release digest, zlib 1.4 pin; candidate readback checks passed; all physical policies false",
+          "result": "PASS",
+          "limitations": "Research matrix only. Stub asset direct retrieval returned 404; published digest not independently verified and no payload imported. P04-02 exact payload and transitive license, wire/erase/finish fixtures, compression/security review and P07/P08 hardware qualification remain open. No implementation or feature/gate acceptance.",
+          "artifactDigest": "c1202d4fd82218d31df8d9c64e4d18334e910b8a50dd1c35cf6a663340523cd3",
+          "evidencePath": "evidence/P01-03-provider-matrix-001.json",
+          "dependencyEvidence": [
+            "evidence/P01-01-source-register-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
