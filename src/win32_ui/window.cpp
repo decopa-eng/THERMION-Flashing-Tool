@@ -25,13 +25,13 @@ struct Buffer {
 }
 struct Window::State {
     Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},status_label{},status{};
-    HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;
+    HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;bool offline_only{};
     std::size_t last_timeline_size{};std::uint64_t last_timeline_generation{},last_timeline_sequence{};
     p::Model model;p::View last{};Renderer renderer;
     std::shared_ptr<Mailbox> mailbox=std::make_shared<Mailbox>();DropRegistration drop;
     std::uint64_t import_operation{},import_generation{};
-    IntakeStatus last_intake_status{IntakeStatus::idle};bool last_intake_ready{};
-    explicit State(Requests& r,bool software):requests(r),renderer(software){}
+    IntakeStatus last_intake_status{IntakeStatus::idle};IntakeOutcome last_outcome{IntakeOutcome::not_reported};bool last_intake_ready{},last_intake_working{};
+    explicit State(Requests& r,bool software,bool offline):requests(r),offline_only(offline),renderer(software){}
     ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);mailbox->retire();drop.close();if(font)DeleteObject(font);}
     void settings()noexcept{
         BOOL animation=FALSE;
@@ -82,21 +82,22 @@ struct Window::State {
         const auto gen=timeline.empty()?0:timeline.back().generation,seq=timeline.empty()?0:timeline.back().sequence;
         const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
         mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle&&!v.report);
-        const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready();
-        if(has_view&&!force&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready)return;
-        last_intake_status=intake_status;last_intake_ready=intake_ready;
+        const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready(),intake_working=mailbox->working();const auto outcome=mailbox->outcome();
+        if(has_view&&!force&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready&&last_intake_working==intake_working&&last_outcome==outcome)return;
+        last_intake_status=intake_status;last_intake_ready=intake_ready;last_intake_working=intake_working;last_outcome=outcome;
         last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
         last=v;has_view=true;const bool tr=v.language==p::Language::tr;
-        if(!v.cancel_request)close_requested=false;
+        if(!v.cancel_request&&!intake_working)close_requested=false;
         SetWindowTextW(mode,v.mode==p::Mode::basic?(tr?L"Uzman modu":L"Expert mode"):(tr?L"Temel mod":L"Basic mode"));
         SetWindowTextW(language,tr?L"English":L"Türkçe");
         SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
         SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
         SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,intake_ready);
         SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
-        EnableWindow(review,v.review_request);EnableWindow(cancel,v.cancel_request);
+        EnableWindow(review,!offline_only&&v.review_request);EnableWindow(cancel,(!offline_only&&v.cancel_request)||intake_working);
         Buffer b;const auto unknown=p::fact(v.language,p::d::Fact::unknown).visible;
         b.add(tr?L"MODEL ÖNİZLEMESİ — fiziksel kabul yok\r\n":L"MODEL PREVIEW — no physical acceptance\r\n");
+        if(offline_only)b.add(tr?L"ÇEVRİMDIŞI ÖNİZLEME — başlangıç testi başarılı; cihaz erişimi yok.\r\n":L"OFFLINE PREVIEW — startup self-test passed; no device access.\r\n");
         b.add(tr?L"Durum: ":L"State: ");b.add(v.available?p::label(v.language,v.phase).visible:unknown);b.add(L"\r\n");
         for(const auto& item:std::array<std::pair<std::wstring_view,p::d::Fact>,4>{{
             {tr?L"Bağlantı: ":L"Connection: ",v.connected},{tr?L"Paket güveni: ":L"Package trust: ",v.package_trusted},
@@ -118,7 +119,15 @@ struct Window::State {
         case IntakeStatus::working:b.add(tr?L"İnceleme bekleniyor":L"Review pending");break;
         case IntakeStatus::rejected:b.add(tr?L"Dosya seçimi reddedildi":L"Selection rejected");break;
         case IntakeStatus::retired:b.add(tr?L"Eski istek iptal edildi":L"Request retired");break;
-        case IntakeStatus::finished:b.add(tr?L"İstek tamamlandı; güven kanıtı değil":L"Request finished; not trust evidence");break;
+        case IntakeStatus::finished:
+            switch(outcome){
+            case IntakeOutcome::capture_rejected:b.add(tr?L"Dosya okuma güvenlik kontrolü başarısız":L"Local capture rejected");break;
+            case IntakeOutcome::catalog_rejected:b.add(tr?L"Paket katalogla eşleşmedi":L"Package catalog mismatch");break;
+            case IntakeOutcome::content_match:b.add(tr?L"İçerik katalogla eşleşti; köken ve yazma yetkisi doğrulanmadı":L"Content matches catalog; origin and write authority not verified");break;
+            case IntakeOutcome::cancelled:b.add(tr?L"İnceleme iptal edildi":L"Review cancelled");break;
+            case IntakeOutcome::unavailable:b.add(tr?L"İnceleme gerçekleştirilemedi":L"Review unavailable");break;
+            default:b.add(tr?L"İstek tamamlandı; güven kanıtı değil":L"Request finished; not trust evidence");break;
+            }break;
         default:b.add(tr?L"Hazır değilse dosya alımı kapalı":L"Intake disabled unless idle");break;
         }b.add(L"\r\n");
         if(!drop.registered())b.add(tr?L"Sürükle-bırak kapalı; Dosya seç kullanılabilir.\r\n":L"Drag/drop unavailable; use Browse.\r\n");
@@ -195,12 +204,12 @@ struct Window::State {
                 (void)s->model.preferences(s->last.mode,s->last.language==p::Language::tr?p::Language::en:p::Language::tr);s->refresh(true);
             }else if(LOWORD(w)==browse_id&&reinterpret_cast<HWND>(l)==s->browse_button&&s->mailbox->ready()){
                 auto q=s->mailbox;browse(h,*q);if(s->hwnd)s->refresh(true);
-            }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&s->last.review_request)s->requests.request(Request::review);
-            else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&s->last.cancel_request)s->requests.request(Request::cancel);
+            }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&!s->offline_only&&s->last.review_request)s->requests.request(Request::review);
+            else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&((!s->offline_only&&s->last.cancel_request)||s->mailbox->working()))s->requests.request(Request::cancel);
             return 0;
         case WM_CLOSE:
-            if(s->last.cancel_request||s->last.stream_error){
-                if(s->last.cancel_request&&!s->close_requested){s->close_requested=true;s->requests.request(Request::cancel);}return 0;
+            if(s->last.cancel_request||s->last.stream_error||s->mailbox->working()){
+                if((s->last.cancel_request||s->mailbox->working())&&!s->close_requested){s->close_requested=true;s->requests.request(Request::cancel);}return 0;
             }
             DestroyWindow(h);return 0;
         case WM_DESTROY:s->mailbox->retire();s->drop.revoke();return 0;
@@ -213,16 +222,16 @@ struct Window::State {
 };
 Window::Window(std::unique_ptr<State> s)noexcept:state_(std::move(s)){}
 Window::~Window()=default;
-std::unique_ptr<Window> Window::create(Requests& r,bool software)noexcept{
+std::unique_ptr<Window> Window::create(Requests& r,bool software,bool offline)noexcept{
     try{
-        auto s=std::make_unique<State>(r,software);
+        auto s=std::make_unique<State>(r,software,offline);
         WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=State::proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=class_name;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
         if(!RegisterClassExW(&wc)){
             WNDCLASSEXW existing{};existing.cbSize=sizeof(existing);
             if(GetLastError()!=ERROR_CLASS_ALREADY_EXISTS||!GetClassInfoExW(wc.hInstance,class_name,&existing)||existing.lpfnWndProc!=State::proc)return {};
         }
         const auto prior=SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);if(!prior)return {};
-        HWND h=CreateWindowExW(exstyle,class_name,L"THERMION Flashing Tool — Host Preview",style,
+        HWND h=CreateWindowExW(exstyle,class_name,offline?L"THERMION Flashing Tool — Offline Preview":L"THERMION Flashing Tool — Host Preview",style,
             CW_USEDEFAULT,CW_USEDEFAULT,780,620,nullptr,nullptr,wc.hInstance,s.get());
         if(h){RECT wanted{0,0,scale(760,s->dpi),scale(550,s->dpi)};
             if(AdjustWindowRectExForDpi(&wanted,style,FALSE,exstyle,s->dpi))
@@ -238,6 +247,7 @@ RenderStats Window::stats()const noexcept{return state_->renderer.stats;}
 bool Window::reduced_motion()const noexcept{return state_->reduced;}
 p::Update Window::ingest(const p::d::Frame& f)noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return p::Update::rejected;
+    if(state_->offline_only&&(f.phase!=p::d::Phase::idle||f.connected==p::d::Fact::yes||f.preflight==p::d::Fact::yes||f.package_trusted==p::d::Fact::yes||f.isolated==p::d::Fact::yes||f.report||f.diagnostic))return p::Update::rejected;
     const auto result=state_->model.ingest(f);
     if(result!=p::Update::stale){
         const bool changed=result==p::Update::accepted&&(state_->import_operation!=f.operation||state_->import_generation!=f.generation);
@@ -251,9 +261,12 @@ std::optional<ImportJob> Window::take_import()noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return std::nullopt;
     auto job=state_->mailbox->take();if(job)state_->refresh(true);return job;
 }
-bool Window::finish_import(std::uint64_t ticket)noexcept{
+bool Window::finish_import(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return false;
-    const auto result=state_->mailbox->finish(ticket);state_->refresh(true);return result;
+    const bool close=state_->close_requested;
+    const auto result=state_->mailbox->finish(ticket,outcome);state_->refresh(true);
+    if(result&&close&&state_->offline_only&&!state_->mailbox->working()&&!state_->last.cancel_request&&!state_->last.stream_error)DestroyWindow(state_->hwnd);
+    return result;
 }
 bool Window::dialog_message(MSG& m)noexcept{
     return GetCurrentThreadId()==state_->thread&&state_->hwnd&&IsDialogMessageW(state_->hwnd,&m)!=FALSE;

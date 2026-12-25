@@ -10,7 +10,7 @@ class Mailbox final{
     void notify()noexcept;
     std::uint64_t epoch_{1},next_{1},active_{};
     std::optional<ImportJob> queued_;
-    IntakeStatus status_{IntakeStatus::idle};
+    IntakeStatus status_{IntakeStatus::idle};IntakeOutcome outcome_{IntakeOutcome::not_reported};
 public:
     void attach(HWND h)noexcept{hwnd_=h;}
     void consume_notification()noexcept{notification_pending_=false;}
@@ -19,10 +19,12 @@ public:
     void retire()noexcept;
     [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!active_;}
     [[nodiscard]] std::uint64_t epoch()const noexcept{return epoch_;}
+    [[nodiscard]] bool working()const noexcept{return active_!=0;}
+    [[nodiscard]] IntakeOutcome outcome()const noexcept{return outcome_;}
     [[nodiscard]] IntakeStatus status()const noexcept{return status_;}
     [[nodiscard]] bool submit(std::uint64_t,std::span<const std::wstring>)noexcept;
     [[nodiscard]] std::optional<ImportJob> take()noexcept;
-    [[nodiscard]] bool finish(std::uint64_t)noexcept;
+    [[nodiscard]] bool finish(std::uint64_t,IntakeOutcome=IntakeOutcome::not_reported)noexcept;
 };
 class DropTarget final:public IDropTarget{
     ULONG refs_{1};std::shared_ptr<Mailbox> queue_;

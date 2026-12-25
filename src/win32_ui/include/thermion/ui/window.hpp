@@ -13,6 +13,7 @@ namespace thermion::ui {
 namespace p=presentation;
 namespace intake=platform::intake;
 enum class IntakeStatus : std::uint8_t {idle,queued,working,rejected,retired,finished};
+enum class IntakeOutcome : std::uint8_t {not_reported,capture_rejected,catalog_rejected,content_match,cancelled,unavailable};
 struct ImportJob {std::uint64_t ticket;intake::Selection selection;};
 enum class Request : std::uint8_t {review,cancel};
 class Requests{
@@ -33,7 +34,7 @@ public:
     ~Window();
     // UI-thread-affine, including destruction; non-reentrant sink outlives window.
     // Caller must settle any live operation before destruction. No worker or device provider here.
-    [[nodiscard]] static std::unique_ptr<Window> create(Requests&,bool software_only=false)noexcept;
+    [[nodiscard]] static std::unique_ptr<Window> create(Requests&,bool software_only=false,bool offline_only=false)noexcept;
     [[nodiscard]] HWND handle()const noexcept;
     [[nodiscard]] UINT dpi()const noexcept;
     [[nodiscard]] RenderStats stats()const noexcept;
@@ -43,7 +44,7 @@ public:
     // UI takes a bounded path request; M20 worker performs M02 capture and
     // M06 validation. Completion reports only current ticket, never trust.
     [[nodiscard]] std::optional<ImportJob> take_import()noexcept;
-    [[nodiscard]] bool finish_import(std::uint64_t)noexcept;
+    [[nodiscard]] bool finish_import(std::uint64_t,IntakeOutcome=IntakeOutcome::not_reported)noexcept;
     [[nodiscard]] bool dialog_message(MSG&)noexcept;
 };
 }

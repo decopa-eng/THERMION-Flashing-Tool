@@ -73,7 +73,8 @@ int main(){
     CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE&&d.gets==1);
     auto job=mailbox->take();CHECK(job&&job->selection.paths().size()==2&&!mailbox->ready());
     CHECK(!mailbox->finish(job->ticket+1));mailbox->allow(false);mailbox->allow(true);
-    CHECK(!mailbox->finish(job->ticket)&&mailbox->ready());
+    CHECK(!mailbox->finish(job->ticket,ui::IntakeOutcome::content_match)&&mailbox->ready());
+    CHECK(mailbox->outcome()==ui::IntakeOutcome::not_reported);
     unsigned malformed=0;
     d.wide=false;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.wide=true;++malformed;
     d.bad_offset=true;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.bad_offset=false;++malformed;
@@ -85,9 +86,9 @@ int main(){
     CHECK(SUCCEEDED(target->DragLeave()));effect=DROPEFFECT_COPY;CHECK(SUCCEEDED(target->Drop(&d,0,{},&effect))&&effect==DROPEFFECT_NONE);++malformed;
     constexpr wchar_t browse[]=L"C:\\safe\0one.bin\0manifest.txt\0";
     CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),browse));job=mailbox->take();CHECK(job&&job->selection.paths()[0]==L"C:\\safe\\one.bin");
-    CHECK(mailbox->finish(job->ticket));constexpr wchar_t bad[]=L"C:\\safe\0..\\x.bin\0";
+    CHECK(mailbox->finish(job->ticket,ui::IntakeOutcome::catalog_rejected));CHECK(mailbox->outcome()==ui::IntakeOutcome::catalog_rejected);constexpr wchar_t bad[]=L"C:\\safe\0..\\x.bin\0";
     CHECK(!ui::submit_browse(*mailbox,mailbox->epoch(),bad));
-    constexpr wchar_t one[]=L"C:\\safe\\one.bin\0";CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),one));mailbox->retire();CHECK(!mailbox->take()&&!mailbox->ready());CHECK(target->Release()==0);
+    constexpr wchar_t one[]=L"C:\\safe\\one.bin\0";CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),one));mailbox->retire();CHECK(!mailbox->take()&&!mailbox->ready()&&mailbox->outcome()==ui::IntakeOutcome::not_reported);CHECK(target->Release()==0);
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
     wchar_t long_temp[1024]{};const auto long_len=GetLongPathNameW(temp,long_temp,static_cast<DWORD>(std::size(long_temp)));CHECK(long_len>0&&long_len<std::size(long_temp));
     const auto dir=fs::path(long_temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));

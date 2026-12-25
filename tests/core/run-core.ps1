@@ -78,3 +78,5 @@ Checked cmake.exe @('--build',$noTests)
 $excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests|policy_tests|foundation_tests|discovery_tests|transport_tests|session_tests|diagnostics_tests|rom_tests|optimization_tests|package_tests|backup_tests|journal_tests|verification_tests|executor_tests|workflow_tests|read_only_tests|reporting_tests|presentation_tests|win32_ui_tests|intake_tests' })
 if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
 Write-Output 'SIMULATION_EXCLUSION_PASS'
+& (Join-Path $PSScriptRoot 'portable-smoke.ps1') -Exe (Join-Path $noTests 'THERMION-Offline-Preview.exe')
+if (-not $?) { throw 'Portable smoke failed' }

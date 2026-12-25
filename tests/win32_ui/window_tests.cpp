@@ -86,5 +86,14 @@ int main(){
     auto automatic=ui::Window::create(requests,false);CHECK(automatic&&automatic->handle());ShowWindow(automatic->handle(),SW_SHOWNOACTIVATE);paint(automatic->handle());
     const auto a=automatic->stats();CHECK(a.d2d_frames+a.gdi_frames>0);
     std::cout<<"P05_04_NATIVE_UI_PASS dpi_cases=3 accessible_names=3 close_denials=2 idle_redraw=0 injected_device_loss=1 software_frames="<<after.software_frames<<" fallback_frames="<<after.gdi_frames<<" hardware_attempts="<<a.hardware_attempts<<" auto_software_attempts="<<a.software_attempts<<" auto_hardware_frames="<<a.hardware_frames<<" auto_software_frames="<<a.software_frames<<" auto_gdi_frames="<<a.gdi_frames<<" native_device_calls=0\n";
-    automatic.reset();window.reset();SetThreadDpiAwarenessContext(prior);CoUninitialize();
+    automatic.reset();window.reset();
+    auto offline=ui::Window::create(requests,true,true);CHECK(offline&&offline->handle());
+    d::Frame initial{};initial.operation=1;initial.generation=1;initial.sequence=1;initial.connected=d::Fact::no;initial.preflight=d::Fact::no;
+    CHECK(offline->ingest(initial)==p::Update::accepted);
+    CHECK(text(GetDlgItem(offline->handle(),ui::status_id)).find(L"OFFLINE PREVIEW")!=std::wstring::npos);
+    CHECK(IsWindowEnabled(GetDlgItem(offline->handle(),ui::browse_id))&&!IsWindowEnabled(GetDlgItem(offline->handle(),ui::review_id)));
+    ++initial.sequence;initial.connected=d::Fact::yes;CHECK(offline->ingest(initial)==p::Update::rejected);
+    initial.connected=d::Fact::no;initial.phase=d::Phase::passive;CHECK(offline->ingest(initial)==p::Update::rejected);
+    offline.reset();SetThreadDpiAwarenessContext(prior);CoUninitialize();
+    std::cout<<"P06_01_OFFLINE_UI_PASS positive_device_denials=2\n";
 }

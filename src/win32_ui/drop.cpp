@@ -11,7 +11,7 @@ void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){sta
 void Mailbox::allow(bool yes)noexcept{
     if(dead_||allowed_==yes)return;
     allowed_=yes;++epoch_;
-    if(!yes){queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
+    if(!yes){outcome_=IntakeOutcome::not_reported;queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
     notify();
 }
 void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();hwnd_=nullptr;}
@@ -20,17 +20,19 @@ bool Mailbox::submit(std::uint64_t epoch,std::span<const std::wstring> paths)noe
     auto s=intake::select(paths);
     if(!s){status_=IntakeStatus::rejected;notify();return false;}
     if(next_==std::numeric_limits<std::uint64_t>::max())return false;
-    queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;++epoch_;notify();return true;
+    queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
 }
 std::optional<ImportJob> Mailbox::take()noexcept{
     if(dead_||!allowed_||!queued_||active_)return std::nullopt;
     auto job=std::move(queued_);queued_.reset();active_=job->ticket;status_=IntakeStatus::working;notify();return job;
 }
-bool Mailbox::finish(std::uint64_t ticket)noexcept{
+bool Mailbox::finish(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
     if(!active_||ticket!=active_)return false;
+    if(outcome>IntakeOutcome::unavailable)outcome=IntakeOutcome::unavailable;
     active_=0;++epoch_;
     const bool current=allowed_&&!dead_&&status_==IntakeStatus::working;
-    status_=current?IntakeStatus::finished:IntakeStatus::retired;notify();return current;
+    status_=current?IntakeStatus::finished:IntakeStatus::retired;
+    outcome_=current?outcome:IntakeOutcome::not_reported;notify();return current;
 }
 namespace {
 FORMATETC format()noexcept{return {CF_HDROP,nullptr,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};}
