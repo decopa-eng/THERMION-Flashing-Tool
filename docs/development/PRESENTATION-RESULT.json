@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "P05-03",
+  "testedCommit": "655e3464e3bc3f75096d03974df2de5090865d38",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51848357624,
+    "conclusion": "success",
+    "windows": {
+      "job": 160295107431,
+      "ctest": "21/21",
+      "sha256": "dfa2deea863a83d1c6167a8e5a48fee2eb6716ff0dfc4bfc32d4e34ae2e7f8ab"
+    },
+    "linux": {
+      "job": 160295107426,
+      "ctest": "21/21",
+      "sha256": "17d9bfb45b7cb29d28262e82227a950ecb8f17186e19867ac6e5a3ec69c13ed5"
+    },
+    "sanitizer": {
+      "job": 160295107185,
+      "ctest": "21/21",
+      "sha256": "b6e5ddd9084414d8d0a30b9b22e1f4037a6be6eff445d7fda663b9cf50b8b5ab"
+    }
+  },
+  "design": {
+    "id": 51848357631,
+    "job": 160295107419,
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "localizedResources": 74,
+    "modeCombinations": 81,
+    "invalidFrames": 12,
+    "timelineCap": 64
+  },
+  "limitations": "Scoped host-model only. No actual native UI, trusted live event source, measured transfer, physical authority or final feature/gate acceptance. Original brand asset not admitted.",
+  "next": "P05-04"
+}
