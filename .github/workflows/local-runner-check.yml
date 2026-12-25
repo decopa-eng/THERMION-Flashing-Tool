@@ -1,0 +1,27 @@
+name: Local runner connection check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'decopa-eng/THERMION-Flashing-Tool' && github.ref == 'refs/heads/main'
+    runs-on: [thermion-win11-x64]
+    timeout-minutes: 3
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check Windows client and standard interactive account
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          $cpu = @(Get-CimInstance Win32_Processor)
+          if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or $cpu.Count -eq 0 -or @($cpu | Where-Object { $_.Architecture -ne 9 }).Count -ne 0 -or -not [Environment]::Is64BitProcess) { throw 'Windows 11 x64 client required' }
+          $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+          try {
+            $principal = New-Object Security.Principal.WindowsPrincipal ($id)
+            if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) -or @($id.Groups | Where-Object { $_.Value -eq 'S-1-5-32-544' }).Count -ne 0) { throw 'Non-administrator account required' }
+          } finally { $id.Dispose() }
+          if ((Get-Process -Id $PID).SessionId -eq 0 -or -not [Environment]::UserInteractive) { throw 'Interactive session required' }
+          Write-Output "LOCAL_RUNNER_CONNECTION_PASS build=$($os.BuildNumber) x64=1 standard_account=1 interactive=1"
+          Write-Output 'Online connectivity check only; no offline client or product acceptance.'
