@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "P04-05",
+  "testedCommit": "cc2a6599d9b82894843c7cf2990005bd684c1215",
+  "scope": "F022/F023/F024/F026/A04 scoped WINDOWS_HOST synthetic model evidence only. No native restricted Windows filesystem implementation, actual ACL/reparse/TOCTOU, flush/rename/power-loss durability or real device readback. Native M02 adapter and M11 integration/qualification required before physical permit; no production retention deletion, raw export or app encryption; no final acceptance.",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51835752649,
+    "conclusion": "success",
+    "windows": {
+      "job": 160254706966,
+      "ctest": "14/14 PASS",
+      "sha256": "d49e51020dc3bddcde02a624eecfc54bc6ed4601d6ed2dd8385c9d7f43886d81",
+      "graphOn": 27,
+      "graphOff": 12
+    },
+    "linux": {
+      "job": 160254707362,
+      "release": "14/14 PASS",
+      "sanitizer": "14/14 PASS ASan/UBSan",
+      "sha256": "b9ef36f538b5b56312c1db0717f6807bbd08c33442e3ba602d2124094b9139cc",
+      "graphOn": 26,
+      "graphOff": 11
+    }
+  },
+  "design": {
+    "id": 51835752755,
+    "job": 160254707301,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "storageDenialsPerProfile": 31,
+    "faultCasesPerProfile": 9,
+    "fullPayloadBytes": 4194304,
+    "headerBytes": 192,
+    "chunkBytes": 65536,
+    "selectedRangeCap": 16,
+    "canonicalSyntheticDigest": "081906c41b818a560fced916d2ad4e6dd6b7600d4f1980462677d206749f2fe2",
+    "oracle": "Independent Python struct.pack_into/hashlib computed golden vector; assertion passed in all three C++ profiles",
+    "additional": "Double source read, source mismatch, full/partial/selected classification, retained prior copy, exact source/staged/committed size and byte checks, wrong generation, invalid ranges, no-space and late space loss, qualification revocation, canceled publication uncertainty, digest/header corruption."
+  },
+  "review": "Same-agent source review; initial candidate 80e965b also passed host CI but final revision adds independent digest and revocation test; only final exact-commit results used.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-06"
+}

@@ -1,0 +1,31 @@
+{
+  "task": "P04-05",
+  "stage": "P04",
+  "level": "WINDOWS_HOST",
+  "commit": "cc2a6599d9b82894843c7cf2990005bd684c1215",
+  "profile": "M11 C++23 read-only capture and vault model; Windows/Linux Release, Linux ASan/UBSan",
+  "fixture": "tests/backup_vault/backup_tests.cpp; tools/check_backup.cjs; host CI 51835752649; design CI 51835752755; docs/development/BACKUP-VAULT-V1.md",
+  "expected": "Full/selected synthetic capture, durable receipt and digest, no-space/ACL/torn backup, preserve prior recovery copy",
+  "observed": "14/14 CTest per profile; 31 unsafe storage combinations and 9 fault cases per profile; independent 4 MiB canonical digest golden vector, two source reads, exact staged/committed readback, late space/ACL loss, cancellation and retention passed. Graph ON/OFF and design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "F022/F023/F024/F026/A04 scoped WINDOWS_HOST synthetic model evidence only. No native restricted Windows filesystem implementation, actual ACL/reparse/TOCTOU, flush/rename/power-loss durability or real device readback. Native M02 adapter and M11 integration/qualification required before physical permit; no production retention deletion, raw export or app encryption; no final acceptance.",
+  "artifactDigest": "d49e51020dc3bddcde02a624eecfc54bc6ed4601d6ed2dd8385c9d7f43886d81",
+  "evidencePath": "evidence/P04-05-backup-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-01-rom-host-001.json",
+    "evidence/P04-02-optimization-host-001.json",
+    "evidence/P04-04-qualification-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F022",
+    "F023",
+    "F024",
+    "F026"
+  ],
+  "gateClaims": [
+    "A04"
+  ]
+}

@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
 Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 21/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 22/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -33,7 +33,9 @@ P04-03 M06/M02 strict package staging and SHA-256 scoped HOST_MODEL PASS. [Contr
 
 P04-04 scoped HOST_MODEL PASS: [contract](docs/development/QUALIFICATION-V1.md), [receipt](evidence/P04-04-qualification-host-001.json), [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51834066433), [design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51834066551). Exact tested commit f1c7bf35be58269730fb98ed2ab9213cb0454108. Three profiles 13/13 each; 16384 masks, 42 invalid snapshots and 14 revoked prerequisites per profile. F007/F032/F041/A03 scoped model evidence only; no real provider or physical qualification.
 
-Next ready **P04-05 — Backup and vault (M11)**. Verified full/selected backup, restricted local vault, atomic receipt, space/ACL/torn failure and retention tests; no actual device access. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
+P04-05 scoped WINDOWS_HOST synthetic model PASS: [contract](docs/development/BACKUP-VAULT-V1.md), [result](docs/development/BACKUP-VAULT-RESULT.json), [receipt](evidence/P04-05-backup-host-001.json), [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51835752649), [design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51835752755). Exact tested commit cc2a6599d9b82894843c7cf2990005bd684c1215. Three profiles 14/14; 31 unsafe storage combinations and nine fault cases per profile; independent canonical digest, double source read, staged and committed verification and retention passed. F022/F023/F024/F026/A04 scoped evidence only. Native restricted Windows filesystem adapter, actual ACL/TOCTOU/flush and power-loss durability remain mandatory before physical admission; model receipts cannot authorize actual mutation.
+
+Next ready **P04-06 — Operation journal (M13)**. Write-ahead intent, monotonic checkpoint sequence, reopen and corruption detection, synthetic torn/missing/unknown record and restart tests; no automatic resume. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 
