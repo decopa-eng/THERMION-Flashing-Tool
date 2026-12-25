@@ -3,11 +3,11 @@
 // Scoped to P02; later stages extend inventory deliberately.
 const fs=require("node:fs"),path=require("node:path"),root=path.resolve(__dirname,"..");
 const arch=JSON.parse(fs.readFileSync(path.join(root,"docs/ARCHITECTURE.json"),"utf8"));
-const mapping={thermion_image:"M05",thermion_planner:"M10",thermion_policy:"M09",
+const mapping={thermion_discovery:"M03",thermion_platform:"M02",discovery_tests:"T02",thermion_image:"M05",thermion_planner:"M10",thermion_policy:"M09",
     thermion_simulation:"T01",foundation_tests:"T02",core_tests:"T02",inspector_tests:"T02",
     planner_tests:"T02",simulation_tests:"T02",policy_tests:"T02"};
-const prod=["thermion_image","thermion_planner","thermion_policy"];
-const test=["thermion_simulation","core_tests","inspector_tests","planner_tests","simulation_tests","policy_tests","foundation_tests"];
+const prod=["thermion_image","thermion_planner","thermion_policy","thermion_discovery",...(process.platform==="win32"?["thermion_platform"]:[])];
+const test=["thermion_simulation","core_tests","inspector_tests","planner_tests","simulation_tests","policy_tests","foundation_tests","discovery_tests"];
 const findModule=id=>arch.modules.find(m=>m.id===id);
 function reachable(id){
     const seen=new Set();function walk(x){for(const d of findModule(x).deps)if(!seen.has(d)){seen.add(d);walk(d);}}
@@ -68,4 +68,4 @@ mutant(r=>r.find(x=>x.name==="thermion_image").includes.push("tests/simulation/i
 mutant(r=>r.find(x=>x.name==="thermion_image").includes.push("src/recovery_planner/include"));
 mutant(r=>r.push({name:"unexpected_target",deps:[],sources:[],includes:[]}));
 if(enabled)mutant(r=>r.find(x=>x.name==="thermion_policy").deps.push("thermion_simulation"));
-console.log("P02_GRAPH_PASS "+(enabled?"ON":"OFF")+" targets="+rows.length+" mutants="+rejected);
+console.log("HOST_GRAPH_PASS "+(enabled?"ON":"OFF")+" targets="+rows.length+" mutants="+rejected);
