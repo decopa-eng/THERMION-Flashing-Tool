@@ -1,0 +1,20 @@
+{
+  "task": "P01-04",
+  "stage": "P01",
+  "level": "DESIGN",
+  "commit": "320d7bdb84961017127a3004bd4d726a5441378f",
+  "profile": "Owner-supplied exact five-image local static package; no device admission",
+  "fixture": "docs/research/FACTORY-EVIDENCE.json and FACTORY-REVIEW.md",
+  "expected": "Reconcile exact five identities and offsets, structural integrity, geometry, provenance limits and fail-closed intake policy",
+  "observed": "Actual local outer/inner ZIP CRC 2/2; exact five SHA-256/length/offset matches; two ESP32-C3 image integrity checks, six partition records and MD5, two erased stores; 336 nominal sectors, 4688 retained bytes within nominal sectors; 15/15 abstract intake outcomes; candidate readback passed",
+  "result": "PASS",
+  "limitations": "Static source content identity only. Vendor signature and redistribution rights not established; actual board, provider erase footprint, physical isolation and all permits remain unqualified. Model fixtures are not product parser tests. No original bytes published or executed, no device action or feature/gate acceptance.",
+  "artifactDigest": "a3c3d6196479d036e884f6a940c9bf55fb264c63e612ab61c16dd3d4567f9cb0",
+  "evidencePath": "evidence/P01-04-factory-evidence-001.json",
+  "dependencyEvidence": [
+    "evidence/P01-01-source-register-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}
