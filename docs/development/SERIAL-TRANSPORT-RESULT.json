@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "task": "P03-02",
+  "date": "2026-12-25",
+  "scope": "WINDOWS_HOST M04 exclusive overlapped transport compile/link and synthetic lifecycle tests only",
+  "testedCommit": "b5179b9ff8aba50d0870e15a98cc30ba24803130",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/serial_transport/include/thermion/transport/transport.hpp",
+      "blob": "8362dca8d6dd10b2f6052494399dabb987e298d7"
+    },
+    {
+      "path": "src/serial_transport/transport.cpp",
+      "blob": "11282a54e4fe92c95b569e4afeb629409a454158"
+    },
+    {
+      "path": "src/serial_transport/native_port.hpp",
+      "blob": "266b5a6ae56a3138bce9dc3e9a27d97486d0e5a0"
+    },
+    {
+      "path": "src/serial_transport/native_port_win.cpp",
+      "blob": "8f3c5d027138f4056f115a9bcfe3dae8a11f0f57"
+    },
+    {
+      "path": "tests/serial_transport/transport_tests.cpp",
+      "blob": "a0f4b238762f500914dea9fc70b739cef54a9c8e"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "e4f4a5c679be20cfdfd0b8492d96da4767265e0c"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "aaa055a4f5609be4204b72bee2979e4141293ec1"
+    },
+    {
+      "path": "tools/check_transport.cjs",
+      "blob": "66b3cd8041b9b8b4aea4c0c8e0e38ba9137a0deb"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "70822d340b1903ec844eda2fe266e26895c94d9e"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "a1043836f1c02558561400b6f13217108f627e20"
+    },
+    {
+      "path": "docs/development/SERIAL-TRANSPORT-V1.md",
+      "blob": "67b9f319d1b6098f503d5cbc20898acb905b49e2"
+    }
+  ],
+  "hostRun": {
+    "id": 51825793418,
+    "conclusion": "success",
+    "linux": {
+      "job": 160222964300,
+      "releaseCtest": "8/8 PASS",
+      "sanitizerCtest": "8/8 PASS ASan/UBSan",
+      "testArtifactSha256": "8184ee322f80222d3cd6245e3f7ffdd16c9fcba2c81f03d992ba6c3086ea971d",
+      "graphOn": {
+        "targets": 14,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 5,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160222964660,
+      "ctest": "8/8 PASS",
+      "testArtifactSha256": "8f5039efebea3cb610549b79e61807e60d64c523da84fbbb6cd883068c362340",
+      "graphOn": {
+        "targets": 15,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 6,
+        "mutantsRejected": 7
+      },
+      "nativeCompileLink": true,
+      "nativeOpenExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51825793492,
+    "job": 160222965336,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "cancelMatrixPerProfile": 12,
+    "bufferBytes": 4096,
+    "queueCapacity": 1,
+    "additional": "Short and zero read, short write retirement, exclusive outstanding slot, owned write buffer, output size checks, invalid bounds, timeout and removal, late success discarded, immediate and polled cancel race and cancel before take, destructor terminal drain and nonblocking shutdown, denied line control, configured graph and prior module regression."
+  },
+  "review": {
+    "method": "Same-agent source review and actual exact-commit CI logs",
+    "corrections": [
+      "Retain immutable operation cancellation token; reject token substitution.",
+      "Recheck cancellation on immediate and polled completion and before result consumption; never cancel an already terminal operation.",
+      "Native immediate completion obtains count through GetOverlappedResult; no output copy for zero-byte read."
+    ]
+  },
+  "limitations": "Native private factory compiled/linked only; no legal NativeAdmission construction path, no physical device or port access. No baud/DCB, timeout profile or DTR/RTS changes. Open and close may affect physical lines; qualification remains P03-03/P07. Driver completion may block indefinitely; destructor must run outside UI thread, no bound claimed. Caller serializes access and drives poll with monotonic time; no worker or performance measurement. Single-slot bound is intentional. Mock backend contract is trusted; actual driver cancellation and removal behavior not verified. No feature/gate acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P03-03"
+}

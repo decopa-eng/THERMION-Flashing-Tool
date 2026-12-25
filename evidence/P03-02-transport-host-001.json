@@ -1,0 +1,21 @@
+{
+  "task": "P03-02",
+  "stage": "P03",
+  "level": "WINDOWS_HOST",
+  "commit": "b5179b9ff8aba50d0870e15a98cc30ba24803130",
+  "profile": "M04 C++23 portable transport and native Win32 compile/link; Windows Release, Linux Release and Linux ASan/UBSan",
+  "fixture": "tests/serial_transport/transport_tests.cpp; tools/check_transport.cjs; host run 51825793418; design run 51825793492; docs/development/SERIAL-TRANSPORT-RESULT.json",
+  "expected": "Exclusive overlapped native adapter with bounded mock I/O, short reads, timeout/removal, cancellation completion, buffer lifetime and shutdown; no automatic reset",
+  "observed": "Three profiles 8/8 CTest each, 12 cancellation matrix cases per profile plus terminal races, short reads/writes, buffer lifetime and shutdown. Native compile/link only, no active caller. Both OSes configured graph ON/OFF and scoped guard passed; design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "Scoped host only. No actual port open, native driver completion proof, baud or line-control configuration, production lease/permit or device qualification. Single pending slot; unresponsive driver drain may block, no performance claim. No feature/gate/release acceptance.",
+  "artifactDigest": "8f5039efebea3cb610549b79e61807e60d64c523da84fbbb6cd883068c362340",
+  "evidencePath": "evidence/P03-02-transport-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-01-discovery-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}
