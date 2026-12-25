@@ -1,0 +1,23 @@
+{
+  "task": "P02-05",
+  "stage": "P02",
+  "level": "HOST_MODEL",
+  "commit": "38004f9b9f63e87f5913cd39be7a69d6a9d91f54",
+  "profile": "M09 synthetic C++23 permit/state model; Windows Release, Linux Release and Linux ASan/UBSan",
+  "fixture": "tests/compatibility_policy/policy_tests.cpp; host run 51822578010; design run 51822578020; docs/development/PERMIT-MODEL-TEST-RESULT.json",
+  "expected": "Opaque model tokens, immutable binding, all 14 prerequisites, invalid/missing/stale tokens, guarded state and revocation checks",
+  "observed": "Three profiles 5/5 CTest each; 16384 Boolean combinations per profile, exactly one accepted; 546 state/event lookups per profile and 45 defined edges, negative provenance/binding/step/expiry/revocation and positive zero-write/flash/boot paths. Frozen table and dependency guards passed; design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "Synthetic host model only, no production verifier, actual device or physical permission. State/event lookup exhaustive but not all temporal paths. Actual durable evidence, per-step device before-state and privileged executor/reset integration remain later tasks. No feature/gate acceptance.",
+  "artifactDigest": "1b5268d5d3a1fa9021c9aabb74b400dd51da425476b6b21ee6d85740f98e462d",
+  "evidencePath": "evidence/P02-05-policy-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P01-07-research-exit-001.json",
+    "evidence/P02-01-core-host-001.json",
+    "evidence/P02-03-planner-host-001.json",
+    "evidence/P02-04-simulation-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}

@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "P02-05",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL M09 permit and state contracts; no physical authority",
+  "testedCommit": "38004f9b9f63e87f5913cd39be7a69d6a9d91f54",
+  "sourceBlobs": [
+    {
+      "path": "src/compatibility_policy/include/thermion/policy/permit.hpp",
+      "blob": "f9100a99e0aa6ffc528c1d7c7dda137fcf999bfb"
+    },
+    {
+      "path": "src/compatibility_policy/permit.cpp",
+      "blob": "db4f681f09d42af15acfd4dde0e7b838beedbb7f"
+    },
+    {
+      "path": "tests/compatibility_policy/policy_tests.cpp",
+      "blob": "75d4432f92f9d86b57ed00dddb195d46cdcabf05"
+    },
+    {
+      "path": "tools/check_policy.cjs",
+      "blob": "91c58ad3de2462323bb5666e8ef08376a3705458"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "a53fe63deb708e6151b4e97e576e216aff079016"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "8b4746be0b544cf0baaf539d4cd6b887e46cb478"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "8a676fdd261386df978f691d6da8d3737b9b1ec1"
+    },
+    {
+      "path": "docs/development/PERMIT-MODEL-V1.md",
+      "blob": "1393a15ee71c6f9023e01dc008c60708041d7225"
+    }
+  ],
+  "hostRun": {
+    "id": 51822578010,
+    "conclusion": "success",
+    "linux": {
+      "job": 160212718083,
+      "releaseCtest": "5/5 PASS",
+      "sanitizerCtest": "5/5 PASS ASan/UBSan",
+      "testArtifactSha256": "7a766c19b5a6b9513c421ba4f33b1ac993ea31d7fb0fa37647b28d29d4bea948"
+    },
+    "windows": {
+      "job": 160212717763,
+      "ctest": "5/5 PASS",
+      "testArtifactSha256": "1b5268d5d3a1fa9021c9aabb74b400dd51da425476b6b21ee6d85740f98e462d"
+    }
+  },
+  "designRun": {
+    "id": 51822578020,
+    "job": 160212718094,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "booleanCombinationsPerProfile": 16384,
+    "allowedPerProfile": 1,
+    "stateEventPairsPerProfile": 546,
+    "definedEdges": 45,
+    "states": 21,
+    "prerequisites": 14,
+    "additional": "Private move-only model token, unknown and invalid evidence, binding/source/expiry/serial checks, foreign and moved token, replayed step evidence, wrong-state and wrong-event proof, cancellation, monotonic regression, unreconciled step, zero-write, separate boot token, newer generation and observation expiration; M01/M05/M10/T01 regression and M09 table/include/link boundary checks."
+  },
+  "review": "Same-agent second review added step-specific journal/before-state receipts, transition-bound guard receipts, cancellation recheck, observation deadline and retirement monotonicity.",
+  "limitations": "Only synthetic ModelVerifier and fully assembled model binding. Actual production provenance, durable journal/backup, independent device evidence, actual per-step before-state digest and command dispatch, production clock/lease/permit and M17 coordinator remain open. Graph lookup tested exhaustively, not every possible temporal execution path. No physical authority, feature or gate acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P02-06"
+}
