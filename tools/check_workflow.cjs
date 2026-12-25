@@ -6,7 +6,7 @@ const root=path.join(__dirname,".."),read=p=>JSON.parse(fs.readFileSync(path.joi
 function validate(p,a,l){
  const e=[],need=(c,s)=>{if(!c)e.push(s)},eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y),uniq=x=>new Set(x).size===x.length;
  const fs=new Map(a.features.map(f=>[f.id,f])),mods=new Set(a.modules.map(m=>m.id)),gs=new Set(a.gates.map(g=>g.id)),st=new Map(p.stages.map(s=>[s.id,s])),ts=new Map(p.tasks.map(t=>[t.id,t]));
- need(p.schema===1&&p.revision==="1.1"&&p.architecture.revision===a.revision&&p.architecture.schema===a.schema,"revision");
+ need(p.schema===1&&p.revision==="1.2"&&p.architecture.revision===a.revision&&p.architecture.schema===a.schema,"revision");
  need(p.scope.approved===69&&eq(p.scope.excluded,a.scope.excluded)&&fs.size===69,"scope");
  need(eq(p.stages.map(s=>s.id),a.delivery.stages.map(s=>s.id)),"stage identity");
  need(p.stages.every(s=>eq(s.deps,a.delivery.stages.find(x=>x.id===s.id)?.deps)&&eq(s.gates,a.delivery.stages.find(x=>x.id===s.id)?.gates)),"stage route drift");

@@ -1,6 +1,6 @@
 # THERMION Flashing Tool
 
-**Factory Recovery Edition v1.0.0 — architecture Rev 1.1 reviewed, P02 host foundation closed; P03 Windows host admitted (2026-12-25)**
+**Factory Recovery Edition v1.0.0 — architecture Rev 1.2 reviewed; P04 host model closed; P05 host development active (2026-12-25)**
 
 Native offline Windows 11 x64 recovery and diagnostics tool for the owner-authorized Panda Breath ESP32-C3 profile. Independent of THERMION firmware. 69/72 features approved including F057 Drag & Drop. F025 app-managed backup encryption, F066 CLI, F072 self-update excluded.
 
