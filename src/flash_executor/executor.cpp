@@ -7,7 +7,7 @@ constexpr std::uint32_t geometry=planner::geometry,sector=4096,page=256;
 using core::OwnedBytes;
 struct Images {OwnedBytes before,after;PlanIdentity id;};
 core::Result<Images> render(const planner::Plan& plan,const core::CancellationToken& token)noexcept{
-    if(!plan.valid()||plan.blocks().empty())return std::unexpected(core::Error::invalid_argument);
+    if(!plan.valid())return std::unexpected(core::Error::invalid_argument);
     try{
         std::vector<std::byte> old(geometry),after(geometry);
         for(std::uint32_t off=0;off<geometry;off+=65536){
@@ -48,7 +48,7 @@ Report execute(const planner::Plan& plan,policy::Binding b,policy::ModelPolicy& 
     Report out{};
     const auto fail=[&]()noexcept{log.retire();policy.revoke();if(out.commands||policy.state()==policy::State::RECOVERY_REQUIRED)out.outcome=Outcome::recovery_required;return out;};
     if(policy.state()!=policy::State::BACKUP||!policy.bound_to(b))return out;
-    if(b.geometry!=geometry||b.steps!=plan.blocks().size()||
+    if(b.geometry!=geometry||b.steps==0||b.steps!=plan.blocks().size()||
        !log.initial({b.device,b.generation,b.operation,b.steps,b.plan,b.backup},b.journal))return fail();
     auto images=render(plan,token);
     if(!images||images->id.before!=b.before||images->id.plan!=b.plan||

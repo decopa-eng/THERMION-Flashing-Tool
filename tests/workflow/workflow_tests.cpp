@@ -1,0 +1,170 @@
+#include "../verification_harness/executor_fixture.hpp"
+#include <thermion/workflow/workflow.hpp>
+namespace w=thermion::workflow;
+struct Operation {
+    c::CancellationSource source;
+    c::CancellationToken token;
+    Journal journal;
+    Device dev;
+    Vault vault;
+    std::optional<m::Plan> plan;
+    std::optional<k::Receipt> backup;
+    std::unique_ptr<Oracle> oracle;
+    std::unique_ptr<j::Writer> writer;
+    std::unique_ptr<p::ModelPolicy> policy;
+    p::Binding bound{};
+    x::PlanIdentity id{};
+    v::Binding vb{};
+    Clock clock;
+    static c::CancellationSource make_source(){auto s=c::CancellationSource::create();CHECK(s);return std::move(*s);}
+    Operation(const Buffer& initial,const Buffer& payload,std::vector<std::uint32_t> offsets,
+        std::uint64_t generation=2,std::uint64_t operation=91,k::Kind kind=k::Kind::pre_operation_full):
+        source(make_source()),token(source.token()),dev(initial,source,journal){
+        dev.offsets=std::move(offsets);dev.backup_kind=kind;
+        TableOracle md5;const p::PlanningFacts facts{p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,4096};
+        auto z=m::make_plan(own(initial),own(payload),m::Variant::factory,facts,true,md5,token);
+        CHECK(z&&z->blocks().size()==dev.offsets.size());
+        for(std::size_t n=0;n<dev.offsets.size();++n)CHECK(z->blocks()[n].offset==dev.offsets[n]);
+        plan.emplace(std::move(*z));
+        auto identity=x::identify(*plan,token);CHECK(identity);id=*identity;
+        bound=make_binding(static_cast<std::uint32_t>(dev.offsets.size()),generation);bound.operation=operation;bound.plan=id.plan;bound.before=id.before;
+        dev.backup_bound={bound.device,21,bound.provider,generation,operation,m::geometry};
+        const std::array range{k::Range{0,m::geometry}};
+        const auto saved=k::capture({dev.backup_bound,operation,kind,range},dev,vault,token);CHECK(saved);backup.emplace(*saved);bound.backup=backup->digest();
+        oracle=std::make_unique<Oracle>(dev,journal,vault,*backup,token);
+        oracle->jb={bound.device,bound.generation,bound.operation,bound.steps,bound.plan,bound.backup};
+        if(bound.steps){auto log=j::Writer::create(oracle->jb,journal,*oracle,token);CHECK(log);writer=std::move(*log);bound.journal=writer->head();}
+        oracle->bound=bound;dev.bound=bound;oracle->id=id;oracle->admitted=true;oracle->allow_partial=kind==k::Kind::partial_recovery_full;
+        vb={bound.device,bound.generation,bound.operation,99,m::geometry,100000,bound.plan,bound.before,id.after,bound.steps?v::History::reconciled:v::History::no_mutation};
+        oracle->vb=vb;dev.verify_bound=vb;
+        auto model=p::ModelPolicy::create(bound,*oracle);CHECK(model);policy=std::move(*model);
+    }
+    w::Request request(w::Mode mode=w::Mode::factory,Operation* prior=nullptr){
+        w::Request r{};r.mode=mode;r.binding=bound;r.verification=vb;r.fresh=&*backup;r.fresh_store=&vault;
+        if(prior){
+            CHECK(prior->writer);
+            r.prior={prior->bound.device,prior->bound.generation,prior->bound.operation,prior->backup->digest(),prior->writer->head()};
+            r.original=&*prior->backup;r.original_store=&prior->vault;
+        }
+        r.consent={bound,mode,r.prior,id.after,operation_serial(),100000,true,true};return r;
+    }
+    std::uint64_t operation_serial()const noexcept{return bound.operation+1000;}
+};
+struct Bridge final:w::Evidence,w::ModelRun,w::ObservationModel{
+    Operation& op;Operation* prior{};w::Approval approval{};
+    bool consent_ok=true,preflight_ok=true,allow_boot=true,observe_ok=true,deny_prior=false;
+    unsigned runs{},observations{},resets{};
+    explicit Bridge(Operation& operation):op(operation){}
+    bool preflight(const w::Request& r,const x::PlanIdentity& id)const noexcept override{
+        return preflight_ok&&r.binding==op.bound&&id.plan==op.id.plan&&id.before==op.id.before&&id.after==op.id.after;
+    }
+    bool accept(const w::Approval& a)const noexcept override{return consent_ok&&a==approval;}
+    bool prior_retired(const w::Prior& p0)const noexcept override{
+        if(deny_prior||!prior||!prior->writer||prior->policy->state()!=p::State::RECOVERY_REQUIRED||p0.device!=prior->bound.device||
+           p0.operation!=prior->bound.operation||p0.generation!=prior->bound.generation||p0.original_backup!=prior->backup->digest()||p0.journal!=prior->writer->head())return false;
+        const auto r=j::inspect(prior->oracle->jb,prior->journal,op.token);
+        return r&&r->recovery_review_required&&r->pending_intent;
+    }
+    bool accept(const w::BootApproval& a)const noexcept override{return allow_boot&&a.binding==op.bound&&a.serial==9999;}
+    p::GuardReceipt guard(const p::Binding& b,p::State s,p::Event e)noexcept override{
+        const auto* edge=p::find_edge(s,e);CHECK(edge);return make_proof(b,edge->guard,s,e);
+    }
+    x::Report run(const m::Plan& plan,const p::Binding& b,p::ModelPolicy& model,const v::Binding& vb,const c::Clock& clock,const c::CancellationToken& token)noexcept override{
+        ++runs;CHECK(op.writer&&consent_ok);return x::execute(plan,b,model,*op.writer,op.dev,*op.oracle,vb,op.dev,*op.oracle,clock,token);
+    }
+    std::optional<p::Binding> observe(const w::BootApproval& a,p::ModelPolicy& model,const c::Clock& clock,const c::CancellationToken& token)noexcept override{
+        ++observations;CHECK(accept(a));
+        auto g=guard(a.binding,p::State::BOOT_REVIEW,p::Event::approved_reset);g.expires=a.expires;
+        auto tick=clock.now();if(!tick)return std::nullopt;
+        auto permit=model.issue_boot(g,*tick,token);if(!permit)return std::nullopt;
+        tick=clock.now();if(!tick||!model.reset(*permit,g,*tick,token))return std::nullopt;
+        ++resets;op.dev.rom_live=false;op.oracle->boot_ok=observe_ok;
+        if(!observe_ok)return std::nullopt;
+        auto fresh=a.binding;++fresh.generation;
+        const auto proof=guard(fresh,p::State::BOOT_OBSERVING,p::Event::observed_expected_boot);
+        tick=clock.now();if(!tick||!model.advance(p::Event::observed_expected_boot,proof,*tick,token))return std::nullopt;
+        return fresh;
+    }
+};
+w::Result run(Operation& op,Bridge& b,const w::Request& r){
+    b.approval=r.consent;return w::run(r,*op.plan,*op.policy,b,b,op.dev,*op.oracle,op.clock,op.token);
+}
+w::Result finish(Operation& op,Bridge& b,const w::BootApproval* a=nullptr){
+    return w::finish(op.bound,*op.policy,b,a,b,op.clock,op.token);
+}
+void no_write(unsigned boot){
+    Fixture f;Operation op(f.expected,f.payload,{});Bridge b(op);auto r=op.request();
+    const auto result=run(op,b,r);CHECK(result.storage==w::Status::no_write_verified&&b.runs==0&&op.dev.calls==0);
+    w::BootApproval a{op.bound,9999,100000,true,true};
+    if(boot==2)b.observe_ok=false;
+    if(boot==3)a.slot_confirmed=false;
+    const auto end=finish(op,b,boot?&a:nullptr);
+    CHECK(end.storage==w::Status::no_write_verified&&op.dev.calls==0);
+    if(boot==0)CHECK(end.boot==w::Boot::not_tested&&!end.recovery_required&&b.resets==0&&op.policy->state()==p::State::COMPLETE);
+    else if(boot==1)CHECK(end.boot==w::Boot::observed&&!end.recovery_required&&b.resets==1&&op.policy->state()==p::State::COMPLETE);
+    else CHECK(end.boot==w::Boot::unknown&&end.recovery_required&&b.resets==(boot==2?1u:0u));
+    CHECK(finish(op,b,&a).storage==w::Status::blocked&&b.resets<2);
+}
+void factory(){
+    Fixture f;auto initial=f.expected;
+    for(const std::uint32_t off:{0u,0x8000u,0x9000u,0xe000u,0x10000u})initial[off]=std::byte{0};
+    Operation op(initial,f.payload,{0x9000,0x10000,0,0x8000,0xe000});Bridge b(op);const auto r=op.request();
+    auto result=run(op,b,r);
+    CHECK(result.storage==w::Status::flash_verified&&!result.recovery_required&&op.dev.bytes==f.expected&&b.runs==1);
+    CHECK(finish(op,b).boot==w::Boot::not_tested&&op.policy->state()==p::State::COMPLETE);
+    CHECK(run(op,b,r).storage==w::Status::blocked&&b.runs==1&&b.resets==0);
+}
+void denial(unsigned fault){
+    Fixture f;Operation op(f.expected,f.payload,{});Bridge b(op);auto r=op.request();
+    switch(fault){
+    case 0:r.consent.data_loss_ack=false;break;case 1:r.consent.retained_ota_risk_ack=false;break;
+    case 2:r.consent.binding.generation++;break;case 3:r.consent.target[0]^=std::byte{1};break;
+    case 4:b.consent_ok=false;break;case 5:b.preflight_ok=false;break;
+    case 6:r.consent.expires=1;break;case 7:r.verification.reader=op.bound.provider;break;
+    case 8:op.vault.bytes[0]^=std::byte{1};break;case 9:r.mode=w::Mode::rollback;r.consent.mode=r.mode;break;
+    case 10:op.dev.final_corrupt=true;break;case 11:r.fresh=nullptr;break;
+    default:r.verification.history=v::History::unknown;break;
+    }
+    const auto result=run(op,b,r);CHECK(result.storage==w::Status::blocked&&b.runs==0&&op.dev.calls==0&&b.resets==0);
+}
+void restart(bool rollback,unsigned negative){
+    Fixture f;auto old=f.expected;old[0x10000]=std::byte{0x44};
+    Operation interrupted(old,f.payload,{0x10000});Bridge first(interrupted);
+    interrupted.dev.fault=Fault::partial;interrupted.dev.fault_at=2;
+    const auto broken=run(interrupted,first,interrupted.request());
+    CHECK(broken.storage==w::Status::recovery_required&&broken.recovery_required&&interrupted.dev.calls==2);
+    const auto history=j::inspect(interrupted.oracle->jb,interrupted.journal,interrupted.token);CHECK(history&&history->pending_intent);
+    const auto original=interrupted.vault.bytes;
+    CHECK(run(interrupted,first,interrupted.request()).storage==w::Status::blocked&&first.runs==1&&interrupted.dev.calls==2);
+    auto target=f.payload;if(rollback)target[53392]=std::byte{0x44};
+    const auto generation=negative==1?2u:3u;
+    const auto operation=negative==2?91u:92u;
+    Operation fresh(interrupted.dev.bytes,target,{0x10000},generation,operation,k::Kind::partial_recovery_full);
+    Bridge next(fresh);next.prior=&interrupted;
+    auto r=fresh.request(rollback?w::Mode::rollback:w::Mode::recovery_factory,&interrupted);
+    if(negative==3)next.deny_prior=true;
+    if(negative==4){r.original=&*fresh.backup;r.original_store=&fresh.vault;}
+    if(negative==5){r.consent.prior.journal[0]^=std::byte{1};}
+    if(negative==6){r.prior.journal[0]^=std::byte{1};r.consent.prior=r.prior;}
+    if(negative==7){r.mode=w::Mode::rollback;r.consent.mode=r.mode;}
+    if(negative==8)interrupted.vault.bytes.back()^=std::byte{1};
+    if(negative==9){fresh.oracle->consent_live=false;}
+    if(negative==10){r.fresh_store=&interrupted.vault;}
+    if(negative==11){r.consent.serial=0;}
+    const auto result=run(fresh,next,r);
+    if(negative)CHECK(result.storage==w::Status::blocked&&fresh.dev.calls==0&&next.runs==0);
+    else{
+        CHECK(result.storage==w::Status::flash_verified&&next.runs==1);
+        CHECK(fresh.dev.bytes==(rollback?old:f.expected));
+        CHECK(finish(fresh,next).boot==w::Boot::not_tested);
+    }
+    if(negative==8)interrupted.vault.bytes=original;
+    CHECK(interrupted.vault.bytes==original&&interrupted.policy->state()==p::State::RECOVERY_REQUIRED);
+}
+int main(){
+    factory();for(unsigned b=0;b<4;++b)no_write(b);
+    for(unsigned n=0;n<13;++n)denial(n);
+    restart(false,0);restart(true,0);
+    for(unsigned n=1;n<=11;++n)restart(false,n);
+    std::cout<<"P04_09_WORKFLOW_PASS factory_roles=5 noop_boot_paths=4 preflight_denials=13 restart_positive=2 restart_denials=11\n";
+}

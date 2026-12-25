@@ -126,7 +126,8 @@ Result<Receipt> capture(const Request& r,ReadModel& src,StoreModel& store,const 
     }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
     catch(const std::length_error&){return std::unexpected(Error::allocation);}
 }
-Result<void> recheck(const Receipt& r,StoreModel& store,const core::CancellationToken& token)noexcept{
+namespace {
+Result<std::vector<std::byte>> load_record(const Receipt& r,StoreModel& store,const core::CancellationToken& token)noexcept{
     if(token.cancelled())return std::unexpected(Error::cancelled);
     if(!safe(store))return std::unexpected(Error::unqualified);
     if(r.bytes()<=header_bytes||r.bytes()>record_cap)return std::unexpected(Error::invalid);
@@ -149,8 +150,21 @@ Result<void> recheck(const Receipt& r,StoreModel& store,const core::Cancellation
         if(!safe(store))return std::unexpected(Error::unqualified);
         if(!final_size||*final_size!=r.bytes())return std::unexpected(Error::integrity);
         if(!digest||*digest!=r.digest())return std::unexpected(Error::integrity);
-        return {};
+        return data;
     }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
     catch(const std::length_error&){return std::unexpected(Error::allocation);}
+}
+}
+Result<void> recheck(const Receipt& r,StoreModel& s,const core::CancellationToken& t)noexcept{
+    const auto data=load_record(r,s,t);if(!data)return std::unexpected(data.error());return {};
+}
+Result<core::OwnedBytes> load_full(const Receipt& r,StoreModel& s,const core::CancellationToken& t)noexcept{
+    if(r.bytes()!=record_cap||(r.kind()!=Kind::pre_operation_full&&r.kind()!=Kind::partial_recovery_full))return std::unexpected(Error::invalid);
+    const auto data=load_record(r,s,t);if(!data)return std::unexpected(data.error());
+    auto copy=core::OwnedBytes::copy_of(std::span<const std::byte>(*data).subspan(header_bytes),geometry);
+    if(t.cancelled())return std::unexpected(Error::cancelled);
+    if(!safe(s))return std::unexpected(Error::unqualified);
+    if(!copy)return std::unexpected(Error::allocation);
+    return std::move(*copy);
 }
 }

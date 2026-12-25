@@ -1,17 +1,12 @@
 #pragma once
 // M14-private HOST_MODEL interface. Only synthetic providers are admitted.
 // No serial, native, or physical provider may implement this contract yet.
-#include <thermion/planner/planner.hpp>
-#include <thermion/policy/permit.hpp>
+#include <thermion/executor/contract.hpp>
 #include <thermion/journal/journal.hpp>
 #include <thermion/verification/verify.hpp>
 namespace thermion::executor {
-enum class Outcome { blocked,recovery_required,verified };
 enum class Command { acknowledged,proven_no_effect,uncertain };
-struct Report {Outcome outcome{Outcome::blocked};std::uint32_t steps{},commands{},retries{};};
 using Sector=std::array<std::byte,4096>;
-struct PlanIdentity {policy::Digest before{},after{},plan{};};
-[[nodiscard]] core::Result<PlanIdentity> identify(const planner::Plan&,const core::CancellationToken&)noexcept;
 // Private mutation boundary, only M14 invokes these commands. 4 KiB
 // sector and 256 byte page profile; no arbitrary command, reset, or erase-all.
 class Device {

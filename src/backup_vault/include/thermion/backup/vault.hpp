@@ -57,5 +57,7 @@ public:
     [[nodiscard]] bool pre_operation_full()const noexcept{return kind_==Kind::pre_operation_full;}
 };
 [[nodiscard]] Result<Receipt> capture(const Request&,ReadModel&,StoreModel&,const core::CancellationToken&)noexcept;
+// Load only a full, independently digest-checked committed record; no write authority.
+[[nodiscard]] Result<core::OwnedBytes> load_full(const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
 [[nodiscard]] Result<void> recheck(const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
 }

@@ -44,6 +44,7 @@ public:
     Plan& operator=(Plan&&)=delete;
     [[nodiscard]] bool valid() const noexcept;
     [[nodiscard]] Summary summary() const noexcept;
+    [[nodiscard]] Variant variant() const noexcept{return variant_;}
     [[nodiscard]] std::span<const Block> blocks() const & noexcept;
     std::span<const Block> blocks() const &&=delete;
     // Render exact expected complete after-image in bounded chunks (<=64 KiB).
