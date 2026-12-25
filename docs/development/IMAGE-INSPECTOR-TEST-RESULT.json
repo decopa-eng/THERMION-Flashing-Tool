@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "task": "P02-02",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL M05 static inspection, scoped component evidence only",
+  "testedCommit": "3610cd306eaefc58f4c463db23ca1e73eeb500a9",
+  "sourceBlobs": [
+    {
+      "path": "src/image_inspector/include/thermion/image/inspector.hpp",
+      "blob": "b38d91846efe4b36bc1e680420e36fd74d9c9ea5"
+    },
+    {
+      "path": "src/image_inspector/inspector.cpp",
+      "blob": "bc797c1e5bc47788f99bdde9be4949074a4bba98"
+    },
+    {
+      "path": "tests/image_inspector/inspector_tests.cpp",
+      "blob": "5b025600ca6d0f5baa01da5861f9d4955f7d1fe3"
+    },
+    {
+      "path": "tests/image_inspector/verify_oracle.py",
+      "blob": "1440e2b56bcc9a736ddb8e5e2b4d98625a342fc4"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "ce034a056d4d1251eaae877e89f385142db81be8"
+    },
+    {
+      "path": "tools/check_inspector.cjs",
+      "blob": "22b94b0e98fa11fa17478498a4f38c15a64599fe"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "956f2c1183bf3db76d83000f361929f9297b93b5"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "8268b305a3e2d377b1b6ebda92387488dcb24870"
+    },
+    {
+      "path": "docs/development/IMAGE-INSPECTOR-V1.md",
+      "blob": "f846142944dd2f5446f228f47b4e9c804b5c4e86"
+    }
+  ],
+  "hostRun": {
+    "id": 51819299716,
+    "conclusion": "success",
+    "linux": {
+      "job": 160202245277,
+      "runner": "ubuntu-24.04",
+      "releaseCtest": "2/2 PASS",
+      "sanitizerCtest": "2/2 PASS ASan/UBSan",
+      "testArtifactSha256": "f077e5bc7c504714cc4324a04aba4ba44aed02a9f97f742fdf0afc8d28f1b1e2",
+      "oracleReproduced": true,
+      "boundaryPassed": true,
+      "noTestsBuildPassed": true
+    },
+    "windows": {
+      "job": 160202245044,
+      "runner": "windows-2022",
+      "toolset": "14.44.35207",
+      "sdk": "10.0.26100.0",
+      "priorToolHashesMatched": 4,
+      "ctest": "2/2 PASS",
+      "testArtifactSha256": "cced31e2d5634a32a7782b0833e03b7a7229d18a16e7a003eff5522019e6923c",
+      "boundaryPassed": true
+    }
+  },
+  "designRun": {
+    "id": 51819299757,
+    "job": 160202245250,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "truncatedImagePrefixes": 352,
+    "truncatedPartitionPrefixes": 3072,
+    "singleBitImageMutations": 2816,
+    "singleBitPartitionMutations": 24576,
+    "additional": "Header, descriptor size, overlap, address wrap, reserved partition prefix, invalid alignment and labels, missing MD5, padding, checksum, digest mismatch/unavailable, unsigned image metadata, unknown address window, oversized image, cancellation before/during verifier; M01 regression",
+    "syntheticOnly": true,
+    "warningLines": 0,
+    "errorLines": 0
+  },
+  "digestOracle": {
+    "method": "Independent Python hashlib reproduction of fixed synthetic SHA-256 and MD5; C++ test oracle checks exact prefix and expected digest",
+    "sha256": "56ec2a8ef4fe9c1eee92c4a0287c108c4994175ab34c2a62571af8ef5e1159de",
+    "md5": "f83650321d64a9e1993248679745f9e3",
+    "productionProviderAdmitted": false
+  },
+  "claims": {
+    "F028": "Partition parsing and interval validation only; visual map pending",
+    "F029": "Supported C3 static image and descriptor metadata; production verifier and broader format support not admitted",
+    "F048": "File-backed payload/window accounting only; no runtime RAM or CPU inference",
+    "A06": "Synthetic malformed corpus and static component evidence; offline product comparison/UI still pending"
+  },
+  "review": "Same-agent review added reproducible independent known-answer generation, undersized descriptor and cancellation-during-verifier tests; no test-only code in product target.",
+  "limitations": "No original manufacturer binary used in CI, no real digest provider integrated, signed/trailing image format unsupported, strict partition subset, no bootability or provenance claim, no general fuzz completeness, no actual heap or CPU measurement. Module boundary scan scoped; full graph/integration P02-06.",
+  "admission": {
+    "featurePass": false,
+    "gatePass": false,
+    "hardware": false,
+    "release": false
+  },
+  "next": "P02-03"
+}

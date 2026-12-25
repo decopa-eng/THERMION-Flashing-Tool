@@ -1,0 +1,27 @@
+{
+  "task": "P02-02",
+  "stage": "P02",
+  "level": "HOST_MODEL",
+  "commit": "3610cd306eaefc58f4c463db23ca1e73eeb500a9",
+  "profile": "Pure M05 v1 C++23 static parser; Linux Release and ASan/UBSan, Windows Release exact prior MSVC toolchain",
+  "fixture": "tests/image_inspector/inspector_tests.cpp; verify_oracle.py; host run 51819299716; design run 51819299757; docs/development/IMAGE-INSPECTOR-TEST-RESULT.json",
+  "expected": "Bounded C3 image and partition validation, static metadata and malformed corpus; M01-only dependency",
+  "observed": "All three host profiles 2/2 CTest PASS, 3424 prefix truncations and 27392 single-bit mutations rejected per profile, additional explicit malformed/cancellation tests, independent hashlib fixture check and M01/M05 boundary checks; test-disabled build and design 35/39/20 PASS",
+  "result": "PASS",
+  "limitations": "F028/F029/F048/A06 claims are component-level evidence only, not final acceptance. Test-only digest oracle, production M02 verifier not yet integrated; no vendor bytes, signed image support, real hardware, UI visual map, product comparison or measured runtime resources. Strict supported format.",
+  "artifactDigest": "cced31e2d5634a32a7782b0833e03b7a7229d18a16e7a003eff5522019e6923c",
+  "evidencePath": "evidence/P02-02-inspector-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P01-07-research-exit-001.json",
+    "evidence/P02-01-core-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F028",
+    "F029",
+    "F048"
+  ],
+  "gateClaims": [
+    "A06"
+  ]
+}
