@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P04",
-  "taskNext": "P04-04",
+  "taskNext": "P04-05",
   "tasks": [
     {
       "id": "P01-01",
@@ -611,8 +611,39 @@
     },
     {
       "id": "P04-04",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P04-04",
+          "stage": "P04",
+          "level": "HOST_MODEL",
+          "commit": "f1c7bf35be58269730fb98ed2ab9213cb0454108",
+          "profile": "M09 C++23 typed synthetic qualification; Windows/Linux Release, Linux ASan/UBSan",
+          "fixture": "tests/compatibility_policy/policy_tests.cpp; tests/verification_harness/foundation_tests.cpp; host CI 51834066433; design CI 51834066551",
+          "expected": "14 prerequisite tests; wrong board/security, unknown isolation/provider, revoked lease/consent, no bypass",
+          "observed": "13/13 CTest per profile; 16384 prerequisite masks per profile, only all affirmative accepted; 42 invalid snapshots and 14 revoked prerequisites per profile; original token, expiry, live revocation, fresh observation and full simulator regression passed; design 35/39/20 passed",
+          "result": "PASS",
+          "limitations": "F007/F032/F041/A03 scoped host model only. No real provider, board/security/thermal evidence, physical permit, reset or flash, final acceptance. Separate electrical isolation remains mandatory.",
+          "artifactDigest": "6bb77d7ceae2978b46c8f28d277d3107f019697e240edc7d8edea6e2d89ba4e6",
+          "evidencePath": "evidence/P04-04-qualification-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-04-diagnostics-host-001.json",
+            "evidence/P04-01-rom-host-001.json",
+            "evidence/P04-02-optimization-host-001.json",
+            "evidence/P04-03-package-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F007",
+            "F032",
+            "F041"
+          ],
+          "gateClaims": [
+            "A03"
+          ]
+        }
+      ],
       "blockers": []
     },
     {
