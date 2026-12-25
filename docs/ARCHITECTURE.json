@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "revision": "1.1",
+  "revision": "1.2",
   "date": "2026-12-25",
   "status": "ARCHITECTURE_REVIEWED_IMPLEMENTATION_NOT_STARTED",
   "scope": {
@@ -283,6 +283,7 @@
         "M16",
         "M17",
         "M18",
+        "M19",
         "T01"
       ],
       "profile": "test-only"
