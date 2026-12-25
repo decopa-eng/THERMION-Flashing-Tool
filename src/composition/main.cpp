@@ -84,7 +84,7 @@ int run(int show)noexcept{
     Worker worker;
     auto window=ui::Window::create(worker,false,true);if(!window)return 3;
     d::Frame initial{};initial.operation=1;initial.generation=1;initial.sequence=1;
-    initial.connected=d::Fact::no;initial.preflight=d::Fact::no;
+    // No device enumeration: unknown is truthful, not disconnected.
     if(window->ingest(initial)!=p::Update::accepted)return 4;
     ShowWindow(window->handle(),show);UpdateWindow(window->handle());
     bool quit=false;

@@ -162,7 +162,9 @@ struct Window::State {
             if(r.pending)b.add(tr?L" | Çözümlenmemiş işlem":L" | Pending intent");
             b.add(L"\r\n");
         }
-        b.add(p::help(v.language,v.guidance).visible);b.add(L"\r\n");
+        if(offline_only)b.add(tr?L"Yerel BIN ve manifest dosyalarını seçin; cihaz işlemleri kapalı.":L"Select local BIN and manifest files; device operations disabled.");
+        else b.add(p::help(v.language,v.guidance).visible);
+        b.add(L"\r\n");
         if(v.mode==p::Mode::expert){b.add(tr?L"Zaman çizelgesi (model):\r\n":L"Timeline (model):\r\n");
             for(const auto& entry:timeline){b.add(p::label(v.language,entry.phase).visible);b.add(L"\r\n");}}
         SetWindowTextW(status,b.text.data());InvalidateRect(hwnd,nullptr,FALSE);
