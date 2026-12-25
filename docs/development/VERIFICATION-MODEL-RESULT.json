@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "P04-07",
+  "testedCommit": "664f2952705cb5c0b48a538007d5b2693a00eb32",
+  "scope": "F034/A09 scoped HOST_MODEL only. Trusted synthetic adapters; native M08 read-only path, real independent provider, plan rendering/composition, actual whole-flash readback, physical P08-03/P08-04 and P09-01 evidence remain required. Two borrowed 4 MiB images and 64 KiB scratch; total memory/performance unmeasured. Exact match digest is expected digest validated by full byte equality, not separately streamed physical device hash. No physical permit, boot or final acceptance.",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51838463266,
+    "conclusion": "success",
+    "windows": {
+      "job": 160263445803,
+      "ctest": "16/16 PASS",
+      "sha256": "89becd15ecd5ae5e3ee6962209bd7f6015283cf87ef2ae8e2274b21ccf6fb24f",
+      "graphOn": 31,
+      "graphOff": 14
+    },
+    "linux": {
+      "job": 160263445961,
+      "release": "16/16 PASS",
+      "sanitizer": "16/16 PASS ASan/UBSan",
+      "sha256": "4b5e39b45bdf9532a5b69c96ec0cb62a4a70cb824d4944b375875386d9b9809c",
+      "graphOn": 30,
+      "graphOff": 13
+    }
+  },
+  "design": {
+    "id": 51838463286,
+    "job": 160263446186,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "geometryBytes": 4194304,
+    "sectorBytes": 4096,
+    "chunkBytes": 65536,
+    "fullReadChunks": 64,
+    "combinedCorruptSectorsPerProfile": 1024,
+    "readFaultCasesPerProfile": 14,
+    "additional": "Changed/retained mismatches including same sector, OTA1 and final byte; no-write versus reconciled/unknown history; complement poison ACK-only and final omitted byte; wrong digests, identity, geometry, lease, clock, expiry and cancellation; partial mismatch remains uncertain; rehash bound inputs before final acceptance."
+  },
+  "review": "Same-agent source review; exact host CI and independent synthetic evidence adapter. Complement poisoning detects untouched output, not dishonest fabricated readback; no physical independence proven.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-08"
+}

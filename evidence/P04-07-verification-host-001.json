@@ -1,0 +1,28 @@
+{
+  "task": "P04-07",
+  "stage": "P04",
+  "level": "HOST_MODEL",
+  "commit": "664f2952705cb5c0b48a538007d5b2693a00eb32",
+  "profile": "M12 C++23 read-only full-geometry synthetic verification; Windows/Linux Release, Linux ASan/UBSan",
+  "fixture": "tests/verification/verification_tests.cpp; tools/check_verification.cjs; host CI 51838463266; design CI 51838463286; docs/development/VERIFICATION-MODEL-V1.md",
+  "expected": "Full 4 MiB exact comparison including retained bytes, separate no-write and uncertain outcomes, independent bound model source, corruption and short-read/false ACK rejection",
+  "observed": "16/16 CTest per profile; one combined corruption fixture detects all 1024 sectors per profile; 14 read fault cases per profile remain uncertain; changed/retained byte counts, ACK-only and omitted-byte detection, full match versus history, expiry/cancellation/revocation and digest checks passed. Graph ON/OFF and design 35/39/20 passed.",
+  "result": "PASS",
+  "limitations": "F034/A09 scoped HOST_MODEL only. Trusted synthetic adapters; native M08 read-only path, real independent provider, plan rendering/composition, actual whole-flash readback, physical P08-03/P08-04 and P09-01 evidence remain required. Two borrowed 4 MiB images and 64 KiB scratch; total memory/performance unmeasured. Exact match digest is expected digest validated by full byte equality, not separately streamed physical device hash. No physical permit, boot or final acceptance.",
+  "artifactDigest": "89becd15ecd5ae5e3ee6962209bd7f6015283cf87ef2ae8e2274b21ccf6fb24f",
+  "evidencePath": "evidence/P04-07-verification-host-001.json",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-01-rom-host-001.json",
+    "evidence/P04-02-optimization-host-001.json",
+    "evidence/P04-05-backup-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [
+    "F034"
+  ],
+  "gateClaims": [
+    "A09"
+  ]
+}
