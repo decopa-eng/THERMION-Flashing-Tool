@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P01",
-  "taskNext": "P01-05",
+  "taskNext": "P01-06",
   "tasks": [
     {
       "id": "P01-01",
@@ -112,8 +112,30 @@
     },
     {
       "id": "P01-05",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P01-05",
+          "stage": "P01",
+          "level": "DESIGN",
+          "commit": "eeeb68eb159fb57887437a49582ba1ee5802b151",
+          "profile": "Static board and USB/security evidence plus synthetic admission predicates; no live target qualification",
+          "fixture": "docs/research/BOARD-EVIDENCE.json and BOARD-REVIEW.md",
+          "expected": "Evidence and gaps matrix; distinguish passive discovery, qualified safe opening, fresh security, read, mutation and boot authority; physical paths blocked",
+          "observed": "18 gap rows, 11 public references and pinned original firmware research; 47/47 synthetic decisions, 729 ternary open combinations with exactly one all-YES admission; second-review boot predicate correction and candidate readback passed; all physical admission flags false",
+          "result": "PASS",
+          "limitations": "No live device, electrical isolation or actual driver/board verification. Historical owner report is not current security evidence. Synthetic model is not product implementation or real authorization. P07/P08 separate authority; no feature/gate acceptance.",
+          "artifactDigest": "d9644a1823b499e7d00ada809d49ff8b273b0d97fc5c90303ad9696711a1ee5b",
+          "evidencePath": "evidence/P01-05-board-evidence-001.json",
+          "dependencyEvidence": [
+            "evidence/P01-03-provider-matrix-001.json",
+            "evidence/P01-04-factory-evidence-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
