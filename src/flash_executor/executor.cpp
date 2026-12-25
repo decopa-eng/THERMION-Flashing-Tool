@@ -91,7 +91,10 @@ Report execute(const planner::Plan& plan,policy::Binding b,policy::ModelPolicy& 
             for(unsigned attempt=0;attempt<2;++attempt){
                 if(!log.check_pending(intent))return false;
                 const auto fresh=ev.receipts(b,step,log.head());const auto t=now();
-                if(!t||!policy.checkpoint(*permit,fresh,step,*t,token)||!now())return false;
+                if(!t)return false;
+                const auto until=policy.checkpoint(*permit,fresh,step,*t,token);
+                const auto final_tick=now();
+                if(!until||!final_tick||*final_tick>=*until||token.cancelled())return false;
                 ++out.commands;const auto result=invoke();
                 if(!now())return false;
                 if(result==Command::acknowledged)return true;

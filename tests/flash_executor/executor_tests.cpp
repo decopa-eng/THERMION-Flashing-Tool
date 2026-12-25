@@ -149,6 +149,7 @@ struct Oracle final:p::ModelVerifier,j::Verifier,x::Evidence,v::EvidenceModel{
     Device& dev;Journal& journal;Vault& vault;const k::Receipt& backup;const c::CancellationToken token;
     p::Binding bound{};j::Binding jb{};v::Binding vb{};x::PlanIdentity id{};
     bool admitted=false,deny_initial=false;
+    Clock* clock{};bool expire_command=false;unsigned receipt_calls{};
     Oracle(Device& d,Journal& j,Vault& v,const k::Receipt& b,c::CancellationToken t):dev(d),journal(j),vault(v),backup(b),token(t){}
     bool accept_live(const p::Binding& b)const noexcept override{return dev.live(b);}
     bool accept_boot_observation(const p::GuardReceipt&)const noexcept override{return false;}
@@ -172,6 +173,8 @@ struct Oracle final:p::ModelVerifier,j::Verifier,x::Evidence,v::EvidenceModel{
     }
     p::Receipts receipts(const p::Binding& b,std::uint32_t step,const j::Digest& head)noexcept override{
         auto rs=make_receipts(b,step);
+        ++receipt_calls;
+        if(expire_command&&receipt_calls==2){CHECK(clock);rs[0].expires=clock->tick+1;}
         if(journal.data.size()!=(2u+2u*step)*j::record_bytes||!std::equal(head.begin(),head.end(),journal.data.end()-32))rs[9].verdict=p::Observation::no;
         return rs;
     }
@@ -182,7 +185,7 @@ struct Oracle final:p::ModelVerifier,j::Verifier,x::Evidence,v::EvidenceModel{
     }
     bool accept(const v::Binding& b)const noexcept override{return b==vb&&dev.online&&journal.data.size()==(1u+2u*bound.steps)*j::record_bytes;}
 };
-void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool wrong_plan=false,bool flush=false,bool two=false){
+void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool wrong_plan=false,bool flush=false,bool two=false,bool expire=false){
     Fixture f;auto initial=f.expected;initial[0x10000]=std::byte{0};if(two)initial[0x11000]=std::byte{0};
     auto src=c::CancellationSource::create();CHECK(src);const auto token=src->token();
     TableOracle md5;const p::PlanningFacts facts{p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,4096};
@@ -200,9 +203,10 @@ void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool w
     oracle.vb=vb;dev.verify_bound=vb;dev.fault=fault;dev.fault_at=at;dev.final_corrupt=final_corrupt;journal.flush_ok=!flush;
     auto policy=p::ModelPolicy::create(b,oracle);CHECK(policy);
     c::Tick tick=0;for(auto event:{p::Event::import,p::Event::accept_staged,p::Event::select,p::Event::open_session,p::Event::review_plan,p::Event::approve_backup})CHECK(transition(**policy,b,event,tick,token));
-    Clock clock;clock.tick=tick+1;
+    Clock clock;clock.tick=tick+1;oracle.clock=&clock;oracle.expire_command=expire;
     const auto r=x::execute(*plan,b,**policy,**writer,dev,oracle,vb,dev,oracle,clock,token);
     CHECK(r.commands==dev.calls);
+    if(expire){CHECK(r.outcome==x::Outcome::recovery_required&&dev.calls==0&&(*policy)->storage()==p::Storage::none);return;}
     if(deny||wrong_plan||flush){CHECK(r.outcome==x::Outcome::blocked&&dev.calls==0);return;}
     if((fault==Fault::none||fault==Fault::retry)&&!final_corrupt){
         CHECK(r.outcome==x::Outcome::verified&&r.steps==dev.planned_sectors&&dev.bytes==f.expected&&(*policy)->storage()==p::Storage::flash_verified);
@@ -225,5 +229,6 @@ int main(){
     for(unsigned at=3;at<17;++at){run(Fault::uncertain,at);++faults;}
     run(Fault::corrupt_journal,1);run(Fault::deny_receipt,1);run(Fault::none,0,true);
     run(Fault::none,0,false,true);run(Fault::none,0,false,false,true);run(Fault::none,0,false,false,false,true);
-    std::cout<<"P04_08_EXECUTOR_PASS fault_boundaries="<<faults<<" retry_cases=4 preflight_denials=3\n";
+    run(Fault::none,0,false,false,false,false,false,true);
+    std::cout<<"P04_08_EXECUTOR_PASS fault_boundaries="<<faults<<" retry_cases=4 preflight_denials=3 final_deadline_denial=1\n";
 }
