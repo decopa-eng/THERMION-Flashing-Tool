@@ -2,12 +2,31 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P01",
-  "taskNext": "P01-01",
+  "taskNext": "P01-02",
   "tasks": [
     {
       "id": "P01-01",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P01-01",
+          "stage": "P01",
+          "level": "DESIGN",
+          "commit": "006a6bb2b185dac8bc6a7f219757b2a4c93b9229",
+          "profile": "Pinned public source/license register; original development; no runtime admission",
+          "fixture": "docs/research/SOURCE-REGISTER.json and SOURCE-REGISTER.md",
+          "expected": "Exact source identities, relevant license notices, permitted/deferred uses and private input boundary",
+          "observed": "11 source rows, 27 pinned file blob identities, actual stub gitlink, 3 non-Git Microsoft terms and 3 private/input rights dispositions; candidate read-back and register/Markdown correspondence passed",
+          "result": "PASS",
+          "limitations": "Source register only; P01-02 exact toolchain and terms, P01-03 provider/stub payload and transitive license review, P01-04 local package recheck, P01-06 brand/rights remain open. No code or device test; no feature/gate acceptance.",
+          "artifactDigest": "fcc8e92bbea1a5d72a078966ea1e0f5c261a05698b43560fc5229258d86c3b0f",
+          "evidencePath": "evidence/P01-01-source-register-001.json",
+          "dependencyEvidence": [],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
