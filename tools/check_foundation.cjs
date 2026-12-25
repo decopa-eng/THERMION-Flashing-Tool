@@ -3,11 +3,11 @@
 // Scoped to P02; later stages extend inventory deliberately.
 const fs=require("node:fs"),path=require("node:path"),root=path.resolve(__dirname,"..");
 const arch=JSON.parse(fs.readFileSync(path.join(root,"docs/ARCHITECTURE.json"),"utf8"));
-const mapping={thermion_diagnostics:"M15",diagnostics_tests:"T02",thermion_session:"M08",session_tests:"T02",thermion_transport:"M04",transport_tests:"T02",thermion_discovery:"M03",thermion_platform:"M02",discovery_tests:"T02",thermion_image:"M05",thermion_planner:"M10",thermion_policy:"M09",
+const mapping={thermion_rom:"M07",rom_tests:"T02",thermion_diagnostics:"M15",diagnostics_tests:"T02",thermion_session:"M08",session_tests:"T02",thermion_transport:"M04",transport_tests:"T02",thermion_discovery:"M03",thermion_platform:"M02",discovery_tests:"T02",thermion_image:"M05",thermion_planner:"M10",thermion_policy:"M09",
     thermion_simulation:"T01",foundation_tests:"T02",core_tests:"T02",inspector_tests:"T02",
     planner_tests:"T02",simulation_tests:"T02",policy_tests:"T02"};
-const prod=["thermion_diagnostics","thermion_session","thermion_transport","thermion_image","thermion_planner","thermion_policy","thermion_discovery",...(process.platform==="win32"?["thermion_platform"]:[])];
-const test=["thermion_simulation","core_tests","inspector_tests","planner_tests","simulation_tests","policy_tests","foundation_tests","discovery_tests","transport_tests","session_tests","diagnostics_tests"];
+const prod=["thermion_rom","thermion_diagnostics","thermion_session","thermion_transport","thermion_image","thermion_planner","thermion_policy","thermion_discovery",...(process.platform==="win32"?["thermion_platform"]:[])];
+const test=["thermion_simulation","core_tests","inspector_tests","planner_tests","simulation_tests","policy_tests","foundation_tests","discovery_tests","transport_tests","session_tests","diagnostics_tests","rom_tests"];
 const findModule=id=>arch.modules.find(m=>m.id===id);
 function reachable(id){
     const seen=new Set();function walk(x){for(const d of findModule(x).deps)if(!seen.has(d)){seen.add(d);walk(d);}}
