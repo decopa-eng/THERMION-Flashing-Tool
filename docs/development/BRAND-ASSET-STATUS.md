@@ -1,0 +1,5 @@
+# P05-06 — exact approved asset unavailable
+
+Status: BLOCKED, not PASS. Owner's prior approved THERMION logo and palette remain unchanged. The prior approval and visual description do not establish exact source bytes or numeric palette tokens. Available Project/Library title searches did not identify the exact approved asset, prior approval retrieval did not supply a source file, and the separate THERMION main tree at b2ea1da5cee5e7b3816fbf4ab7f41d7bc4dbdf46 had no logo/brand/palette/theme or PNG/SVG/ICO candidate path. No inference that the asset has ceased to exist. No unrelated palette adopted. No asset copied or published.
+
+To unblock: recover exact approved source asset(s), exact approved token values, source/provenance and usage-rights record; verify hash and visual identity in owner-local scope. Use the neutral explicitly marked host preview meanwhile; it is not a release brand asset. P05 stage exit exception is already authorized in workflow Rev 1.2; P05-07 may proceed, P06-04 remains dependent on P05-06. No change to selected features, safety or release gates. Same-agent review.

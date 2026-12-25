@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "P05-05",
+  "testedCommit": "0075cbc81b5f07a730b4fc0b837244f6bc406992",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "host": {
+    "id": 51852887638,
+    "conclusion": "success",
+    "windows": {
+      "job": 160309642330,
+      "ctest": "23/23",
+      "sha256": "8d5b025c53c5744c4ee755089fb4a2cceee928a4c7a608e2ade5b480f2f93a62",
+      "graphOn": 12,
+      "graphOff": 11
+    },
+    "linux": {
+      "job": 160309642077,
+      "ctest": "21/21",
+      "graphOn": 11,
+      "graphOff": 10
+    },
+    "sanitizer": {
+      "job": 160309642315,
+      "ctest": "21/21",
+      "scope": "portable regression only"
+    }
+  },
+  "design": {
+    "id": 51852887571,
+    "job": 160309641897,
+    "architectureNegativeRejected": 36,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "lexicalDenials": 18,
+    "oleDenials": 7,
+    "browsePaths": 2,
+    "immutableCapture": 1,
+    "writerDenied": 1,
+    "hardlinkDenied": 1,
+    "reparseDenials": 2,
+    "oversizeDenied": 1,
+    "archiveDenied": 1,
+    "forgedCatalogDenied": 1,
+    "nativeDeviceCalls": 0
+  },
+  "priorFailedBuild": 51852573848,
+  "limitations": "Scoped WINDOWS_HOST only. Actual shell dragging and interactive Browse selection not automated; synthetic IDataObject and browse buffer, actual native registration and file I/O. Local NTFS only; loose BIN and manifest.txt, archive extraction unsupported. Path selection does not identify file until capture; changed-before-open not detectable by selection alone, exact M06 catalog digest still mandatory. Existing writer and immutable post-capture copy tested, not exhaustive native races, all filters/filesystems or clean Windows 11. Linux sanitizers cover portable regression, not Windows OLE/native code. No actual worker composition, trusted manufacturer package, physical device action, final feature/gate or release acceptance.",
+  "next": "P05-07"
+}

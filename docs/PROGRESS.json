@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.2",
   "stageNext": "P05",
-  "taskNext": "P05-05",
+  "taskNext": "P05-07",
   "tasks": [
     {
       "id": "P01-01",
@@ -1004,15 +1004,44 @@
     },
     {
       "id": "P05-05",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P05-05",
+          "stage": "P05",
+          "level": "WINDOWS_HOST",
+          "commit": "0075cbc81b5f07a730b4fc0b837244f6bc406992",
+          "profile": "Windows x64 Release native OLE and local NTFS host tests; Linux Release and Debug O1 ASan/UBSan portable regression only",
+          "fixture": "tests/win32_ui/intake_tests.cpp; tests/win32_ui/window_tests.cpp; tools/check_intake.cjs; tools/check_win32_ui.cjs; host 51852887638; design 51852887571",
+          "expected": "Copy-only STA OLE, bounded path requests, accessible Browse, busy and stale request denial, safe immutable local capture, exact catalog review, malformed paths/reparse/oversize/archive/changed-file tests, no device action",
+          "observed": "Windows 23/23 CTest, Linux Release and sanitizer 21/21 each. Native OLE registration, three accessible control names, 18 lexical denials, 7 OLE denials, two browse path cases, immutable captured bytes after source modification, existing writer and hardlink denial, two reparse denials, oversize and disguised ZIP rejection, forged six-file catalog rejection, cancellation, zero native device calls. Windows graph 12/11, Linux 11/10, design 36/39/20. First build 51852573848 failed missing DROPFILES declaration; corrected SDK header with /WX unchanged.",
+          "result": "PASS",
+          "limitations": "Scoped WINDOWS_HOST only. Actual shell dragging and interactive Browse selection not automated; synthetic IDataObject and browse buffer, actual native registration and file I/O. Local NTFS only; loose BIN and manifest.txt, archive extraction unsupported. Path selection does not identify file until capture; changed-before-open not detectable by selection alone, exact M06 catalog digest still mandatory. Existing writer and immutable post-capture copy tested, not exhaustive native races, all filters/filesystems or clean Windows 11. Linux sanitizers cover portable regression, not Windows OLE/native code. No actual worker composition, trusted manufacturer package, physical device action, final feature/gate or release acceptance.",
+          "artifactDigest": "8d5b025c53c5744c4ee755089fb4a2cceee928a4c7a608e2ade5b480f2f93a62",
+          "evidencePath": "evidence/P05-05-local-intake-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P03-04-diagnostics-host-001.json",
+            "evidence/P04-10-integration-host-001.json",
+            "evidence/P05-03-presentation-host-002.json",
+            "evidence/P05-04-native-ui-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F057"
+          ],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
       "id": "P05-06",
-      "status": "NOT_STARTED",
+      "status": "BLOCKED",
       "receipts": [],
-      "blockers": []
+      "blockers": [
+        "Exact prior owner-approved logo source bytes and approved palette token values not available for identity verification; no substitute permitted.",
+        "Rights/provenance and exact native visual review not established; preserve neutral host preview until exact source is available. See docs/development/BRAND-ASSET-STATUS.md."
+      ]
     },
     {
       "id": "P05-07",
