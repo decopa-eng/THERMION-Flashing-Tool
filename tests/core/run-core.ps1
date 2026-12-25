@@ -47,6 +47,8 @@ Checked python.exe @('tests/flash_protocol/verify_compression.py',$opt)
 $pkg=Join-Path $b 'package_tests.exe'
 Write-Output "PACKAGE_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash.ToLowerInvariant())"
 Checked python.exe @('tests/package_intake/verify_sha.py',$pkg)
+$bak=Join-Path $b 'backup_tests.exe'
+Write-Output "BACKUP_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $bak -Algorithm SHA256).Hash.ToLowerInvariant())"
 $cmd=Get-Content -Raw (Join-Path $b 'compile_commands.json')
 if($cmd -notmatch '(?i)[/-]MT\b' -or $cmd -match '(?i)[/-]MDd?\b' -or $cmd -notmatch 'std:c\+\+23preview') { throw 'Language or CRT flag mismatch' }
 $noTests=Join-Path $env:RUNNER_TEMP 'thermion-no-tests'
@@ -55,6 +57,6 @@ New-Item -ItemType File -Force (Join-Path $noTests '.cmake/api/v1/query/codemode
 Checked cmake.exe @('-S','.','-B',$noTests,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_COMPILER=cl.exe','-DBUILD_TESTING=OFF')
 Checked node.exe @('tools/check_foundation.cjs',$noTests,'OFF')
 Checked cmake.exe @('--build',$noTests)
-$excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests|policy_tests|foundation_tests|discovery_tests|transport_tests|session_tests|diagnostics_tests|rom_tests|optimization_tests|package_tests' })
+$excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests|policy_tests|foundation_tests|discovery_tests|transport_tests|session_tests|diagnostics_tests|rom_tests|optimization_tests|package_tests|backup_tests' })
 if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
 Write-Output 'SIMULATION_EXCLUSION_PASS'
