@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "P05-07",
+  "testedCommit": "564b93149db89bbe7c391635586844ad5857c60c",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "host": {
+    "id": 51855267566,
+    "conclusion": "success",
+    "windows": {
+      "job": 160317319977,
+      "ctest": "24/24",
+      "sha256": "f954293752024b8951bbbc782796e690c262e8d4566d103d65c92a4aa2f9626c",
+      "graphOn": 12,
+      "graphOff": 11
+    },
+    "linux": {
+      "job": 160317320335,
+      "ctest": "22/22",
+      "sha256": "938f82ead2279a2afb2efdcb8bc61ff20fd2ce48871ac3465c7d38e7dd3ee750",
+      "graphOn": 11,
+      "graphOff": 10
+    },
+    "sanitizer": {
+      "job": 160317320201,
+      "ctest": "22/22",
+      "sha256": "b9b2e0ad6bf37d15ac01d369954e6e2d6fd49b65b6b8145edfa4b4069157d25c",
+      "scope": "portable regression only"
+    }
+  },
+  "design": {
+    "id": 51855267593,
+    "job": 160317320224,
+    "architectureNegativeRejected": 36,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "scenariosPerProfile": 6,
+    "actualPhaseChangesPerProfile": 52,
+    "framesPerProfile": 64,
+    "historyPerProfile": 6,
+    "summaryDenialsPerProfile": 9,
+    "nativeLanguageSwitches": 12,
+    "syntheticDpiMessages": 18,
+    "nativeDeviceCalls": 0
+  },
+  "priorFailedBuild": 51854773653,
+  "brandStatus": "P05-06 BLOCKED; explicit stage exit exception only",
+  "limitations": "Scoped WINDOWS_HOST P05 stage exit only, with explicit P05-06 brand exception. Actual policy state sampled through test clock hook, not a production worker/event stream; physical recovery absent. Native tests use actual HWND and standard controls with synthetic DPI/WM_COMMAND and tab-order queries, not physical keyboard/monitor/GPU validation. Local forged input rejection plus separate OLE tests, not end-to-end Explorer drag/Browse modal selection. GDI fallback not exercised; no native persistence, real serial monitoring, binary crash-dump support or physical acceptance. All 69 features and 13 gates remain final-open. P06-04 still blocked on exact brand and private authorized package.",
+  "next": "P06-01"
+}
