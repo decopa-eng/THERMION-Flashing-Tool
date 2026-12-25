@@ -2,6 +2,7 @@
 #include <thermion/package/intake.hpp>
 #include <ole2.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
@@ -56,6 +57,8 @@ p::Result<p::Capture> capture(const fs::path& file,const c::CancellationToken& t
     const std::array names{file.wstring()};auto s=p::select(names);CHECK(s);return p::capture(*s,t);
 }
 int main(){
+    CHECK(SUCCEEDED(OleInitialize(nullptr)));
+    struct OleScope{~OleScope(){OleUninitialize();}} ole;
     auto cancel=c::CancellationSource::create();CHECK(cancel);const auto token=cancel->token();
     const std::array invalid{L"C:relative.bin",L"\\\\server\\share\\a.bin",L"\\\\?\\C:\\a.bin",L"C:\\a.bin:secret",L"C:\\a\\..\\b.bin",L"C:\\a.\\b.bin",L"C:\\a \\b.bin",L"C:\\CON.bin",L"C:\\LPT\u00b9.bin",L"C:/a.bin",L"C:\\x\\\\a.bin",L"C:\\A~1.bin",L"C:\\a.zip",L"C:\\run.exe",L"C:\\other.txt"};
     for(auto path:invalid){std::array names{std::wstring(path)};CHECK(!p::select(names));}
@@ -86,7 +89,8 @@ int main(){
     CHECK(!ui::submit_browse(*mailbox,mailbox->epoch(),bad));
     constexpr wchar_t one[]=L"C:\\safe\\one.bin\0";CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),one));mailbox->retire();CHECK(!mailbox->take()&&!mailbox->ready());CHECK(target->Release()==0);
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
-    const auto dir=fs::path(temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));
+    wchar_t long_temp[1024]{};const auto long_len=GetLongPathNameW(temp,long_temp,static_cast<DWORD>(std::size(long_temp)));CHECK(long_len>0&&long_len<std::size(long_temp));
+    const auto dir=fs::path(long_temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));
     struct Cleanup{fs::path p;~Cleanup(){std::error_code ec;fs::remove_all(p,ec);}} cleanup{dir};
     const std::array good{std::byte{0xe9},std::byte{1},std::byte{2},std::byte{3}};
     const auto path=dir/L"one.bin";write(path,good);auto captured=capture(path,token);

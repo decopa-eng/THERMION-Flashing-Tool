@@ -6,13 +6,15 @@ namespace thermion::ui {
 inline constexpr UINT intake_message=WM_APP+37;
 // UI thread only; independent lifetime from HWND for reentrant OLE calls.
 class Mailbox final{
-    bool allowed_{},dead_{};HWND hwnd_{};
+    bool allowed_{},dead_{},notification_pending_{};HWND hwnd_{};
     void notify()noexcept;
     std::uint64_t epoch_{1},next_{1},active_{};
     std::optional<ImportJob> queued_;
     IntakeStatus status_{IntakeStatus::idle};
 public:
     void attach(HWND h)noexcept{hwnd_=h;}
+    void consume_notification()noexcept{notification_pending_=false;}
+    void reject(std::uint64_t)noexcept;
     void allow(bool)noexcept;
     void retire()noexcept;
     [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!active_;}

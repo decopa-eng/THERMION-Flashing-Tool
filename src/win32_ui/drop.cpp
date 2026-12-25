@@ -1,11 +1,13 @@
 #include "drop.hpp"
 #include <ole2.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <commdlg.h>
 #include <cstring>
 #include <algorithm>
 namespace thermion::ui {
-void Mailbox::notify()noexcept{if(hwnd_)PostMessageW(hwnd_,intake_message,0,0);}
+void Mailbox::notify()noexcept{if(hwnd_&&!notification_pending_)notification_pending_=PostMessageW(hwnd_,intake_message,0,0)!=FALSE;}
+void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){status_=IntakeStatus::rejected;notify();}}
 void Mailbox::allow(bool yes)noexcept{
     if(dead_||allowed_==yes)return;
     allowed_=yes;++epoch_;
@@ -78,9 +80,9 @@ HRESULT DropTarget::Drop(IDataObject* data,DWORD,POINTL,DWORD* effect)noexcept{
     try{
         std::vector<std::wstring> paths;
         {auto f=format();Medium medium;
-        if(data->GetData(&f,&medium.m)!=S_OK)return S_OK;
+        if(data->GetData(&f,&medium.m)!=S_OK){queue_->reject(epoch);return S_OK;}
         medium.owned=true;
-        if(medium.m.tymed!=TYMED_HGLOBAL||!medium.m.hGlobal||!decode(medium.m.hGlobal,paths))return S_OK;}
+        if(medium.m.tymed!=TYMED_HGLOBAL||!medium.m.hGlobal||!decode(medium.m.hGlobal,paths)){queue_->reject(epoch);return S_OK;}}
         if(queue_->submit(epoch,paths))*effect=DROPEFFECT_COPY;
     }catch(const std::bad_alloc&){return E_OUTOFMEMORY;}
     catch(const std::length_error&){return E_INVALIDARG;}
@@ -110,8 +112,9 @@ void browse(HWND hwnd,Mailbox& q)noexcept{
         f.lpstrFilter=L"Firmware BIN / manifest.txt\0*.bin;manifest.txt\0\0";
         f.lpstrFile=buffer.data();f.nMaxFile=static_cast<DWORD>(buffer.size());
         f.Flags=OFN_EXPLORER|OFN_ALLOWMULTISELECT|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
-        if(!GetOpenFileNameW(&f)||!q.ready()||epoch!=q.epoch())return;
-        (void)submit_browse(q,epoch,buffer);
+        if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject(epoch);return;}
+        if(!q.ready()||epoch!=q.epoch())return;
+        if(!submit_browse(q,epoch,buffer))q.reject(epoch);
     }catch(const std::bad_alloc&){}
     catch(const std::length_error&){}
 }

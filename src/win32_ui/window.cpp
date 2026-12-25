@@ -30,6 +30,7 @@ struct Window::State {
     p::Model model;p::View last{};Renderer renderer;
     std::shared_ptr<Mailbox> mailbox=std::make_shared<Mailbox>();DropRegistration drop;
     std::uint64_t import_operation{},import_generation{};
+    IntakeStatus last_intake_status{IntakeStatus::idle};bool last_intake_ready{};
     explicit State(Requests& r,bool software):requests(r),renderer(software){}
     ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);mailbox->retire();drop.close();if(font)DeleteObject(font);}
     void settings()noexcept{
@@ -80,16 +81,18 @@ struct Window::State {
         const auto v=model.view();const auto timeline=model.timeline();
         const auto gen=timeline.empty()?0:timeline.back().generation,seq=timeline.empty()?0:timeline.back().sequence;
         const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
-        if(has_view&&!force&&v==last&&same_timeline)return;
+        mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle);
+        const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready();
+        if(has_view&&!force&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready)return;
+        last_intake_status=intake_status;last_intake_ready=intake_ready;
         last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
         last=v;has_view=true;const bool tr=v.language==p::Language::tr;
-        mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle);
         if(!v.cancel_request)close_requested=false;
         SetWindowTextW(mode,v.mode==p::Mode::basic?(tr?L"Uzman modu":L"Expert mode"):(tr?L"Temel mod":L"Basic mode"));
         SetWindowTextW(language,tr?L"English":L"Türkçe");
         SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
         SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
-        SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,mailbox->ready());
+        SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,intake_ready);
         SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
         EnableWindow(review,v.review_request);EnableWindow(cancel,v.cancel_request);
         Buffer b;const auto unknown=p::fact(v.language,p::d::Fact::unknown).visible;
@@ -110,7 +113,6 @@ struct Window::State {
         b.add(tr?L"Aktarım B / B/s: ":L"Transfer B / B/s: ");b.number(v.transferred,unknown);b.add(L" / ");b.number(v.bytes_per_second,unknown);b.add(L"\r\n");
         b.add(tr?L"Harita: dolu = planlanan yazma; çerçeve = korunması beklenen; nokta = bilinmeyen.\r\n":L"Map: solid = planned write; outline = expected retained; dot = unknown.\r\n");
         b.add(tr?L"Dosya alımı: ":L"File intake: ");
-        const auto intake_status=mailbox->status();
         switch(intake_status){
         case IntakeStatus::queued:b.add(tr?L"İnceleme isteği sırada":L"Review request queued");break;
         case IntakeStatus::working:b.add(tr?L"İnceleme bekleniyor":L"Review pending");break;
@@ -119,6 +121,7 @@ struct Window::State {
         case IntakeStatus::finished:b.add(tr?L"İstek tamamlandı; güven kanıtı değil":L"Request finished; not trust evidence");break;
         default:b.add(tr?L"Hazır değilse dosya alımı kapalı":L"Intake disabled unless idle");break;
         }b.add(L"\r\n");
+        if(!drop.registered())b.add(tr?L"Sürükle-bırak kapalı; Dosya seç kullanılabilir.\r\n":L"Drag/drop unavailable; use Browse.\r\n");
         b.add(p::help(v.language,v.guidance).visible);b.add(L"\r\n");
         if(v.mode==p::Mode::expert){b.add(tr?L"Zaman çizelgesi (model):\r\n":L"Timeline (model):\r\n");
             for(const auto& entry:timeline){b.add(p::label(v.language,entry.phase).visible);b.add(L"\r\n");}}
@@ -152,7 +155,7 @@ struct Window::State {
         case WM_DISPLAYCHANGE:s->renderer.discard();InvalidateRect(h,nullptr,FALSE);return 0;
         case WM_ERASEBKGND:return 1;
         case WM_PAINT:{PAINTSTRUCT ps{};HDC dc=BeginPaint(h,&ps);if(dc)s->renderer.draw(h,dc,s->dpi,s->last,s->contrast);EndPaint(h,&ps);return 0;}
-        case intake_message:s->refresh(true);return 0;
+        case intake_message:s->mailbox->consume_notification();s->refresh();return 0;
         case WM_COMMAND:
             if(HIWORD(w)!=BN_CLICKED)return 0;
             if(LOWORD(w)==mode_id&&reinterpret_cast<HWND>(l)==s->mode){
