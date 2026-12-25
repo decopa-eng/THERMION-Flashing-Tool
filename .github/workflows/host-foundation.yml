@@ -8,6 +8,7 @@ on:
       - 'CMakeLists.txt'
       - 'tools/check_core.cjs'
       - 'tools/check_inspector.cjs'
+      - 'tools/check_planner.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'CMakeLists.txt'
       - 'tools/check_core.cjs'
       - 'tools/check_inspector.cjs'
+      - 'tools/check_planner.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -32,17 +34,19 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node tools/check_core.cjs
           node tools/check_inspector.cjs
+          node tools/check_planner.cjs
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
           cmake --build build --verbose
           ctest --test-dir build -V --output-on-failure
-          sha256sum build/core_tests build/inspector_tests
+          sha256sum build/core_tests build/inspector_tests build/planner_tests
           cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
           cmake --build build/no-tests
           test ! -e build/no-tests/core_tests
           test ! -e build/no-tests/inspector_tests
+          test ! -e build/no-tests/planner_tests
       - name: Sanitized host tests
         run: |
           cmake -S . -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
@@ -62,5 +66,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Boundary check failed' }
           node tools/check_inspector.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Inspector boundary check failed' }
+          node tools/check_planner.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Planner boundary check failed' }
       - shell: cmd
         run: call tests\core\run-core.cmd

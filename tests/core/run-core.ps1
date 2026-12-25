@@ -20,5 +20,7 @@ $exe=Join-Path $b 'core_tests.exe'
 Write-Output "CORE_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant())"
 $inspector=Join-Path $b 'inspector_tests.exe'
 Write-Output "INSPECTOR_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $inspector -Algorithm SHA256).Hash.ToLowerInvariant())"
+$planner=Join-Path $b 'planner_tests.exe'
+Write-Output "PLANNER_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $planner -Algorithm SHA256).Hash.ToLowerInvariant())"
 $cmd=Get-Content -Raw (Join-Path $b 'compile_commands.json')
 if($cmd -notmatch '(?i)[/-]MT\b' -or $cmd -match '(?i)[/-]MDd?\b' -or $cmd -notmatch 'std:c\+\+23preview') { throw 'Language or CRT flag mismatch' }
