@@ -28,5 +28,6 @@ struct Frame {
     FlashMap map{};
     std::optional<std::uint32_t> reconciled;
     std::optional<Transfer> transfer;
+    bool operator==(const Frame&)const noexcept=default;
 };
 }

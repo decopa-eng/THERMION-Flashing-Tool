@@ -36,9 +36,9 @@ int main(){
         CHECK(a.review_request==b.review_request&&a.cancel_request==b.cancel_request&&a.map==b.map&&a.storage==b.storage);++combos;
     }
     f.connected=f.package_trusted=f.isolated=f.preflight=d::Fact::yes;
-    CHECK(m.ingest(f)==p::Update::accepted&&m.view().review_request&&m.view().planned==1);
+    CHECK(m.ingest(f)==p::Update::accepted&&m.view().review_request&&m.view().planned==std::uint32_t{1});
     approach_write(m,f);f.transfer=d::Transfer{100,1000};CHECK(m.ingest(f)==p::Update::accepted&&!m.view().bytes_per_second&&m.view().cancel_request);
-    ++f.sequence;f.transfer=d::Transfer{300,1500};CHECK(m.ingest(f)==p::Update::accepted&&m.view().bytes_per_second==400);
+    ++f.sequence;f.transfer=d::Transfer{300,1500};CHECK(m.ingest(f)==p::Update::accepted&&m.view().bytes_per_second==std::uint64_t{400});
     ++f.sequence;f.transfer.reset();CHECK(m.ingest(f)==p::Update::accepted&&!m.view().transferred&&!m.view().bytes_per_second);
     next(f,d::Phase::verifying);f.reconciled=1;CHECK(m.ingest(f)==p::Update::accepted);
     next(f,d::Phase::flash_verified);f.storage=d::Storage::flash_verified;CHECK(m.ingest(f)==p::Update::accepted);
@@ -68,6 +68,20 @@ int main(){
     next(z,d::Phase::writing);plan(z);CHECK(q.ingest(z)==p::Update::rejected);}
     {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);approach_plan(q,z);CHECK(q.ingest(z)==p::Update::accepted);
     approach_write(q,z);CHECK(q.ingest(z)==p::Update::accepted);next(z,d::Phase::plan_review);CHECK(q.ingest(z)==p::Update::rejected&&q.view().cancel_request);}
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);
+    CHECK(q.ingest(z)==p::Update::stale);z.connected=d::Fact::yes;
+    CHECK(q.ingest(z)==p::Update::rejected&&q.view().stream_error);}
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);z.sequence=0;
+    CHECK(q.ingest(z)==p::Update::rejected);}
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);approach_plan(q,z);
+    z.map.marks.fill(d::Mark::expected_retained);CHECK(q.ingest(z)==p::Update::accepted);
+    advance(q,z,d::Phase::backup);next(z,d::Phase::no_write_verified);z.storage=d::Storage::no_write_verified;
+    CHECK(q.ingest(z)==p::Update::accepted&&q.view().planned==std::uint32_t{0}&&q.view().boot==d::Boot::not_tested);
+    advance(q,z,d::Phase::complete);}
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);
+    for(auto phase:{d::Phase::passive,d::Phase::isolation,d::Phase::inspection})advance(q,z,phase);
+    next(z,d::Phase::dry_run);plan(z);CHECK(q.ingest(z)==p::Update::accepted);
+    next(z,d::Phase::idle);z.map={};z.reconciled.reset();CHECK(q.ingest(z)==p::Update::accepted&&!q.view().planned);}
     CHECK(!m.preferences(static_cast<p::Mode>(255),p::Language::en));
-    std::cout<<"P05_03_PRESENTATION_PASS resources="<<resources<<" mode_combinations="<<combos<<" invalid_frames="<<faults<<" timeline_cap="<<p::timeline_cap<<" no_authority=1\n";
+    std::cout<<"P05_03_PRESENTATION_PASS resources="<<resources<<" mode_combinations="<<combos<<" invalid_frames="<<faults<<" timeline_cap="<<p::timeline_cap<<" no_authority=1 duplicate_conflict=1 zero_sequence=1 no_write=1 dry_run_close=1\n";
 }

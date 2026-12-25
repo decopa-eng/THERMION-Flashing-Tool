@@ -66,6 +66,7 @@ bool valid(const d::Frame& f)noexcept{
         if(i>=0x1f0000u/d::sector_bytes&&m==d::Mark::planned_write)return false;
     }
     const auto n=count(f.map);
+    if(f.phase==P::idle&&(f.map.known||f.reconciled||f.transfer))return false;
     if(f.reconciled&&(!f.map.known||*f.reconciled>n))return false;
     if(f.storage!=S::unknown&&(!f.map.known||!f.reconciled||*f.reconciled!=n||
        (f.storage==S::no_write_verified?n!=0:n==0)))return false;
@@ -103,8 +104,12 @@ bool Model::preferences(Mode m,Language l)noexcept{
     mode_=m;lang_=l;return true;
 }
 Update Model::ingest(const d::Frame& f)noexcept{
-    if(has_&&(f.generation<last_.generation||(f.generation==last_.generation&&f.sequence<=last_.sequence)))return Update::stale;
     const auto reject=[&]()noexcept{fault_=true;rate_.reset();return Update::rejected;};
+    if(has_&&f.generation<last_.generation&&f.generation)return Update::stale;
+    if(has_&&f.generation==last_.generation){
+        if(f.sequence&&f.sequence<last_.sequence)return Update::stale;
+        if(f.sequence==last_.sequence)return f==last_?Update::stale:reject();
+    }
     if(!valid(f))return reject();
     const bool fresh=!has_||f.generation>last_.generation;
     if(fresh){
@@ -123,8 +128,10 @@ Update Model::ingest(const d::Frame& f)noexcept{
         if(fault_||f.operation!=last_.operation||last_.sequence==std::numeric_limits<std::uint64_t>::max()||f.sequence!=last_.sequence+1)return reject();
         if(terminal(last_.phase)&&f.phase!=last_.phase)return reject();
         if(!d::transition_allowed(last_.phase,f.phase))return reject();
-        if(last_.map.known&&f.map!=last_.map)return reject();
-        if(last_.reconciled&&(!f.reconciled||*f.reconciled<*last_.reconciled))return reject();
+        const bool review_closed=f.phase==P::idle&&(last_.phase==P::dry_run||last_.phase==P::read_only||last_.phase==P::offline);
+        if(!review_closed&&last_.map.known&&f.map!=last_.map)return reject();
+        if(!review_closed&&last_.reconciled&&(!f.reconciled||*f.reconciled<*last_.reconciled))return reject();
+        if(review_closed)high_.reset();
         if(last_.storage!=S::unknown&&f.storage!=last_.storage)return reject();
         if(f.boot==B::observed&&last_.boot!=B::observed)return reject();
         if(last_.boot==B::observed&&f.boot!=B::observed)return reject();
