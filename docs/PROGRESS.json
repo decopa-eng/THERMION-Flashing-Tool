@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "planRevision": "1.1",
-  "stageNext": "P01",
-  "taskNext": "P01-07",
+  "stageNext": "P02",
+  "taskNext": "P02-01",
   "tasks": [
     {
       "id": "P01-01",
@@ -168,8 +168,33 @@
     },
     {
       "id": "P01-07",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P01-07",
+          "stage": "P01",
+          "level": "DESIGN",
+          "commit": "fd2662d179f16c2a8036299d4a35cda2944b92a3",
+          "profile": "Same-agent P01 exit audit; P02 pure host entry only",
+          "fixture": "docs/research/RESEARCH-EXIT.json and RESEARCH-EXIT.md",
+          "expected": "Review six research records, pin identities and current dependencies; route all known unresolved conditions; admit host-only P02 work",
+          "observed": "Six receipt files, source blobs, digest references, dependency bindings and scopes matched. Five JSON digests recomputed, EXE digest reconciled with original CI log, 15/15 cross-record checks, five toolchain fixture blobs, 11 deferred categories and 18 board routes; corrected stale agent routing, candidate readback passed.",
+          "result": "PASS",
+          "limitations": "No new local BIN or EXE execution/retest, no independent certification; exact stub/codec, brand, distribution rights, production performance and real device safety remain open. No feature/gate acceptance or physical authorization. P02 pure host only.",
+          "artifactDigest": "dfc6c6a88623f471ebc435caffd4c8be36ee146c73cd68ce3466d62beb11db7d",
+          "evidencePath": "evidence/P01-07-research-exit-001.json",
+          "dependencyEvidence": [
+            "evidence/P01-02-toolchain-probe-001.json",
+            "evidence/P01-03-provider-matrix-001.json",
+            "evidence/P01-04-factory-evidence-001.json",
+            "evidence/P01-05-board-evidence-001.json",
+            "evidence/P01-06-brand-packaging-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {
