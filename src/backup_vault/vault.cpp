@@ -167,4 +167,34 @@ Result<core::OwnedBytes> load_full(const Receipt& r,StoreModel& s,const core::Ca
     if(!copy)return std::unexpected(Error::allocation);
     return std::move(*copy);
 }
+Result<platform::Sha256> fingerprint(const core::OwnedBytes& a,const core::CancellationToken& t)noexcept{
+    if(t.cancelled())return std::unexpected(Error::cancelled);
+    if(a.view().size()!=geometry)return std::unexpected(Error::invalid);
+    const auto h=platform::sha256(a.view(),t);
+    if(!h)return std::unexpected(t.cancelled()?Error::cancelled:Error::integrity);
+    return *h;
+}
+Result<Comparison> compare_images(const core::OwnedBytes& a,const core::OwnedBytes& b,const core::CancellationToken& t)noexcept{
+    const auto x=fingerprint(a,t);if(!x)return std::unexpected(x.error());
+    const auto y=fingerprint(b,t);if(!y)return std::unexpected(y.error());
+    Comparison r{*x,*y};const auto old=a.view(),next=b.view();
+    for(std::uint32_t off=0;off<geometry;off+=4096){
+        if(t.cancelled())return std::unexpected(Error::cancelled);
+        bool changed=false;
+        for(std::uint32_t n=0;n<4096;++n)if(old[off+n]!=next[off+n]){
+            if(r.first_difference==0xffffffffu)r.first_difference=off+n;
+            ++r.changed_bytes;changed=true;
+        }
+        if(changed)++r.changed_sectors;
+    }
+    if(t.cancelled())return std::unexpected(Error::cancelled);
+    return r;
+}
+Result<Comparison> compare_full(const Receipt& a,StoreModel& sa,const Receipt& b,StoreModel& sb,const core::CancellationToken& t)noexcept{
+    if(a.identity().device!=b.identity().device||a.identity().board!=b.identity().board||
+       a.identity().capacity!=b.identity().capacity)return std::unexpected(Error::invalid);
+    auto x=load_full(a,sa,t);if(!x)return std::unexpected(x.error());
+    auto y=load_full(b,sb,t);if(!y)return std::unexpected(y.error());
+    return compare_images(*x,*y,t);
+}
 }

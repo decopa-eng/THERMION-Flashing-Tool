@@ -59,5 +59,13 @@ public:
 [[nodiscard]] Result<Receipt> capture(const Request&,ReadModel&,StoreModel&,const core::CancellationToken&)noexcept;
 // Load only a full, independently digest-checked committed record; no write authority.
 [[nodiscard]] Result<core::OwnedBytes> load_full(const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
+// Offline, descriptive comparisons; never restoration or mutation authority.
+struct Comparison {
+    platform::Sha256 left{},right{};
+    std::uint32_t changed_bytes{},changed_sectors{},first_difference{0xffffffffu};
+};
+[[nodiscard]] Result<platform::Sha256> fingerprint(const core::OwnedBytes&,const core::CancellationToken&)noexcept;
+[[nodiscard]] Result<Comparison> compare_images(const core::OwnedBytes&,const core::OwnedBytes&,const core::CancellationToken&)noexcept;
+[[nodiscard]] Result<Comparison> compare_full(const Receipt&,StoreModel&,const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
 [[nodiscard]] Result<void> recheck(const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
 }

@@ -1,0 +1,42 @@
+#pragma once
+#include <thermion/backup/vault.hpp>
+#include <array>
+#include <string_view>
+namespace thermion::diagnostics {
+inline constexpr std::size_t log_line_cap=256,log_byte_cap=1024*1024,log_chunk_cap=4096;
+enum class InputStatus : std::uint8_t { collecting,complete,incomplete,invalid,stale,cancelled,limit };
+struct LogSummary {
+    InputStatus status{InputStatus::collecting};
+    std::uint32_t bytes{},lines{},boot_markers{},reset_markers{},panic_markers{},register_dump_markers{},unknown_lines{},malformed_lines{};
+    std::uint32_t last_reset_code{};
+    bool has_reset_code{};
+    // Repetition is descriptive only: no time window or verified reset cause.
+    [[nodiscard]] bool repeated_boot_markers()const noexcept{return boot_markers>=3;}
+};
+// Bounded ASCII event projection; never returns raw text, addresses, paths,
+// register values, credentials, or executable commands. No port API.
+class LogMonitor final{
+public:
+    explicit LogMonitor(std::uint64_t generation)noexcept:generation_(generation){}
+    LogMonitor(const LogMonitor&)=delete;LogMonitor& operator=(const LogMonitor&)=delete;
+    [[nodiscard]] InputStatus feed(std::uint64_t,std::span<const std::byte>,const core::CancellationToken&)noexcept;
+    [[nodiscard]] LogSummary finish(std::uint64_t,const core::CancellationToken&)noexcept;
+    [[nodiscard]] LogSummary summary()const noexcept{return report_;}
+private:
+    void line()noexcept;
+    InputStatus stop(InputStatus)noexcept;
+    std::uint64_t generation_;
+    LogSummary report_{};
+    std::array<char,log_line_cap> line_{};
+    std::size_t used_{};
+    bool malformed_{};
+};
+enum class DumpStatus : std::uint8_t { empty,too_large,unsupported };
+[[nodiscard]] DumpStatus inspect_crash_dump(std::span<const std::byte>)noexcept;
+enum class Consistency : std::uint8_t { consistent_samples,different_samples };
+struct FlashReadReport {Consistency result;backup::Comparison comparison;};
+// Two distinct full records from the same qualified identity, not an
+// endurance, electrical health, or actual device readiness assertion.
+[[nodiscard]] backup::Result<FlashReadReport> compare_read_samples(const backup::Receipt&,backup::StoreModel&,
+    const backup::Receipt&,backup::StoreModel&,const core::CancellationToken&)noexcept;
+}
