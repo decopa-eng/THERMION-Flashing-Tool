@@ -11,6 +11,7 @@ on:
       - 'tools/check_planner.cjs'
       - 'tools/check_simulation.cjs'
       - 'tools/check_policy.cjs'
+      - 'tools/check_foundation.cjs'
       - '.github/workflows/host-foundation.yml'
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - 'tools/check_planner.cjs'
       - 'tools/check_simulation.cjs'
       - 'tools/check_policy.cjs'
+      - 'tools/check_foundation.cjs'
       - '.github/workflows/host-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -44,16 +46,21 @@ jobs:
           python3 tests/image_inspector/verify_oracle.py
           g++ --version
           cmake --version
+          mkdir -p build/.cmake/api/v1/query build/no-tests/.cmake/api/v1/query
+          touch build/.cmake/api/v1/query/codemodel-v2 build/no-tests/.cmake/api/v1/query/codemodel-v2
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          node tools/check_foundation.cjs build ON
           cmake --build build --verbose
           ctest --test-dir build -V --output-on-failure
-          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests
+          sha256sum build/core_tests build/inspector_tests build/planner_tests build/simulation_tests build/policy_tests build/foundation_tests
           cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
+          node tools/check_foundation.cjs build/no-tests OFF
           cmake --build build/no-tests
           test ! -e build/no-tests/core_tests
           test ! -e build/no-tests/inspector_tests
           test ! -e build/no-tests/planner_tests
           test ! -e build/no-tests/policy_tests
+          test ! -e build/no-tests/foundation_tests
           test -z "$(find build/no-tests -type f -name '*thermion_simulation*' -print)"
           test -z "$(find build/no-tests -type f -name 'simulation_tests*' -print)"
       - name: Sanitized host tests

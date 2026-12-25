@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(THERMIONFlashingTool LANGUAGES CXX)
 # M01 is an isolated, header-only production contract target.
-# No executable product or OS/device adapter exists at P02-05.
+# No executable product or OS/device adapter exists at P02-06.
 add_library(thermion_core INTERFACE)
 target_include_directories(thermion_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/include")
 if(MSVC)
@@ -99,4 +99,15 @@ if(BUILD_TESTING)
     target_compile_options(policy_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME policy_contract COMMAND policy_tests)
+  # T02 integration harness is test-only, never an executor or product target.
+  add_executable(foundation_tests tests/verification_harness/foundation_tests.cpp)
+  target_link_libraries(foundation_tests PRIVATE thermion_planner thermion_policy thermion_simulation)
+  set_target_properties(foundation_tests PROPERTIES CXX_EXTENSIONS OFF)
+  if(MSVC)
+    set_property(TARGET foundation_tests PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    target_compile_options(foundation_tests PRIVATE /W4 /WX /EHsc /utf-8)
+  else()
+    target_compile_options(foundation_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME foundation_integration COMMAND foundation_tests)
 endif()
