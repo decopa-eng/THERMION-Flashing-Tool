@@ -33,6 +33,8 @@ $foundation=Join-Path $b 'foundation_tests.exe'
 Write-Output "FOUNDATION_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $foundation -Algorithm SHA256).Hash.ToLowerInvariant())"
 $discovery=Join-Path $b 'discovery_tests.exe'
 Write-Output "DISCOVERY_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $discovery -Algorithm SHA256).Hash.ToLowerInvariant())"
+$transport=Join-Path $b 'transport_tests.exe'
+Write-Output "TRANSPORT_TEST_ARTIFACT sha256=$((Get-FileHash -LiteralPath $transport -Algorithm SHA256).Hash.ToLowerInvariant())"
 $cmd=Get-Content -Raw (Join-Path $b 'compile_commands.json')
 if($cmd -notmatch '(?i)[/-]MT\b' -or $cmd -match '(?i)[/-]MDd?\b' -or $cmd -notmatch 'std:c\+\+23preview') { throw 'Language or CRT flag mismatch' }
 $noTests=Join-Path $env:RUNNER_TEMP 'thermion-no-tests'
@@ -41,6 +43,6 @@ New-Item -ItemType File -Force (Join-Path $noTests '.cmake/api/v1/query/codemode
 Checked cmake.exe @('-S','.','-B',$noTests,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_COMPILER=cl.exe','-DBUILD_TESTING=OFF')
 Checked node.exe @('tools/check_foundation.cjs',$noTests,'OFF')
 Checked cmake.exe @('--build',$noTests)
-$excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests|policy_tests|foundation_tests|discovery_tests' })
+$excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { $_.Name -match 'thermion_simulation|simulation_tests|policy_tests|foundation_tests|discovery_tests|transport_tests' })
 if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
 Write-Output 'SIMULATION_EXCLUSION_PASS'
