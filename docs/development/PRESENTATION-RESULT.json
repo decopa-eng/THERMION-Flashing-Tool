@@ -38,5 +38,11 @@
     "timelineCap": 64
   },
   "limitations": "Scoped host-model only. No actual native UI, trusted live event source, measured transfer, physical authority or final feature/gate acceptance. Original brand asset not admitted.",
-  "next": "P05-04"
+  "next": "P05-04",
+  "receiptCorrection": {
+    "superseded": "evidence/P05-03-presentation-host-001.json",
+    "current": "evidence/P05-03-presentation-host-002.json",
+    "reason": "A10/A11 gate routes do not include P05-03; no gate claims. Original unmodified archived in repository and historical closing commit d569d5f.",
+    "failedLedgerCI": 51849484983
+  }
 }

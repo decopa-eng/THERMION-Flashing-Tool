@@ -47,10 +47,12 @@ P05-01 scoped HOST_MODEL PASS; [receipt](evidence/P05-01-diagnostics-host-001.js
 
 P05-02 scoped WINDOWS_HOST PASS; [receipt](evidence/P05-02-reporting-host-001.json), [result](docs/development/REPORTING-RESULT.json). Exact tested commit 65eed67f02a56c3e88152b9e8acb0c2c604e9700; three profiles 20/20, fixed redacted schema, 31 storage denials, 11 export faults and late revocation/cancellation per profile. Native filesystem and persistent history remain open.
 
-P05-03 scoped HOST_MODEL PASS; [receipt](evidence/P05-03-presentation-host-001.json), [result](docs/development/PRESENTATION-RESULT.json). Exact tested commit 655e3464e3bc3f75096d03974df2de5090865d38; three profiles 21/21, 74 resources, 81 mode combinations and 12 invalid frames each. Native UI and trusted live event producer remain open.
+P05-03 scoped HOST_MODEL PASS; [receipt](evidence/P05-03-presentation-host-002.json), [result](docs/development/PRESENTATION-RESULT.json). Exact tested commit 655e3464e3bc3f75096d03974df2de5090865d38; three profiles 21/21, 74 resources, 81 mode combinations and 12 invalid frames each. Native UI and trusted live event producer remain open.
 
 Next ready **P05-04 — Native UI and rendering (M19)**. Win32, Direct2D/DirectWrite, DPI, keyboard, GPU fallback, reduced motion and event-driven redraw.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 
 Canonical: [Architecture](docs/ARCHITECTURE.md), [workflow](docs/WORKFLOW.md), [ledger](docs/PROGRESS.json), [directive](AGENTS.md).
+
+P05-03 administrative receipt correction: [original invalid scope retained](evidence/P05-03-presentation-host-001.json); [current](evidence/P05-03-presentation-host-002.json). Gate claims removed, exact test evidence unchanged. Design CI 51849484983 rejected the old scope; no gate closed. All prior unrelated receipts preserved.
