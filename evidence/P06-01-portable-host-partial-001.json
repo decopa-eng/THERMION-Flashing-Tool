@@ -1,0 +1,20 @@
+{
+  "task": "P06-01",
+  "stage": "P06",
+  "level": "WINDOWS_HOST",
+  "commit": "035be32f5ba6ec09a5233e2c12dcff44c64d843a",
+  "profile": "Windows Server 2022 hosted x64 Release test-disabled GUI preview, Linux Release and Debug O1 ASan/UBSan portable regression",
+  "fixture": "tests/core/portable-smoke.ps1; src/composition/main.cpp; tests/win32_ui/window_tests.cpp; host 51858421858, design 51858421950; artifact 17876413895",
+  "expected": "Static single native EXE, no device/write/network client authority, bounded startup self-test, one lazy worker, offline clean supported client run and dependency inventory",
+  "observed": "Host portion PASS: Windows 24/24, Linux Release and sanitizer 22/22 each. Actual test-disabled x64 PE 258048 bytes, DLL characteristics C160, eight direct system DLLs; asInvoker and PerMonitorV2; actual isolated one-file directory launch, self-test, two languages, two actual common-dialog worker reviews with catalog and capture rejection, normal exit, zero sidecars/native device calls. Graph Windows 13/12, Linux 11/10; design 36/39/20. CI artifact successfully retained; actual clean Win11 client run NOT OBTAINED.",
+  "result": "BLOCKED",
+  "limitations": "Clean supported Windows 11 x64 client with independently documented clean baseline, non-elevated user, no network or connected device; actual same-digest offline run and sanitized local receipt still unavailable. Hosted Windows Server, PATH restriction and import screening do not satisfy this exit. No original factory payload, exact brand, genuine hardware, production mutation, real device recovery, actual offline isolation, accepted catalog input, end-to-end cancellation latency, measured RAM/CPU, or reproducible build evidence. Client-mode script prepared but not executed on eligible client. Public CI test output only, no release.",
+  "artifactDigest": "cc19c242ca475c6fd4cdd9af856d83d9f80cda2390a1399824d702551b5b51e2",
+  "evidencePath": "evidence/P06-01-portable-host-partial-001.json",
+  "dependencyEvidence": [
+    "evidence/P05-07-ui-integration-host-001.json"
+  ],
+  "externalEvidence": [],
+  "featureClaims": [],
+  "gateClaims": []
+}

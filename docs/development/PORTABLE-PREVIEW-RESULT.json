@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "task": "P06-01",
+  "scope": "HOST_SUBRESULT_PASS_TASK_EXIT_BLOCKED",
+  "testedCommit": "035be32f5ba6ec09a5233e2c12dcff44c64d843a",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "host": {
+    "id": 51858421858,
+    "conclusion": "success",
+    "windows": {
+      "job": 160327443840,
+      "ctest": "24/24",
+      "graphOn": 13,
+      "graphOff": 12
+    },
+    "linux": {
+      "job": 160327443735,
+      "ctest": "22/22",
+      "graphOn": 11,
+      "graphOff": 10
+    },
+    "sanitizer": {
+      "job": 160327443491,
+      "ctest": "22/22"
+    }
+  },
+  "design": {
+    "id": 51858421950,
+    "job": 160327444890,
+    "architectureNegativeRejected": 36,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "executable": {
+    "name": "THERMION-Offline-Preview.exe",
+    "bytes": 258048,
+    "sha256": "cc19c242ca475c6fd4cdd9af856d83d9f80cda2390a1399824d702551b5b51e2",
+    "peMachine": "0x8664",
+    "subsystem": "GUI",
+    "dllCharacteristics": "0xC160",
+    "directImports": [
+      "comdlg32.dll",
+      "d2d1.dll",
+      "dwrite.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "user32.dll"
+    ],
+    "manifest": "asInvoker; PerMonitorV2",
+    "embeddedFactoryData": false
+  },
+  "coverage": {
+    "singleFile": true,
+    "startupSelfTest": true,
+    "languages": 2,
+    "workerReviews": 2,
+    "catalogRejected": 1,
+    "captureRejected": 1,
+    "exitCode": 0,
+    "sidecars": 0,
+    "nativeDeviceCalls": 0
+  },
+  "artifact": {
+    "id": 17876413895,
+    "archiveBytes": 133865,
+    "digest": "sha256:494ebee1a6aeb5811346cc698849659579e9fb355f7dc10d955ddf993830b863",
+    "expiresAt": "2027-01-01T22:38:17Z",
+    "url": "https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51858421858/artifacts/17876413895",
+    "scope": "CI test preview only; archive metadata verified; no independent local extraction"
+  },
+  "history": [
+    {
+      "commit": "8a40251d97ac31053bbfa92370a67678fc1de79c",
+      "run": 51857025466,
+      "conclusion": "success",
+      "bytes": 257536,
+      "sha256": "5c36f997de20beebeb3d9dc437c58f7fcdf99f30ca31f0edc7de7cbffed3b141"
+    },
+    {
+      "commit": "6fbabc5410f9cde3bd052475af2b513b451288fe",
+      "run": 51857571783,
+      "conclusion": "success",
+      "bytes": 258048,
+      "sha256": "5b782d5f4e944b9c33d13b682cb765300a67caf86a7a94621b15544152bd04d2"
+    },
+    {
+      "commit": "2260ebc51a13441af6f4e6cddb58a88d149305cd",
+      "run": 51858141370,
+      "conclusion": "failure",
+      "reason": "PowerShell generated-script parser error, corrected in tested commit"
+    }
+  ],
+  "clientOffline": "NOT_RUN",
+  "limitations": "Clean supported Windows 11 x64 client with independently documented clean baseline, non-elevated user, no network or connected device; actual same-digest offline run and sanitized local receipt still unavailable. Hosted Windows Server, PATH restriction and import screening do not satisfy this exit. No original factory payload, exact brand, genuine hardware, production mutation, real device recovery, actual offline isolation, accepted catalog input, end-to-end cancellation latency, measured RAM/CPU, or reproducible build evidence. Client-mode script prepared but not executed on eligible client. Public CI test output only, no release.",
+  "next": "P06-01"
+}
