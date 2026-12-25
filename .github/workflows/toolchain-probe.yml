@@ -1,0 +1,25 @@
+name: P01-02 Windows toolchain probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research-fixtures/toolchain/**'
+      - '.github/workflows/toolchain-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify exact revision
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+      - name: Compile, link, run and inspect synthetic probe
+        shell: cmd
+        run: call research-fixtures\toolchain\run.cmd
