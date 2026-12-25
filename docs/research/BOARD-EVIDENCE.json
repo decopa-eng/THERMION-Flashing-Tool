@@ -1,0 +1,610 @@
+{
+  "schema": 1,
+  "task": "P01-05",
+  "date": "2026-12-25",
+  "baseline": "cacc335bc11e988177891d52d3de1cf91a9a4b1d",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "factoryBlob": "ea9f53e07a93e0337ff1ba94879125b359e22540",
+  "providerBlob": "245276cf44204809482372d0168a705061131ea9",
+  "scope": "DESIGN evidence and gap inventory only; no live hardware action or admission",
+  "historicalObservation": {
+    "source": "Owner-provided previous conversation report dated 2026-12-24; not independently captured in this turn",
+    "security": "Secure boot and flash encryption reported disabled, download-disable reported false; does not prove unrestricted mode or present state",
+    "current": false,
+    "identifiersPublished": false
+  },
+  "researchReference": {
+    "repository": "decopa-eng/THERMION",
+    "commit": "7ae33ab2ad79283bd98d3b26ef651b67a1abf424",
+    "path": "research/agent03/CONSOLIDATED-RESEARCH.md",
+    "blob": "93627baa4ae8d622062a52f95b9446d91b496024",
+    "scope": "Static GPIO/configuration and physical gaps only; not a board profile"
+  },
+  "references": [
+    {
+      "id": "R01",
+      "url": "https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html",
+      "finding": "Bridge wiring and reset dependency; no board-specific mapping inferred.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R02",
+      "url": "https://documentation.espressif.com/projects/esptool/en/latest/esp32c3/esptool/advanced-options.html",
+      "finding": "Distinct reset modes and default reset behavior not adopted.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R03",
+      "url": "https://documentation.espressif.com/projects/esp-idf/en/latest/esp32c3/api-guides/usb-serial-jtag-console.html",
+      "finding": "Native controller distinct from external bridge; application/sleep can affect visibility.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R04",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/security/flash-encryption.html",
+      "finding": "Restricted download command set; no recovery bypass.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R05",
+      "url": "https://documentation.espressif.com/projects/esptool/en/latest/esp32c3/troubleshooting.html",
+      "finding": "C3 secure boot stub restriction and transport-specific behavior.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R06",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/devio/communications-resource-handles",
+      "finding": "Exclusive handle contract.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R07",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/devio/modification-of-communications-resource-settings",
+      "finding": "Opening may restore prior settings.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R08",
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/api/winbase/ns-winbase-dcb",
+      "finding": "Explicit control/flow configuration; no assumed line behavior.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R09",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex",
+      "finding": "Cancellation request not completion.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R10",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-instance-ids",
+      "finding": "OS-local device identity.",
+      "kind": "public contract consulted 2026-12-25"
+    },
+    {
+      "id": "R11",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/overview-of-container-ids",
+      "finding": "Container groups endpoints, not proof of board authenticity.",
+      "kind": "public contract consulted 2026-12-25"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "B01",
+      "topic": "Product board and PCB revision",
+      "status": "UNKNOWN",
+      "evidence": "Factory images identify chip family, not physical PCB, component variant or heater control wiring.",
+      "next": "P07-01",
+      "exit": "Qualified non-actuating board inventory and provenance; distinct compatible board profile.",
+      "admitted": false
+    },
+    {
+      "id": "B02",
+      "topic": "Historical ROM connection",
+      "status": "HISTORICAL_USER_REPORT",
+      "evidence": "Owner previously reported a failed serial attempt followed by a successful security summary; not current connection proof.",
+      "next": "P07-02",
+      "exit": "Current authorized isolated session, fresh device identity and transport evidence.",
+      "admitted": false
+    },
+    {
+      "id": "B03",
+      "topic": "Chip family and ECO",
+      "status": "STATIC_ONLY",
+      "evidence": "Two source images declare ESP32-C3; actual chip and revision not observed in this turn.",
+      "next": "P07-02",
+      "exit": "Qualified fresh ROM identification, revision and image compatibility.",
+      "admitted": false
+    },
+    {
+      "id": "B04",
+      "topic": "Flash capacity and geometry",
+      "status": "STATIC_ONLY",
+      "evidence": "4 MiB header and bounded partition table; neither establishes installed capacity or erase granularity.",
+      "next": "P07-02",
+      "exit": "Read-only qualified JEDEC/capacity and provider profile; no guessed geometry.",
+      "admitted": false
+    },
+    {
+      "id": "B05",
+      "topic": "USB transport type",
+      "status": "UNKNOWN",
+      "evidence": "Native USB Serial/JTAG and external USB-UART are distinct C3 paths. Prior COM access does not distinguish them.",
+      "next": "P07-01",
+      "exit": "Passive Windows interface/driver inventory plus board wiring evidence; classify before opening.",
+      "admitted": false
+    },
+    {
+      "id": "B06",
+      "topic": "Windows endpoint identity",
+      "status": "UNKNOWN",
+      "evidence": "COM is a mutable label; OS instance/container/hardware IDs identify candidates, not cryptographic board authentication.",
+      "next": "P07-02",
+      "exit": "Unambiguous same-device mapping, generation, qualified board evidence and fresh target identity.",
+      "admitted": false
+    },
+    {
+      "id": "B07",
+      "topic": "Open/configure/close line behavior",
+      "status": "UNKNOWN",
+      "evidence": "Windows restores saved serial settings; DTR/RTS behavior may depend on driver and circuit. Opening or closing can change target state.",
+      "next": "P07-01",
+      "exit": "Qualify actual driver/transport/open/close and failure behavior while loads isolated; no generic reset assumption.",
+      "admitted": false
+    },
+    {
+      "id": "B08",
+      "topic": "Download entry and exit/reset",
+      "status": "UNKNOWN",
+      "evidence": "Native USB and bridge use different mechanisms; application and sleep may affect enumeration. Upstream default reset behavior not our policy.",
+      "next": "P07-01",
+      "exit": "Qualified board-specific entry and safe release behavior; separate optional boot authorization.",
+      "admitted": false
+    },
+    {
+      "id": "B09",
+      "topic": "Secure Boot",
+      "status": "HISTORICAL_USER_REPORT",
+      "evidence": "Prior user-provided summary reported disabled; no current security snapshot or assurance across units.",
+      "next": "P07-02",
+      "exit": "Fresh typed security observation; unknown, enabled or contradictory state blocks recovery under current scope.",
+      "admitted": false
+    },
+    {
+      "id": "B10",
+      "topic": "Flash encryption",
+      "status": "HISTORICAL_USER_REPORT",
+      "evidence": "Prior summary reported disabled. Factory image headers do not establish installed encryption state.",
+      "next": "P07-02",
+      "exit": "Fresh qualified encryption status and read capability, with unknown fail closed.",
+      "admitted": false
+    },
+    {
+      "id": "B11",
+      "topic": "Download disable/restrictions",
+      "status": "HISTORICAL_USER_REPORT",
+      "evidence": "Prior summary reported download disable false; this does not prove unrestricted download or USB availability.",
+      "next": "P07-02",
+      "exit": "Separate fresh checks for download availability, restricted mode and transport-specific restrictions.",
+      "admitted": false
+    },
+    {
+      "id": "B12",
+      "topic": "Full raw backup and verification",
+      "status": "UNKNOWN",
+      "evidence": "P01-03 documents candidate read methods only. No measured physical readback in this turn.",
+      "next": "P07-02",
+      "exit": "Verified full geometry read proof in authorized isolated session, provider and capability binding.",
+      "admitted": false
+    },
+    {
+      "id": "B13",
+      "topic": "RAM stub admission",
+      "status": "DEFERRED_PROVIDER",
+      "evidence": "Release metadata exists; exact payload, licensing and qualified memory/transport behavior not verified.",
+      "next": "P04-02",
+      "exit": "Independently verified fixed payload and tests; separate authorization for active RAM execution, then P07.",
+      "admitted": false
+    },
+    {
+      "id": "B14",
+      "topic": "Physical heater/load isolation",
+      "status": "UNKNOWN",
+      "evidence": "Historical reported heater/fan behavior and static GPIO records cannot prove safe output state.",
+      "next": "P07-01",
+      "exit": "Qualified physical isolation of hazardous loads and independent verification; no firmware-only guarantee.",
+      "admitted": false
+    },
+    {
+      "id": "B15",
+      "topic": "Power/reset transients and independent protection",
+      "status": "UNKNOWN",
+      "evidence": "Static firmware records do not establish circuitry, active polarity, brownout or cutoff behavior.",
+      "next": "P07-01",
+      "exit": "Qualified board-specific safety evidence; no energized load tests in flashing workflow.",
+      "admitted": false
+    },
+    {
+      "id": "B16",
+      "topic": "Installed boot slot and residual OTA risk",
+      "status": "UNKNOWN",
+      "evidence": "Five-file source profile leaves OTA1 and other regions intact; erased supplied metadata does not prove safe boot.",
+      "next": "P07-03",
+      "exit": "Qualified current layout/retained image disposition and expected boot identity; boot separately authorized.",
+      "admitted": false
+    },
+    {
+      "id": "B17",
+      "topic": "Actual erase footprint and finalization",
+      "status": "DEFERRED_PROVIDER",
+      "evidence": "Nominal 4 KiB sector arithmetic is not actual provider erase/finish behavior.",
+      "next": "P04-10",
+      "exit": "Independent synthetic/provider contract proof then isolated target qualification P07-03.",
+      "admitted": false
+    },
+    {
+      "id": "B18",
+      "topic": "Current operation authorization",
+      "status": "NOT_GRANTED",
+      "evidence": "Owner permits development and free runner tests, not current device access in this task.",
+      "next": "P07-01",
+      "exit": "Fresh scope-specific authorization and isolation; P08 separate mutation permit.",
+      "admitted": false
+    }
+  ],
+  "policy": {
+    "passive": "OS metadata enumeration only; no handle to serial endpoint, control-line change, target traffic, loader bootstrap or reset.",
+    "safeOpen": "requires unique candidate, qualified board/isolation and transport/open-close profile, current explicit read-only authorization, and exclusive endpoint ownership. Fresh target security is collected only after authorized safe opening; no circular demand for a live snapshot before opening.",
+    "read": "fresh generation-bound identity/security/geometry and qualified read capability, within read-only scope. Restricted or unknown states deny raw flash backup. No generic register or memory interface.",
+    "mutation": "requires architecture's 14 current prerequisites, exact board, verified full backup, qualified provider and separate explicit mutation consent; any current uncertainty denies. No eFuse writes, force, security bypass or automatic fallback.",
+    "boot": "Separate current one-shot reset permit and explicit consent, fresh qualified identity/security/isolation, verified storage result (FLASH_VERIFIED or NO_WRITE_VERIFIED), expected boot image and qualified exit/reset profile. No implicit reset on connect, complete, failure or close. Retire generation and permits.",
+    "lifetime": "COM change, unplug, suspend, unexpected reset, identity mismatch, cancel or authorization withdrawal invalidate session/permit; stop dispatch, retain OVERLAPPED storage until completion, classify uncertain flash state, never reuse stale generation. Never auto-rebind a live write.",
+    "privacy": "Keep MAC, serial numbers, device instance IDs, raw eFuse dumps, logs and board images local. Public records use sanitized classifications; no secret values."
+  },
+  "model": {
+    "scope": "In-memory ternary admission predicates, synthetic flags only; no implementation or real permission",
+    "cases": [
+      {
+        "name": "positive-passive",
+        "op": "passive",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "positive-open",
+        "op": "open",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "positive-read",
+        "op": "read",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "positive-mutate",
+        "op": "mutate",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "positive-boot",
+        "op": "boot",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "uniqueCandidate-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "uniqueCandidate-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boardPrequalified-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boardPrequalified-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "physicalIsolation-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "physicalIsolation-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "safeOpenProfile-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "safeOpenProfile-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "readOnlyConsent-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "readOnlyConsent-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "exclusiveEndpoint-NO",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "exclusiveEndpoint-UNKNOWN",
+        "op": "open",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshIdentity-NO",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshIdentity-UNKNOWN",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshSecurityNormal-NO",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshSecurityNormal-UNKNOWN",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshGeometry-NO",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "freshGeometry-UNKNOWN",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "qualifiedReadCapability-NO",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "qualifiedReadCapability-UNKNOWN",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "liveGeneration-NO",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "liveGeneration-UNKNOWN",
+        "op": "read",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "passive-not-active",
+        "op": "passive",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "safe-open-before-live-security",
+        "op": "open",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "historical-security-not-fresh",
+        "op": "mutate",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "read-consent-not-mutation-consent",
+        "op": "mutate",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "missing-architecture-permit",
+        "op": "mutate",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "stale-generation",
+        "op": "mutate",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-without-separate-consent",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown-boot-slot",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "unknown-exit",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-stale-generation",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-verifiedStorageResult-NO",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-verifiedStorageResult-UNKNOWN",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-bootPermit-NO",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-bootPermit-UNKNOWN",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-freshIdentity-NO",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-freshIdentity-UNKNOWN",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-freshSecurityNormal-NO",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-freshSecurityNormal-UNKNOWN",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-physicalIsolation-NO",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "boot-physicalIsolation-UNKNOWN",
+        "op": "boot",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      }
+    ],
+    "openCombinations": 729,
+    "openAllowed": 1,
+    "reviewCorrection": "Initial draft predicate omitted explicit verified-storage and boot-permit prerequisites. Corrected to require current read/session qualification plus verified storage and one-shot boot permit; ten extra negative cases. No authority granted by this model."
+  },
+  "admission": {
+    "deviceOpen": false,
+    "rawRead": false,
+    "stubExecution": false,
+    "flashMutation": false,
+    "bootReset": false,
+    "efuseWrite": false
+  },
+  "next": "P01-06"
+}
