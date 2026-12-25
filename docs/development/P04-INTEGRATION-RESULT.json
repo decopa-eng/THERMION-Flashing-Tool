@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "tasks": [
+    "P04-09",
+    "P04-10"
+  ],
+  "testedCommit": "f3c4b16cb9f9a733b58a200be76b822cdea103bf",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "host": {
+    "id": 51843725874,
+    "conclusion": "success",
+    "windows": {
+      "job": 160280243538,
+      "ctest": "18/18 PASS",
+      "sha256": "bbdbdf7b60821687fd3a00bf3dbe713ce729bf366edd5debd82b5bb3296ec8e6",
+      "graphOn": 35,
+      "graphOff": 16
+    },
+    "linux": {
+      "job": 160280243759,
+      "ctest": "18/18 PASS",
+      "sha256": "67f21537245b176c9041e80f502aba6519f6257130673c4d5d9f86ab0d18c446",
+      "graphOn": 34,
+      "graphOff": 15
+    },
+    "sanitizer": {
+      "job": 160280243894,
+      "ctest": "18/18 PASS",
+      "sha256": "44e79640de46fac72bbe269eaedae324411a96bcd4a011f856999796f88b231a",
+      "profile": "Debug O1 ASan/UBSan, leak detection, no recover"
+    }
+  },
+  "design": {
+    "id": 51843725924,
+    "job": 160280244025,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "factoryRoles": 5,
+    "noopBootPaths": 4,
+    "preflightDenials": 13,
+    "restartPositive": 2,
+    "restartDenials": 12,
+    "providerScenarios": 6,
+    "providerDenied": 4,
+    "providerInterrupted": 1,
+    "graphNegativeTotal": 42,
+    "nativeCalls": 0
+  },
+  "previousCancelledRun": 51842238156,
+  "limitations": [
+    "Scoped model F011/F016/F018/F033/F037 only. Rollback limited to exact five-role-compatible whole original image; arbitrary restore unsupported. Synthetic fixtures, no physical boot or power-loss durability, native provider, actual storage or product acceptance.",
+    "Scoped WINDOWS_HOST stage exit only. Positive synthetic fixture intentionally bypasses public factory admission; real M06 rejects forged package. No native serial flash wiring, real provider independence, licensed stub, power-loss durable storage or physical permission. Physical gaps routed to P07 and P08; F021 and all final feature/gate acceptance open."
+  ],
+  "review": "Same-agent; actual final CI logs and exact commit checked. No final features or gates closed.",
+  "next": "P05-01"
+}

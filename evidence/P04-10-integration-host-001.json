@@ -1,0 +1,29 @@
+{
+  "task": "P04-10",
+  "stage": "P04",
+  "level": "WINDOWS_HOST",
+  "commit": "f3c4b16cb9f9a733b58a200be76b822cdea103bf",
+  "profile": "Windows x64 Release, Linux x64 Release, separate Linux Debug O1 ASan/UBSan; synthetic only",
+  "artifactDigest": "bbdbdf7b60821687fd3a00bf3dbe713ce729bf366edd5debd82b5bb3296ec8e6",
+  "dependencyEvidence": [
+    "evidence/P02-06-foundation-host-001.json",
+    "evidence/P03-04-diagnostics-host-001.json",
+    "evidence/P04-02-optimization-host-001.json",
+    "evidence/P04-03-package-host-001.json",
+    "evidence/P04-04-qualification-host-001.json",
+    "evidence/P04-05-backup-host-001.json",
+    "evidence/P04-06-journal-host-001.json",
+    "evidence/P04-07-verification-host-001.json",
+    "evidence/P04-08-executor-host-001.json",
+    "evidence/P04-09-workflow-host-001.json"
+  ],
+  "externalEvidence": [],
+  "result": "PASS",
+  "fixture": "tests/workflow/workflow_tests.cpp; tests/verification_harness/executor_fixture.hpp; tools/check_foundation.cjs; P04-INTEGRATION-REVIEW.md; host 51843725874; design 51843725924",
+  "expected": "Complete synthetic recovery on Windows, disabled capability and provider boundary failures, negative module authority tests and disposition of physical gaps",
+  "observed": "18/18 CTest per profile; six provider integration scenarios per profile (one ROM success, four denied, one interrupted); stub disabled; zero native calls; Windows/Linux graph ON/OFF 11/10 rejected each, design 35/39/20 passed. Earlier combined Linux timeout corrected by separate sanitizer job, no removed tests.",
+  "limitations": "Scoped WINDOWS_HOST stage exit only. Positive synthetic fixture intentionally bypasses public factory admission; real M06 rejects forged package. No native serial flash wiring, real provider independence, licensed stub, power-loss durable storage or physical permission. Physical gaps routed to P07 and P08; F021 and all final feature/gate acceptance open.",
+  "evidencePath": "evidence/P04-10-integration-host-001.json",
+  "featureClaims": [],
+  "gateClaims": []
+}
