@@ -19,6 +19,22 @@ struct FlashMap {
 struct Transfer {std::uint64_t bytes{},milliseconds{};bool operator==(const Transfer&)const noexcept=default;};
 // Descriptive adjacency only, never a guard or authorization decision.
 [[nodiscard]] bool transition_allowed(Phase from,Phase to)noexcept;
+enum class LogState : std::uint8_t {complete,incomplete,unavailable};
+struct Diagnostic {
+    LogState state{LogState::unavailable};
+    std::uint32_t lines{},boot_markers{},panic_markers{},malformed_lines{};
+    bool operator==(const Diagnostic&)const noexcept=default;
+};
+enum class ReportState : std::uint8_t {unknown,blocked,interrupted,flash_verified,no_write_verified};
+enum class JournalState : std::uint8_t {not_supplied,unreadable,incomplete,complete};
+struct ReportSummary {
+    ReportState state{ReportState::unknown};
+    Boot boot{Boot::unknown};
+    JournalState journal{JournalState::not_supplied};
+    std::uint32_t planned{},verified{};
+    bool pending{};
+    bool operator==(const ReportSummary&)const noexcept=default;
+};
 struct Frame {
     std::uint64_t operation{},generation{},sequence{};
     Phase phase{Phase::idle};
@@ -28,6 +44,8 @@ struct Frame {
     FlashMap map{};
     std::optional<std::uint32_t> reconciled;
     std::optional<Transfer> transfer;
+    std::optional<Diagnostic> diagnostic;
+    std::optional<ReportSummary> report;
     bool operator==(const Frame&)const noexcept=default;
 };
 }

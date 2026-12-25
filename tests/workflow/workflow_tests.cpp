@@ -95,6 +95,7 @@ struct Bridge final:w::Evidence,w::ModelRun,w::ObservationModel{
         auto permit=model.issue_boot(g,*tick,token);if(!permit)return std::nullopt;
         tick=clock.now();if(!tick||!model.reset(*permit,g,*tick,token))return std::nullopt;
         ++resets;op.dev.rom_live=false;op.oracle->boot_ok=observe_ok;
+        if(op.clock.sample)op.clock.sample(op.clock.context);
         if(!observe_ok)return std::nullopt;
         auto fresh=a.binding;++fresh.generation;
         const auto proof=guard(fresh,p::State::BOOT_OBSERVING,p::Event::observed_expected_boot);
@@ -280,7 +281,9 @@ void provider_integration(unsigned fault){
     CHECK(link.closes==1&&!link.opened);
     op.dev.witness=nullptr;
 }
-int main(){
+#include "ui_integration.hpp"
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--ui-integration"){ui_integration();return 0;}
     factory();for(unsigned b=0;b<4;++b)no_write(b);
     for(unsigned n=0;n<13;++n)denial(n);
     restart(false,0);restart(true,0);

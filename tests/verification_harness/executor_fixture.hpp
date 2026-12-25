@@ -81,7 +81,7 @@ bool transition(p::ModelPolicy& model,const p::Binding& b,p::Event event,c::Tick
 }
 
 enum class Fault {none,retry,retry_twice,retry_changed,uncertain,partial,ack_only,cancel,stale,corrupt_journal,deny_receipt};
-struct Clock final:c::Clock {mutable c::Tick tick=1;c::Result<c::Tick> now()const noexcept override{return tick++;}};
+struct Clock final:c::Clock {mutable c::Tick tick=1;void* context{};void(*sample)(void*)noexcept{};c::Result<c::Tick> now()const noexcept override{if(sample)sample(context);return tick++;}};
 struct Journal final:j::Store {
     Buffer data;bool exists=false,flush_ok=true;
     j::Facts facts()const noexcept override{return {true,true,true,true};}

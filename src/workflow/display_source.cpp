@@ -50,4 +50,31 @@ bool transition_allowed(Phase from,Phase to)noexcept{
     return false;
 }
 }
+display::Diagnostic display_log(const diagnostics::LogSummary& r)noexcept{
+    using S=diagnostics::InputStatus;using D=display::LogState;
+    if(r.status!=S::complete&&r.status!=S::incomplete)return {};
+    return {r.status==S::complete?D::complete:D::incomplete,r.lines,r.boot_markers,r.panic_markers,r.malformed_lines};
+}
+display::ReportSummary display_report(const reporting::Snapshot& r)noexcept{
+    using S=reporting::Storage;using D=display::ReportState;
+    D state=D::unknown;
+    switch(r.storage()){
+    case S::blocked:state=D::blocked;break;
+    case S::interrupted:state=D::interrupted;break;
+    case S::flash_verified:state=D::flash_verified;break;
+    case S::no_write_verified:state=D::no_write_verified;break;
+    default:break;
+    }
+    using B=reporting::Boot;
+    const auto boot=r.boot()==B::observed?display::Boot::observed:r.boot()==B::not_tested?display::Boot::not_tested:display::Boot::unknown;
+    using J=reporting::JournalState;using DJ=display::JournalState;
+    DJ journal=DJ::not_supplied;
+    switch(r.journal_state()){
+    case J::unreadable:journal=DJ::unreadable;break;
+    case J::incomplete:journal=DJ::incomplete;break;
+    case J::complete:journal=DJ::complete;break;
+    default:break;
+    }
+    return {state,boot,journal,r.planned_steps(),r.verified_steps(),r.pending_intent()};
+}
 }

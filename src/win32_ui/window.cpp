@@ -81,7 +81,7 @@ struct Window::State {
         const auto v=model.view();const auto timeline=model.timeline();
         const auto gen=timeline.empty()?0:timeline.back().generation,seq=timeline.empty()?0:timeline.back().sequence;
         const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
-        mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle);
+        mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle&&!v.report);
         const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready();
         if(has_view&&!force&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready)return;
         last_intake_status=intake_status;last_intake_ready=intake_ready;
@@ -122,6 +122,37 @@ struct Window::State {
         default:b.add(tr?L"Hazır değilse dosya alımı kapalı":L"Intake disabled unless idle");break;
         }b.add(L"\r\n");
         if(!drop.registered())b.add(tr?L"Sürükle-bırak kapalı; Dosya seç kullanılabilir.\r\n":L"Drag/drop unavailable; use Browse.\r\n");
+        if(v.diagnostic){
+            const auto& a=*v.diagnostic;using L=p::d::LogState;
+            b.add(tr?L"Tanılama (model): ":L"Diagnostics (model): ");
+            b.add(a.state==L::complete?(tr?L"Tam":L"Complete"):a.state==L::incomplete?(tr?L"Eksik":L"Incomplete"):unknown);
+            if(a.state!=L::unavailable){
+                b.add(tr?L" | Satır / açılış / panic / bozuk: ":L" | Lines / boot / panic / malformed: ");
+                b.number(std::optional(a.lines),unknown);b.add(L" / ");b.number(std::optional(a.boot_markers),unknown);b.add(L" / ");
+                b.number(std::optional(a.panic_markers),unknown);b.add(L" / ");b.number(std::optional(a.malformed_lines),unknown);
+            }b.add(L"\r\n");
+        }
+        if(v.report){
+            using R=p::d::ReportState;using J=p::d::JournalState;
+            const auto& r=*v.report;
+            b.add(tr?L"Rapor (model): ":L"Report (model): ");
+            switch(r.state){
+            case R::blocked:b.add(tr?L"Engellendi":L"Blocked");break;
+            case R::interrupted:b.add(tr?L"Kesintiye uğradı":L"Interrupted");break;
+            case R::flash_verified:b.add(tr?L"Flash doğrulandı":L"Flash verified");break;
+            case R::no_write_verified:b.add(tr?L"Yazmasız doğrulandı":L"No write verified");break;
+            default:b.add(unknown);break;
+            }
+            b.add(tr?L" | Günlük: ":L" | Journal: ");
+            switch(r.journal){
+            case J::complete:b.add(tr?L"Tam":L"Complete");break;
+            case J::incomplete:b.add(tr?L"Eksik":L"Incomplete");break;
+            case J::unreadable:b.add(tr?L"Okunamıyor":L"Unreadable");break;
+            default:b.add(tr?L"Yok":L"Not supplied");break;
+            }
+            if(r.pending)b.add(tr?L" | Çözümlenmemiş işlem":L" | Pending intent");
+            b.add(L"\r\n");
+        }
         b.add(p::help(v.language,v.guidance).visible);b.add(L"\r\n");
         if(v.mode==p::Mode::expert){b.add(tr?L"Zaman çizelgesi (model):\r\n":L"Timeline (model):\r\n");
             for(const auto& entry:timeline){b.add(p::label(v.language,entry.phase).visible);b.add(L"\r\n");}}

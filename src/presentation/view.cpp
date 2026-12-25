@@ -79,12 +79,36 @@ bool valid(const d::Frame& f)noexcept{
     if((f.phase==P::plan_review||f.phase==P::backup||f.phase==P::armed||f.phase==P::writing||f.phase==P::verifying)&&!f.map.known)return false;
     if((f.phase==P::armed||f.phase==P::writing||f.phase==P::verifying)&&n==0)return false;
     if(f.transfer&&f.transfer->bytes>64ull*1024*1024)return false;
+    if(f.diagnostic){
+        const auto& a=*f.diagnostic;
+        if(a.state>d::LogState::unavailable||a.lines>1024u*1024u||
+           a.boot_markers>a.lines||a.panic_markers>a.lines-a.boot_markers||
+           a.malformed_lines>a.lines-a.boot_markers-a.panic_markers)return false;
+        if(a.state==d::LogState::unavailable&&a.lines)return false;
+    }
+    if(f.report){
+        const auto& r=*f.report;using R=d::ReportState;using J=d::JournalState;
+        if(r.state>R::no_write_verified||r.boot>B::observed||r.journal>J::complete||
+           r.planned>d::sectors||r.verified>r.planned||
+           (r.pending&&r.verified==r.planned)||
+           (r.journal==J::complete&&(r.pending||r.verified!=r.planned))||
+           ((r.journal==J::not_supplied||r.journal==J::unreadable)&&(r.pending||r.verified)))return false;
+        if(f.map.known&&r.planned!=n)return false;
+        if(r.state==R::flash_verified&&(f.storage!=S::flash_verified||r.journal!=J::complete||!r.planned))return false;
+        if(r.state==R::no_write_verified&&(f.storage!=S::no_write_verified||r.planned||r.journal!=J::not_supplied))return false;
+        if(r.state==R::blocked&&(f.storage!=S::unknown||r.pending||r.verified||(f.phase!=P::idle&&f.phase!=P::blocked)))return false;
+        if(r.state==R::interrupted&&(f.storage!=S::unknown||f.phase!=P::recovery_required))return false;
+        if(r.state!=R::unknown&&r.boot!=f.boot)return false;
+        if(r.boot==B::observed&&f.boot!=B::observed)return false;
+        if(f.phase!=P::complete&&f.phase!=P::recovery_required&&f.phase!=P::blocked&&f.phase!=P::idle)return false;
+    }
     return true;
 }
 // UI does not reimplement policy edges or issue authority. Reject impossible
 // terminal regressions, missing sequence and immutable evidence changes.
 Help guide(const d::Frame& f)noexcept{
     if(f.phase==P::recovery_required)return Help::recovery;
+    if(f.report&&(f.report->state==d::ReportState::blocked||f.report->state==d::ReportState::unknown))return Help::inspect_history;
     if(f.phase==P::blocked)return Help::inspect_history;
     if(f.phase==P::complete||f.phase==P::flash_verified||f.phase==P::no_write_verified||f.phase==P::boot_observed)return Help::done;
     if(busy(f.phase))return Help::wait;
@@ -119,7 +143,7 @@ Update Model::ingest(const d::Frame& f)noexcept{
             if(fault_||last_.phase!=P::boot_observing||f.phase!=P::boot_observed||
                f.storage!=last_.storage||f.map!=last_.map||f.reconciled!=last_.reconciled)return reject();
         }else{
-            if(f.phase!=P::idle||f.storage!=S::unknown||f.boot!=B::not_tested||f.map.known||f.reconciled||f.transfer)return reject();
+            if(f.phase!=P::idle||f.storage!=S::unknown||f.boot!=B::not_tested||f.map.known||f.reconciled||f.transfer||f.report||f.diagnostic)return reject();
             if(has_&&((fault_&&f.prior_retired!=F::yes)||(!fault_&&!terminal(last_.phase)&&last_.phase!=P::idle)))return reject();
             used_=0;
         }
@@ -127,6 +151,8 @@ Update Model::ingest(const d::Frame& f)noexcept{
     }else{
         if(fault_||f.operation!=last_.operation||last_.sequence==std::numeric_limits<std::uint64_t>::max()||f.sequence!=last_.sequence+1)return reject();
         if(terminal(last_.phase)&&f.phase!=last_.phase)return reject();
+        if(last_.report&&f.report!=last_.report)return reject();
+        if(last_.report&&f.phase!=last_.phase)return reject();
         if(!d::transition_allowed(last_.phase,f.phase))return reject();
         const bool review_closed=f.phase==P::idle&&(last_.phase==P::dry_run||last_.phase==P::read_only||last_.phase==P::offline);
         if(!review_closed&&last_.map.known&&f.map!=last_.map)return reject();
@@ -160,6 +186,7 @@ View Model::view()const noexcept{
     v.isolated=last_.isolated;v.preflight=last_.preflight;v.storage=last_.storage;v.boot=last_.boot;
     v.map=last_.map;if(v.map.known)v.planned=count(v.map);v.reconciled=last_.reconciled;
     if(last_.transfer){v.transferred=last_.transfer->bytes;v.bytes_per_second=rate_;}
+    v.diagnostic=last_.diagnostic;v.report=last_.report;
     v.guidance=guide(last_);v.cancel_request=busy(last_.phase);
     v.review_request=(last_.phase==P::plan_review||last_.phase==P::boot_review)&&last_.connected==F::yes&&
         last_.package_trusted==F::yes&&last_.isolated==F::yes&&last_.preflight==F::yes&&last_.map.known;

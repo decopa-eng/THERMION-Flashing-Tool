@@ -23,6 +23,8 @@ struct View {
     d::FlashMap map{};
     std::optional<std::uint32_t> planned,reconciled;
     std::optional<std::uint64_t> transferred,bytes_per_second;
+    std::optional<d::Diagnostic> diagnostic;
+    std::optional<d::ReportSummary> report;
     Help guidance{Help::idle};
     // UI requests review/cancel only; never enables physical mutation/reset.
     bool review_request{},cancel_request{};

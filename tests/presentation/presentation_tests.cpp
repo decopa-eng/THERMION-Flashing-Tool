@@ -82,6 +82,27 @@ int main(){
     for(auto phase:{d::Phase::passive,d::Phase::isolation,d::Phase::inspection})advance(q,z,phase);
     next(z,d::Phase::dry_run);plan(z);CHECK(q.ingest(z)==p::Update::accepted);
     next(z,d::Phase::idle);z.map={};z.reconciled.reset();CHECK(q.ingest(z)==p::Update::accepted&&!q.view().planned);}
+    // Integrated summaries are bounded, cannot create storage or boot success,
+    // and a retired outcome cannot be silently replaced in the same operation.
+    unsigned summary_denials=0;
+    for(unsigned n=0;n<8;++n){
+        p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);++z.sequence;
+        switch(n){
+        case 0:z.diagnostic=d::Diagnostic{d::LogState::complete,1,2,0,0};break;
+        case 1:z.diagnostic=d::Diagnostic{d::LogState::complete,2,1,1,1};break;
+        case 2:z.diagnostic=d::Diagnostic{d::LogState::unavailable,1,0,0,0};break;
+        case 3:z.report=d::ReportSummary{d::ReportState::flash_verified,d::Boot::not_tested,d::JournalState::complete,1,1,false};break;
+        case 4:z.report=d::ReportSummary{d::ReportState::blocked,d::Boot::not_tested,d::JournalState::incomplete,1,0,true};break;
+        case 5:z.report=d::ReportSummary{d::ReportState::blocked,d::Boot::observed,d::JournalState::not_supplied,0,0,false};break;
+        case 6:z.report=d::ReportSummary{d::ReportState::interrupted,d::Boot::not_tested,d::JournalState::incomplete,1,0,true};break;
+        default:z.report=d::ReportSummary{d::ReportState::unknown,d::Boot::unknown,d::JournalState::complete,1,0,false};break;
+        }
+        CHECK(q.ingest(z)==p::Update::rejected&&q.view().stream_error);++summary_denials;
+    }
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);++z.sequence;
+    z.report=d::ReportSummary{d::ReportState::blocked,d::Boot::not_tested,d::JournalState::not_supplied,0,0,false};
+    CHECK(q.ingest(z)==p::Update::accepted&&q.view().guidance==p::Help::inspect_history);
+    ++z.sequence;z.report.reset();CHECK(q.ingest(z)==p::Update::rejected);++summary_denials;}
     CHECK(!m.preferences(static_cast<p::Mode>(255),p::Language::en));
-    std::cout<<"P05_03_PRESENTATION_PASS resources="<<resources<<" mode_combinations="<<combos<<" invalid_frames="<<faults<<" timeline_cap="<<p::timeline_cap<<" no_authority=1 duplicate_conflict=1 zero_sequence=1 no_write=1 dry_run_close=1\n";
+    std::cout<<"P05_03_PRESENTATION_PASS resources="<<resources<<" mode_combinations="<<combos<<" invalid_frames="<<faults<<" timeline_cap="<<p::timeline_cap<<" no_authority=1 duplicate_conflict=1 zero_sequence=1 no_write=1 dry_run_close=1 summary_denials="<<summary_denials<<"\n";
 }
