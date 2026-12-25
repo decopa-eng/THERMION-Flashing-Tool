@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "task": "P01-03",
+  "date": "2026-12-25",
+  "sourceRegisterCommit": "006a6bb2b185dac8bc6a7f219757b2a4c93b9229",
+  "sourceRegisterBlob": "a27c34b06fed7f237297cdb6eda32cc5f9b69978",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "scope": "DESIGN reference behavior and capability disposition only; not product implementation or physical qualification",
+  "protocol": {
+    "repo": "espressif/esptool",
+    "commit": "0c7cc45fb2a35a8e3208f2079c146abe46739767",
+    "files": [
+      {
+        "path": "docs/en/advanced-topics/serial-protocol.rst",
+        "blob": "2abb2cb2e3d6a35110f0ef1ba44942fd771becef"
+      },
+      {
+        "path": "docs/en/esptool/advanced-commands.rst",
+        "blob": "4ee0cd0fb632ea5e75952279fc55b79034806bb3"
+      },
+      {
+        "path": "docs/en/esptool/basic-commands.rst",
+        "blob": "bfa35d97661c5d8b1c4e99730abf633615a3b945"
+      },
+      {
+        "path": "docs/en/esptool/flasher-stub.rst",
+        "blob": "45a4eaa084c84d1c9980976e0dd9779210f1a678"
+      },
+      {
+        "path": "docs/en/troubleshooting.rst",
+        "blob": "450051a1bd9c06b91768dab81e87a13e78d90d56"
+      },
+      {
+        "path": "esptool/loader.py",
+        "blob": "c2bbf96a66807c6e5186a64add8daff53b06e09a"
+      },
+      {
+        "path": "esptool/targets/esp32c3.py",
+        "blob": "88fc7372624e16c5376cfedef51361e14aea5099"
+      },
+      {
+        "path": "esptool/targets/esp32.py",
+        "blob": "75d095fcc2e3b6ddf3d455bd6a2d0697ccb84478"
+      },
+      {
+        "path": "esptool/cmds.py",
+        "blob": "97f17b8e9af3bd729a8603c2375cda2d43fed4ce"
+      }
+    ],
+    "license": "GPL-2.0-or-later reference only; no source, fixture or code copied into product",
+    "findings": [
+      {
+        "id": "D01",
+        "subject": "Framing and responses",
+        "finding": "SLIP, little-endian header, bounded declared length, response direction and operation correlation; ordinary ROM has four status/reserved bytes, stub two. P04 must test exact expected response length, malformed escape/short/oversize/duplicate/unexpected reply and timeout; do not infer success from any ACK."
+      },
+      {
+        "id": "D02",
+        "subject": "ROM full read feasibility",
+        "finding": "C3 inherits ESP32ROM read behavior in pinned reference; 64-byte response buffer per request, last logical read may be shorter. 4 MiB /64 = 65,536 requests per full read (arithmetic, not measured throughput). Capability depends on actual ROM/security/geometry; no secure download read."
+      },
+      {
+        "id": "D03",
+        "subject": "Stub streaming read",
+        "finding": "Narrative and pinned reference agree on four input words; table says four but names five fields. Treat table as ambiguous; reference behavior is candidate for P04 independent wire fixture, no guessing. Raw data frames then cumulative ACK and final 16-byte MD5; bounded streaming host SHA-256, exact count and final digest; no unbounded whole-flash buffers."
+      },
+      {
+        "id": "D04",
+        "subject": "Compressed framing and size",
+        "finding": "Documentation calls gzip Deflate generically; reference uses zlib.compress, i.e. RFC1950 wrapped DEFLATE. Documentation describes additional encryption word as ROM-only; pinned host includes it for stub too. Provider-specific shape must be resolved against exact release and synthetic fixtures before enabling. No encryption mode or header patch."
+      },
+      {
+        "id": "D05",
+        "subject": "Erase and padding",
+        "finding": "ROM begins erase before data; stub erases just in time (4 KiB/64 KiB noted). Transfer padding and rounded size are not permission to affect retained bytes. Model actual provider footprint and compare whole geometry; otherwise deny. Uncertain command outcome retires permit, never blindly replays."
+      },
+      {
+        "id": "D06",
+        "subject": "Finish semantics",
+        "finding": "Documentation describes ending download as potentially leaving loader or starting user code. No automatic reset/end command from recovery completion; qualify nonbooting finalization separately in P04/P07, then optional approved observation. OHAI handshake is not payload integrity or board authentication."
+      },
+      {
+        "id": "D07",
+        "subject": "Security restriction",
+        "finding": "SDM forbids raw flash/RAM reads and stub; basic write can be available upstream but THERMION denies because mandatory verified backup/readback impossible. Pinned troubleshooting also reports C3 secure-boot RAM stub execution restriction; do not attempt workaround. Unknown security fails closed."
+      }
+    ]
+  },
+  "stub": {
+    "repo": "espressif/esp-flasher-stub",
+    "tag": "v2.2.0",
+    "commit": "7eb09614639193a69d17446ce15c001f9a186a2d",
+    "releaseId": 484988631,
+    "asset": {
+      "name": "esp32c3.json",
+      "id": 891010874,
+      "bytes": 10652,
+      "reportedSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+      "url": "https://github.com/espressif/esp-flasher-stub/releases/download/v2.2.0/esp32c3.json",
+      "bytesFetched": false,
+      "digestIndependentlyVerified": false,
+      "disposition": "DEFERRED: release metadata only; connector direct download returned 404; no payload imported"
+    },
+    "files": [
+      {
+        "path": "LICENSE-MIT",
+        "blob": "73068b768c59810784f26b00b6e1f5caed4aade8"
+      },
+      {
+        "path": "LICENSE-APACHE",
+        "blob": "d11f8e7ae81a61d117dcb9624240250778f1af93"
+      },
+      {
+        "path": "README.md",
+        "blob": "184f47029baa072e3fbc018256e9533d3020d2ae"
+      },
+      {
+        "path": "docs/architecture.md",
+        "blob": "535ce4b4453493cfc074c904c49670c0b5392f76"
+      },
+      {
+        "path": ".github/workflows/build_and_release.yml",
+        "blob": "87235ec39cbab514f69815f73e543599c92e5617"
+      }
+    ],
+    "submodule": {
+      "repo": "espressif/esp-stub-lib",
+      "commit": "a42b0902a4bd19727fb5337268daa84735dcae7b",
+      "license": "Apache-2.0 OR MIT",
+      "licenseBlobs": [
+        "73068b768c59810784f26b00b6e1f5caed4aade8",
+        "d11f8e7ae81a61d117dcb9624240250778f1af93"
+      ]
+    },
+    "license": "Apache-2.0 OR MIT at root; exact generated artifact, embedded notices, build toolchain and transitive file terms still pending",
+    "admission": false,
+    "required": "P04-02 fetch exact asset bytes, independently hash container and selected base C3 payload, verify format/memory layout/entry against pinned source and licenses, no dynamic plugins, no unrelated chip blobs; qualify actual provider before P07/P08."
+  },
+  "compression": {
+    "repo": "madler/zlib",
+    "tag": "v1.4",
+    "commit": "99623ef7097352da7993ba614161fd6a311e046e",
+    "releasePublished": "2026-11-05",
+    "license": "Zlib",
+    "licenseBlob": "b7a69d058e616651eae27b3f90c0b7fd36c099b2",
+    "headerBlob": "c7e50b834dbb03b8d30fe5dee3e5172e743ff8bd",
+    "disposition": "Candidate only, no compiled dependency admitted",
+    "security": "Release notes include CVE-2026-4738 fix in contrib/infback9; exclude contrib, minizip and unused gzip file APIs from candidate core if feasible. This is not a complete vulnerability audit. Recheck advisory status, license, bounded allocator, output cap, exact stream end/trailing bytes, malformed input, size and reproducibility at P04. ZIP container parsing separate from RFC1950 transport."
+  },
+  "capabilities": [
+    {
+      "id": "C01",
+      "capability": "Session synchronization",
+      "rom": "DOCUMENTED",
+      "stub": "DOCUMENTED",
+      "sdm": "DOCUMENTED",
+      "policy": "Active connection only after qualified safe-open and isolation; no automatic port opening.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C02",
+      "capability": "Chip/security identification",
+      "rom": "DOCUMENTED",
+      "stub": "ROM_SNAPSHOT_REQUIRED",
+      "sdm": "DOCUMENTED",
+      "policy": "Capture fresh ROM security evidence before optional stub; chip type is not board identity.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C03",
+      "capability": "Flash geometry/JEDEC ID",
+      "rom": "CONDITIONAL",
+      "stub": "CONDITIONAL",
+      "sdm": "UNAVAILABLE",
+      "policy": "Fixed qualified probe only; no generic memory/register interface; unknown geometry blocks.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C04",
+      "capability": "Full raw flash read",
+      "rom": "DOCUMENTED_SLOW",
+      "stub": "DOCUMENTED_STREAM",
+      "sdm": "UNAVAILABLE",
+      "policy": "Strong full geometry readback required; qualify exact C3 ECO, security and transport.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C05",
+      "capability": "Flash digest",
+      "rom": "DOCUMENTED_MD5",
+      "stub": "DOCUMENTED_MD5",
+      "sdm": "UNAVAILABLE",
+      "policy": "MD5 diagnostic only; compute host SHA-256 and compare all bytes.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C06",
+      "capability": "Uncompressed flash write",
+      "rom": "DOCUMENTED",
+      "stub": "DOCUMENTED",
+      "sdm": "DOCUMENTED",
+      "policy": "No physical write in any profile until backup, exact plan, provider, authorization and all 14 prerequisites pass; SDM denied.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C07",
+      "capability": "Compressed flash write",
+      "rom": "DOCUMENTED",
+      "stub": "DOCUMENTED",
+      "sdm": "UNAVAILABLE",
+      "policy": "RFC1950 zlib framing candidate; exact request shape and actual erase footprint must be qualified.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C08",
+      "capability": "Erase scheduling",
+      "rom": "BEGIN_UPFRONT",
+      "stub": "JUST_IN_TIME",
+      "sdm": "RESTRICTED",
+      "policy": "Physical erase footprint may differ from logical length; no whole-chip erase; preserve all unapproved bytes.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C09",
+      "capability": "Differential/no-write",
+      "rom": "HOST_COMPOSITION",
+      "stub": "HOST_COMPOSITION",
+      "sdm": "UNAVAILABLE",
+      "policy": "Never trust cached comparison; no automatic full reflash fallback; verify full expected after-image.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C10",
+      "capability": "Adaptive baud",
+      "rom": "DOCUMENTED",
+      "stub": "DOCUMENTED",
+      "sdm": "DOCUMENTED_RESTRICTED",
+      "policy": "Only bounded link negotiation in qualified session; no blind retries or authority transfer.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C11",
+      "capability": "Fixed RAM stub bootstrap",
+      "rom": "CONDITIONAL",
+      "stub": "NOT_APPLICABLE",
+      "sdm": "UNAVAILABLE",
+      "policy": "Separate admitted fixed C3 payload only; no arbitrary RAM code; secure boot on C3 blocks stub.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C12",
+      "capability": "End/exit/reset",
+      "rom": "CONDITIONAL",
+      "stub": "CONDITIONAL",
+      "sdm": "CONDITIONAL",
+      "policy": "Do not send end/run/reset command until semantics and separate authority qualified; no implicit boot.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C13",
+      "capability": "Encrypted or secure-boot recovery",
+      "rom": "OUT_OF_SCOPE",
+      "stub": "OUT_OF_SCOPE",
+      "sdm": "OUT_OF_SCOPE",
+      "policy": "No security bypass, encryption transform, downgrade or eFuse write; unknown/active protection denies mutation.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C14",
+      "capability": "Generic register/RAM access, plugins, arbitrary command passthrough",
+      "rom": "PROHIBITED",
+      "stub": "PROHIBITED",
+      "sdm": "PROHIBITED",
+      "policy": "No exported generic access; NAND/SPI/SDIO/plugin paths not selected for C3 UART/USB recovery.",
+      "physicalAdmission": false
+    },
+    {
+      "id": "C15",
+      "capability": "Whole-chip erase",
+      "rom": "PROHIBITED",
+      "stub": "PROHIBITED",
+      "sdm": "PROHIBITED",
+      "policy": "Exact five-role sector-aware recovery only; no whole flash wipe.",
+      "physicalAdmission": false
+    }
+  ],
+  "physicalPolicy": {
+    "rom": false,
+    "stub": false,
+    "sdm": false,
+    "encrypted": false,
+    "unknownSecurity": false,
+    "wholeChipErase": false,
+    "genericPassthrough": false
+  },
+  "next": "P01-04",
+  "open": [
+    "P04-01 bounded original wire implementation/reference fixtures",
+    "P04-02 exact release bytes, decoded payload identity and transitive licensing, stream and erase semantics",
+    "P04-03 bounded archive parsing separate from transport",
+    "P07 isolated board and real provider readback qualification",
+    "P08 separately authorized recovery and optional boot"
+  ]
+}
