@@ -1,0 +1,1090 @@
+{
+  "schema": 1,
+  "revision": "1.0",
+  "date": "2026-12-25",
+  "status": "ARCHITECTURE_ONLY",
+  "scope": {
+    "approved": 69,
+    "total": 72,
+    "excluded": [
+      "F025",
+      "F066",
+      "F072"
+    ],
+    "productionModules": 20,
+    "testModules": 2
+  },
+  "modules": [
+    {
+      "id": "M01",
+      "name": "core",
+      "scope": "Typed result, checked integers, cancellation, limits, clocks; no device or UI access",
+      "deps": [],
+      "profile": "production"
+    },
+    {
+      "id": "M02",
+      "name": "platform",
+      "scope": "Windows handles, ACL files, atomic journal storage, CNG hashes; no domain policy",
+      "deps": [
+        "M01"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M03",
+      "name": "device_discovery",
+      "scope": "Passive SetupAPI enumeration, stable identity candidates and hotplug events",
+      "deps": [
+        "M01",
+        "M02"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M04",
+      "name": "serial_transport",
+      "scope": "Exclusive overlapped COM I/O; cancellation, bounded reads, explicit line control",
+      "deps": [
+        "M01",
+        "M02"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M05",
+      "name": "image_inspector",
+      "scope": "Bounded ESP image, partition and segment parser; metadata only; no device I/O",
+      "deps": [
+        "M01"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M06",
+      "name": "package_intake",
+      "scope": "Bounded import, immutable local staging and manifest/digest validation; no device I/O",
+      "deps": [
+        "M01",
+        "M02",
+        "M05"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M07",
+      "name": "flash_protocol",
+      "scope": "Typed read and privileged mutation interfaces, ROM/stub capability providers; internal transport only",
+      "deps": [
+        "M01",
+        "M04"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M08",
+      "name": "device_session",
+      "scope": "Single device lease, connection identity/generation, read-only operations and controlled reset capability",
+      "deps": [
+        "M01",
+        "M03",
+        "M04",
+        "M07"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M09",
+      "name": "compatibility_policy",
+      "scope": "Board/security profile, package trust and thermal-isolation gate evaluation; no transport",
+      "deps": [
+        "M01",
+        "M05"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M10",
+      "name": "recovery_planner",
+      "scope": "Pure sector-level plan, dependency/order, retained data and erase footprint, dry run",
+      "deps": [
+        "M01",
+        "M05",
+        "M09"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M11",
+      "name": "backup_vault",
+      "scope": "Restricted local backup, exact identity/geometry, durable completion and compare; read-only session",
+      "deps": [
+        "M01",
+        "M02",
+        "M08",
+        "M05"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M12",
+      "name": "verification",
+      "scope": "Read-back digest/bytes, region and sector postconditions; read-only session",
+      "deps": [
+        "M01",
+        "M02",
+        "M05",
+        "M08"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M13",
+      "name": "operation_journal",
+      "scope": "Bounded crash-consistent state and checkpoint receipts; never auto-resume writes",
+      "deps": [
+        "M01",
+        "M02"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M14",
+      "name": "flash_executor",
+      "scope": "SOLE flash mutation capability holder; consume immutable authorized plan, bounded retry, reconcile readback",
+      "deps": [
+        "M01",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M12",
+        "M13"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M15",
+      "name": "diagnostics",
+      "scope": "Offline metadata/compare, bounded read-only serial monitor, diagnostic log parser; no command injection",
+      "deps": [
+        "M01",
+        "M05",
+        "M08",
+        "M11"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M16",
+      "name": "reporting",
+      "scope": "Redacted immutable event projection, local history and report export",
+      "deps": [
+        "M01",
+        "M02",
+        "M13"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M17",
+      "name": "workflow",
+      "scope": "Coordinates intake, explicit user authorization, backup, execution, verification, recovery and reset gates",
+      "deps": [
+        "M01",
+        "M03",
+        "M06",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M18",
+      "name": "presentation",
+      "scope": "Typed view model, TR/EN resources, accessibility, Basic/Expert, original theme; no device access",
+      "deps": [
+        "M01",
+        "M17"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M19",
+      "name": "win32_ui",
+      "scope": "Win32/Direct2D/DirectWrite, OLE file drop, native accessibility and bounded UI event queue",
+      "deps": [
+        "M01",
+        "M02",
+        "M18"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "M20",
+      "name": "composition",
+      "scope": "Static dependency wiring, startup/self-test, platform entry; no direct raw flash use",
+      "deps": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19"
+      ],
+      "profile": "production"
+    },
+    {
+      "id": "T01",
+      "name": "simulation",
+      "scope": "Host fake serial/device, flash model, clock and failures; test-only",
+      "deps": [
+        "M01",
+        "M04",
+        "M07",
+        "M08"
+      ],
+      "profile": "test-only"
+    },
+    {
+      "id": "T02",
+      "name": "verification_harness",
+      "scope": "Contract, mutation, scenario, integration and resource benchmark tests; test-only",
+      "deps": [
+        "M01",
+        "M05",
+        "M06",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "T01"
+      ],
+      "profile": "test-only"
+    }
+  ],
+  "features": [
+    {
+      "id": "F001",
+      "name": "Smart Device Detection",
+      "owner": "M03",
+      "gate": "A01",
+      "acceptance": "Passive arrival/removal and ambiguous-device selection; zero automatic reset.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F002",
+      "name": "Smart COM Tracking",
+      "owner": "M03",
+      "gate": "A01",
+      "acceptance": "Re-enumeration with verified stable identity; COM reuse cannot rebind a write.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F003",
+      "name": "Auto Boot Mode",
+      "owner": "M08",
+      "gate": "A02",
+      "acceptance": "Qualified reset-line profile; explicit isolation and consent first; manual fallback.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F004",
+      "name": "Adaptive Baud Rate",
+      "owner": "M07",
+      "gate": "A05",
+      "acceptance": "Bounded negotiation, read proof and lower-rate fallback; no retries across unidentified devices.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F005",
+      "name": "USB Diagnostics",
+      "owner": "M15",
+      "gate": "A01",
+      "acceptance": "Distinguish absent/locked port, timeout and unsupported driver without installing drivers.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F006",
+      "name": "Device Passport",
+      "owner": "M08",
+      "gate": "A02",
+      "acceptance": "Report observed identity, chip, flash and security with unknown states; identifiers local.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F007",
+      "name": "Board Compatibility Guard",
+      "owner": "M09",
+      "gate": "A03",
+      "acceptance": "Reject same-chip wrong board, ambiguous revision and unknown security/geometry.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F008",
+      "name": "Flash Health Check",
+      "owner": "M15",
+      "gate": "A06",
+      "acceptance": "Read-only ID and repeatability checks; never claim endurance or hidden faults.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F009",
+      "name": "Firmware Fingerprint",
+      "owner": "M15",
+      "gate": "A06",
+      "acceptance": "Compare observed digest to trusted catalog; unmatched remains unknown.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F010",
+      "name": "Smart Recovery",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Read-based plan changes only verified affected sectors; no guessed damaged region.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F011",
+      "name": "Deep Factory Recovery",
+      "owner": "M17",
+      "gate": "A07",
+      "acceptance": "Five-image manifest, full backup, explicit destructive consent, verified write footprint.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F012",
+      "name": "Bootloader Recovery",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Qualified loader role and bounds only; no force mode or security bypass.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F013",
+      "name": "Partition Recovery",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Verify table digest, nonoverlap, app compatibility and retained sectors.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F014",
+      "name": "NVS Reset",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Explicit configuration-loss consent; backup and authorized exact region.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F015",
+      "name": "OTA Recovery",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Verify boot-selection contract and valid target image before reset.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F016",
+      "name": "Power Loss Recovery",
+      "owner": "M17",
+      "gate": "A08",
+      "acceptance": "Every disconnect/crash leaves unknown affected sector state; reconcile on reconnect, fresh approval.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F017",
+      "name": "Intelligent Retry",
+      "owner": "M14",
+      "gate": "A08",
+      "acceptance": "Retry only classified transient failures within bounded budgets and verified lease.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F018",
+      "name": "Safe Rollback",
+      "owner": "M17",
+      "gate": "A08",
+      "acceptance": "Same-device verified backup and new plan; no automatic rollback or reset.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F019",
+      "name": "Differential Flashing",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Sector merge and comparison preserve untouched bytes, full final postcondition.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F020",
+      "name": "Compressed Flash Transfer",
+      "owner": "M07",
+      "gate": "A05",
+      "acceptance": "Capability-gated streaming; exact uncompressed digest and fallback.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F021",
+      "name": "Dual Flash Engine",
+      "owner": "M07",
+      "gate": "A05",
+      "acceptance": "ROM vs qualified licensed stub; explicit capabilities, no unsafe fallback.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F022",
+      "name": "Full Flash Backup",
+      "owner": "M11",
+      "gate": "A04",
+      "acceptance": "Read entire known geometry twice or equivalent verified read proof; durable receipt before writes.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F023",
+      "name": "Selective Backup",
+      "owner": "M11",
+      "gate": "A04",
+      "acceptance": "Exact approved ranges, metadata and bounded read; not full-recovery substitute.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F024",
+      "name": "Automatic Backup Vault",
+      "owner": "M11",
+      "gate": "A04",
+      "acceptance": "Per-device versioned local ACL vault; atomic completion and retention without deleting latest recovery.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F026",
+      "name": "Backup Integrity Check",
+      "owner": "M11",
+      "gate": "A04",
+      "acceptance": "Verify manifest and every file SHA-256; reject truncation/identity mismatch.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F027",
+      "name": "Backup Comparison",
+      "owner": "M11",
+      "gate": "A06",
+      "acceptance": "Offline range/digest diff with matching layout; no disclosure of raw secrets.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F028",
+      "name": "Partition Explorer",
+      "owner": "M05",
+      "gate": "A06",
+      "acceptance": "Bounded parser, overflow/overlap and malformed records rejected; visual map.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F029",
+      "name": "BIN Inspector",
+      "owner": "M05",
+      "gate": "A06",
+      "acceptance": "ESP headers, segments, descriptor, checksum/digest; unknown metadata explicit.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F030",
+      "name": "Firmware Package Manager",
+      "owner": "M06",
+      "gate": "A03",
+      "acceptance": "Versioned trusted manifest; immutable staging; quarantine unknown packages.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F031",
+      "name": "Configuration Preservation",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Default off for factory reset; only validated compatible schema and explicit alternate plan.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F032",
+      "name": "Security Inspector",
+      "owner": "M09",
+      "gate": "A03",
+      "acceptance": "Read-only state incl secure boot/encryption/download mode; unknown denies mutation.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F033",
+      "name": "Preflight Check",
+      "owner": "M17",
+      "gate": "A03",
+      "acceptance": "Complete guard evaluation before mutation; fresh snapshot bound to plan/lease.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F034",
+      "name": "Post-Flash Verification",
+      "owner": "M12",
+      "gate": "A09",
+      "acceptance": "Verify all intended bytes and retained affected-sector bytes; fail closed.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F035",
+      "name": "Flash Boundary Protection",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Checked 64-bit bounds, sector erase expansion, no overlap or unapproved region.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F036",
+      "name": "Package Authenticity",
+      "owner": "M06",
+      "gate": "A03",
+      "acceptance": "Pinned trusted manifest or admitted signature; hashes alone do not prove vendor authenticity.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F037",
+      "name": "Boot Verification",
+      "owner": "M17",
+      "gate": "A09",
+      "acceptance": "Separate explicitly safe reset consent; bounded read-only logs, status not physical acceptance.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F038",
+      "name": "Dry Run",
+      "owner": "M10",
+      "gate": "A07",
+      "acceptance": "Pure plan and read-only checks; mutation and reset unavailable.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F039",
+      "name": "Safe Device Lock",
+      "owner": "M08",
+      "gate": "A02",
+      "acceptance": "Exclusive OS COM handle plus device operation lease; release on all exits.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F040",
+      "name": "Crash Protection",
+      "owner": "M13",
+      "gate": "A08",
+      "acceptance": "Atomic checkpoint with intent-before-write, torn record detection and recovery-only restart.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F041",
+      "name": "Thermal Safety Gate",
+      "owner": "M09",
+      "gate": "A03",
+      "acceptance": "Physical load isolation separately confirmed; no software-only claim; revoke on change.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F042",
+      "name": "Integrated Serial Monitor",
+      "owner": "M15",
+      "gate": "A10",
+      "acceptance": "Bounded read-only log ring; mutually exclusive with flash; no arbitrary commands.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F043",
+      "name": "Boot Log Analyzer",
+      "owner": "M15",
+      "gate": "A10",
+      "acceptance": "Bounded parser, malformed/unknown text safe; no fabricated startup success.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F044",
+      "name": "Crash Dump Inspector",
+      "owner": "M15",
+      "gate": "A10",
+      "acceptance": "Supported format offline; symbols optional; sensitive payload remains local.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F045",
+      "name": "Reset Reason Analyzer",
+      "owner": "M15",
+      "gate": "A10",
+      "acceptance": "Decode only supported evidence; unknown otherwise.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F046",
+      "name": "Boot Loop Detection",
+      "owner": "M15",
+      "gate": "A10",
+      "acceptance": "Repeated observed resets within defined window; no automatic reset.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F047",
+      "name": "Firmware Comparison",
+      "owner": "M15",
+      "gate": "A06",
+      "acceptance": "Feature-matched metadata/static comparison; no vendor code or asset reuse.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F048",
+      "name": "Resource Analyzer",
+      "owner": "M05",
+      "gate": "A06",
+      "acceptance": "Flash/serialized segment sizes distinguished from runtime RAM/CPU.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F049",
+      "name": "Recovery Report",
+      "owner": "M16",
+      "gate": "A10",
+      "acceptance": "Explicit operation result, verification method and unresolved state; no false PASS.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F050",
+      "name": "Diagnostic Export",
+      "owner": "M16",
+      "gate": "A10",
+      "acceptance": "Allowlisted redacted output only; no dumps, credentials, MAC, private paths by default.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F051",
+      "name": "Smart Troubleshooter",
+      "owner": "M18",
+      "gate": "A10",
+      "acceptance": "Error taxonomy maps to safe actions; no security bypass or blind retries.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F052",
+      "name": "Basic / Expert Mode",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "Same safety gates both modes; expert cannot override policy.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F053",
+      "name": "Visual Flash Map",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "Map distinguishes planned/verified/unknown/retained regions and actual capacity.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F054",
+      "name": "Recovery Timeline",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "State-derived progress, terminal errors, verification separate.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F055",
+      "name": "Live Transfer Statistics",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "Measured payload/time; ETA unknown when unstable; coalesced updates.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F056",
+      "name": "Device Status Dashboard",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "Current lease generation only; unknown vs confirmed values.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F057",
+      "name": "Drag & Drop",
+      "owner": "M19",
+      "gate": "A11",
+      "acceptance": "OLE file-copy intent only; path/size checks, staged inspection, no implicit flash or reset.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F058",
+      "name": "High-DPI Support",
+      "owner": "M19",
+      "gate": "A11",
+      "acceptance": "Per-monitor DPI and resize/reflow, keyboard navigation and accessible names.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F059",
+      "name": "GPU Accelerated UI",
+      "owner": "M19",
+      "gate": "A11",
+      "acceptance": "Direct2D device loss recovery and software fallback; no GPU requirement.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F060",
+      "name": "Reduced Motion",
+      "owner": "M19",
+      "gate": "A11",
+      "acceptance": "Respect OS preference, disable nonessential animations and idle redraw.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F061",
+      "name": "Operation History",
+      "owner": "M16",
+      "gate": "A10",
+      "acceptance": "Bounded local journal projection, no secret fields or raw dumps.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F062",
+      "name": "Contextual Help",
+      "owner": "M18",
+      "gate": "A11",
+      "acceptance": "TR/EN offline help, stage-specific safe instructions.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F063",
+      "name": "Offline First",
+      "owner": "M20",
+      "gate": "A12",
+      "acceptance": "Network disconnected test, no telemetry/downloads or remote licensing.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F064",
+      "name": "Zero Installation",
+      "owner": "M20",
+      "gate": "A12",
+      "acceptance": "Portable single EXE on clean Windows; existing compatible USB driver may still be needed.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F065",
+      "name": "Lazy Loading",
+      "owner": "M20",
+      "gate": "A12",
+      "acceptance": "Load optional diagnostics/assets only on demand; bounded cleanup.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F067",
+      "name": "Virtual Device Simulator",
+      "owner": "T01",
+      "gate": "A13",
+      "acceptance": "Deterministic flash/transport model with identity, sector geometry and capability variations.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F068",
+      "name": "Fault Injection Engine",
+      "owner": "T01",
+      "gate": "A13",
+      "acceptance": "Inject every I/O/checkpoint boundary, cancellation, reset and corrupted responses.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F069",
+      "name": "Reproducible Build",
+      "owner": "T02",
+      "gate": "A12",
+      "acceptance": "Pinned compiler/SDK/deps, deterministic unsigned artifact; signing separately recorded.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F070",
+      "name": "Performance Benchmark",
+      "owner": "T02",
+      "gate": "A12",
+      "acceptance": "Measure executable size, idle/private memory, CPU, peak and transport throughput on declared host.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F071",
+      "name": "Application Self-Test",
+      "owner": "M20",
+      "gate": "A12",
+      "acceptance": "Validate critical parser/hash/manifest/resource and platform readiness; no device mutation.",
+      "status": "PLANNED"
+    }
+  ],
+  "gates": [
+    {
+      "id": "A01",
+      "name": "Passive discovery",
+      "acceptance": "Synthetic hotplug + real supported interface inventory; no reset.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A02",
+      "name": "Qualified session",
+      "acceptance": "Identity across port changes, exclusive lease, safe connection/reset; hardware qualification required.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A03",
+      "name": "Preflight / trust",
+      "acceptance": "Every missing or false prerequisite denies mutation; identity/security/isolation/trust checks.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A04",
+      "name": "Durable backup",
+      "acceptance": "Byte/geometry/digest and restricted local path proof; power-loss and no-space tests.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A05",
+      "name": "Protocol providers",
+      "acceptance": "Pinned upstream contracts, ROM/stub capability matrix and differential wire fixture comparison; physical isolated target pending.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A06",
+      "name": "Static inspection",
+      "acceptance": "Malformed image/partition corpus and offline comparison; no runtime inference.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A07",
+      "name": "Pure recovery plan",
+      "acceptance": "Checked sectors, exact roles, unaffected byte preservation, destructive consent and no-write dry run.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A08",
+      "name": "Failure recovery",
+      "acceptance": "Every interruption/cancel/disconnect/identity mismatch and torn journal; explicit fresh approval.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A09",
+      "name": "Verification and boot",
+      "acceptance": "Strong full affected-sector readback; separate safe boot and physical acceptance.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A10",
+      "name": "Diagnostics and privacy",
+      "acceptance": "Bounded parsers, redaction/ACL/history, actual vs unknown results.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A11",
+      "name": "UI and import",
+      "acceptance": "DPI/keyboard/automation/accessibility, drop rejection, device-loss and UI responsiveness.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A12",
+      "name": "Build and resources",
+      "acceptance": "Clean Win11 offline run, reproducible unsigned build, license and asset review, measured budgets.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A13",
+      "name": "Simulation regression",
+      "acceptance": "Deterministic fixtures, mutation and fault matrix, no production inclusion.",
+      "status": "OPEN"
+    }
+  ],
+  "flow": {
+    "states": [
+      "IDLE",
+      "IMPORT_REVIEW",
+      "PASSIVE_DISCOVERY",
+      "ISOLATION_CONFIRM",
+      "SESSION_INSPECT",
+      "PLAN_REVIEW",
+      "BACKUP",
+      "ARMED",
+      "WRITING",
+      "VERIFYING",
+      "FLASH_VERIFIED",
+      "BOOT_REVIEW",
+      "BOOT_OBSERVED",
+      "COMPLETE",
+      "BLOCKED",
+      "RECOVERY_REQUIRED"
+    ],
+    "transitions": [
+      [
+        "IDLE",
+        "IMPORT_REVIEW"
+      ],
+      [
+        "IMPORT_REVIEW",
+        "PASSIVE_DISCOVERY"
+      ],
+      [
+        "PASSIVE_DISCOVERY",
+        "ISOLATION_CONFIRM"
+      ],
+      [
+        "ISOLATION_CONFIRM",
+        "SESSION_INSPECT"
+      ],
+      [
+        "SESSION_INSPECT",
+        "PLAN_REVIEW"
+      ],
+      [
+        "PLAN_REVIEW",
+        "BACKUP"
+      ],
+      [
+        "BACKUP",
+        "ARMED"
+      ],
+      [
+        "ARMED",
+        "WRITING"
+      ],
+      [
+        "WRITING",
+        "VERIFYING"
+      ],
+      [
+        "VERIFYING",
+        "FLASH_VERIFIED"
+      ],
+      [
+        "FLASH_VERIFIED",
+        "BOOT_REVIEW"
+      ],
+      [
+        "BOOT_REVIEW",
+        "BOOT_OBSERVED"
+      ],
+      [
+        "BOOT_OBSERVED",
+        "COMPLETE"
+      ],
+      [
+        "FLASH_VERIFIED",
+        "COMPLETE"
+      ],
+      [
+        "BLOCKED",
+        "IDLE"
+      ],
+      [
+        "RECOVERY_REQUIRED",
+        "PASSIVE_DISCOVERY"
+      ],
+      [
+        "IMPORT_REVIEW",
+        "BLOCKED"
+      ],
+      [
+        "PASSIVE_DISCOVERY",
+        "BLOCKED"
+      ],
+      [
+        "ISOLATION_CONFIRM",
+        "BLOCKED"
+      ],
+      [
+        "SESSION_INSPECT",
+        "BLOCKED"
+      ],
+      [
+        "PLAN_REVIEW",
+        "BLOCKED"
+      ],
+      [
+        "BACKUP",
+        "BLOCKED"
+      ],
+      [
+        "ARMED",
+        "BLOCKED"
+      ],
+      [
+        "WRITING",
+        "RECOVERY_REQUIRED"
+      ],
+      [
+        "VERIFYING",
+        "RECOVERY_REQUIRED"
+      ],
+      [
+        "BOOT_REVIEW",
+        "RECOVERY_REQUIRED"
+      ],
+      [
+        "BOOT_OBSERVED",
+        "RECOVERY_REQUIRED"
+      ]
+    ],
+    "mutationEntry": [
+      "ARMED",
+      "WRITING"
+    ],
+    "requiredPrerequisites": [
+      "trusted_package",
+      "immutable_plan",
+      "unique_device_lease",
+      "board_qualified",
+      "security_qualified",
+      "physical_isolation_confirmed",
+      "durable_full_backup",
+      "sector_bounds_verified",
+      "explicit_destructive_consent",
+      "journal_intent_durable"
+    ],
+    "exclusiveMutationOwner": "M14",
+    "privilegedProvider": "M07",
+    "resetOwner": "M08",
+    "noAutomaticReset": true,
+    "dropWrites": false
+  },
+  "release": {
+    "implementation": false,
+    "hardwareAcceptance": false,
+    "publicVendorArtifacts": false,
+    "appEncryption": false,
+    "cli": false,
+    "selfUpdate": false,
+    "goals": {
+      "exeBytesExclusive": 5000000,
+      "idlePrivateBytesExclusive": 20000000,
+      "idleCpuPercentExclusive": 1
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Project state — 2026-12-25
+Status: ARCHITECTURE_DEFINED / IMPLEMENTATION_NOT_STARTED / ALL ACCEPTANCE GATES OPEN.
+Owner selected 69 of 72 proposed features, added F057 Drag & Drop. F025, F066, F072 excluded. Source-exposed architecture author and same-agent review, not independent certification. Repo is public; proprietary files remain local. Current phase design only. No production code, executable, device access, firmware write, reset or CI workflow created. 
+Source evidence: original manufacturer archive locally checked outer/inner CRC; five backup-folder members length and SHA-256; factory offset mapping cross-checked. Primary firmware research pinned in docs. Public contract references retrieved and recorded. Exact approved original logo asset not identified in repo; release gate. 
+Canonical files: [Architecture](docs/ARCHITECTURE.md), [graph and 69 feature contracts](docs/ARCHITECTURE.json), [recovery contract](docs/RECOVERY-CONTRACT.md), [verification](docs/VERIFICATION.md), [review](docs/ARCHITECTURE-REVIEW.md).
+Next: exact toolchain/provider/board qualification research and original design implementation only after owner advances from planning; use bounded simulator first. All physical gates open, no claim of complete functionality or performance.

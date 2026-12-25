@@ -1,11 +1,14 @@
 # THERMION Flashing Tool
 
-**Factory Recovery Edition v1.0.0 — architecture phase (2026-12-25)**
+**Factory Recovery Edition v1.0.0 — architecture defined, implementation not started (2026-12-25)**
 
-Native, offline-first Windows 11 x64 recovery and diagnostics tool for the owner-authorized Panda Breath ESP32-C3 board profile. Independent of the THERMION firmware repository. No implementation, executable, actual device operation or release acceptance is claimed here.
+Native offline Windows 11 x64 recovery and diagnostics tool for the owner-authorized Panda Breath ESP32-C3 profile. Independent of THERMION firmware. 69/72 features approved including F057 Drag & Drop. F025 app-managed backup encryption, F066 CLI, F072 self-update excluded.
 
-Owner scope: 69 of 72 features approved, including Drag & Drop (F057). F025 application-level encrypted backup, F066 CLI and F072 application self-update excluded. Do not replace the previously approved THERMION logo/theme; exact original asset must be supplied/identified and rights verified before release. Canonical documentation is English; UI Turkish/English.
+- [Architecture and module contracts](docs/ARCHITECTURE.md)
+- [Machine-readable architecture and feature trace](docs/ARCHITECTURE.json)
+- [Recovery and safety contract](docs/RECOVERY-CONTRACT.md)
+- [Verification and delivery plan](docs/VERIFICATION.md)
+- [Architecture review](docs/ARCHITECTURE-REVIEW.md)
+- [Current project state](PROJECT-STATE.md)
 
-The repository is public: never commit proprietary factory BINs, manufacturer executables, raw vendor assets, device dumps, backups, credentials, serial logs containing identifying data, or private manifests. A local authorized packaging step may embed the five verified factory images for the owner's personal single-EXE build; public CI uses synthetic fixtures only. Redistribution requires explicit rights. No eFuse writes, security bypasses, force flash, automatic heating or unattended reset into application firmware.
-
-Architecture and acceptance records will live under `docs/`. This initial commit establishes scope only.
+Original THERMION logo and theme required; exact asset source and rights outstanding. Canonical docs English; UI Turkish/English. Public repository: no proprietary BINs, manufacturer executables, raw vendor assets, device dumps, backups, credentials, or private config. Owner-local packaging may embed the five authorized images into a personal single EXE. Public CI synthetic only. No eFuse writes, force flash, security bypass, automatic reset into application firmware or load control. Actual physical and implementation gates open.

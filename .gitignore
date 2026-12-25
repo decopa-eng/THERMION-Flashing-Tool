@@ -1,0 +1,20 @@
+# Never add local factory artifacts, backups, dumps or personal packaging outputs
+*.bin
+*.elf
+*.hex
+*.zip
+*.7z
+*.rar
+*.exe
+*.dll
+*.dmp
+*.log
+*.pfx
+*.pem
+*.key
+/local/
+/private/
+/backups/
+/build/
+/dist/
+/out/
