@@ -91,6 +91,12 @@ struct Journal final:j::Store {
     j::Result<void> flush()noexcept override{if(!flush_ok)return std::unexpected(j::Error::io);return {};}
     j::Result<std::size_t> read(std::size_t off,std::span<std::byte> a)noexcept override{if(off>data.size()||a.size()>data.size()-off)return std::unexpected(j::Error::io);std::copy_n(data.begin()+off,a.size(),a.begin());return a.size();}
 };
+// Test composition only: an actual model session lease may witness device liveness.
+struct LiveWitness {
+    virtual ~LiveWitness()=default;
+    virtual bool current(const p::Binding&)const noexcept=0;
+    virtual void command_completed(unsigned)noexcept=0;
+};
 struct Device final:x::Device,v::ReadModel,k::ReadModel{
     Buffer bytes;
     p::Binding bound{};v::Binding verify_bound{};k::Identity backup_bound{};
@@ -99,11 +105,12 @@ struct Device final:x::Device,v::ReadModel,k::ReadModel{
     std::vector<std::uint32_t> offsets;
     k::Kind backup_kind{k::Kind::pre_operation_full};
     bool rom_live=true;
+    LiveWitness* witness{};
     unsigned calls{},fault_at{};Fault fault{};
     c::CancellationSource& cancel;Journal& journal;
     explicit Device(Buffer b,c::CancellationSource& s,Journal& j):bytes(std::move(b)),cancel(s),journal(j){}
-    bool live(const p::Binding& b)const noexcept override{return online&&rom_live&&b==bound;}
-    bool qualified(const v::Binding& b)const noexcept override{return online&&b==verify_bound;}
+    bool live(const p::Binding& b)const noexcept override{return online&&rom_live&&b==bound&&(!witness||witness->current(b));}
+    bool qualified(const v::Binding& b)const noexcept override{return online&&b==verify_bound&&(!witness||witness->current(bound));}
     bool qualified(const k::Identity& b,k::Kind kind)const noexcept override{return online&&b==backup_bound&&kind==backup_kind&&calls==0;}
     c::Result<std::size_t> read(const p::Binding&,std::uint32_t off,std::span<std::byte> out)noexcept override{std::copy_n(bytes.begin()+off,out.size(),out.begin());return out.size();}
     c::Result<std::size_t> read(const v::Binding&,std::uint32_t off,std::span<std::byte> out)noexcept override{std::copy_n(bytes.begin()+off,out.size(),out.begin());if(final_corrupt&&off==0x3f0000)out.back()^=std::byte{1};return out.size();}
@@ -135,7 +142,9 @@ struct Device final:x::Device,v::ReadModel,k::ReadModel{
             default:break;
             }
         }
-        std::copy(data.begin(),data.end(),bytes.begin()+off);return x::Command::acknowledged;
+        std::copy(data.begin(),data.end(),bytes.begin()+off);
+        if(witness)witness->command_completed(calls);
+        return x::Command::acknowledged;
     }
     x::Command erase_sector(const p::Binding&,std::uint32_t off)noexcept override{x::Sector data{};data.fill(std::byte{255});return mutate(off,data);}
     x::Command program_page(const p::Binding&,std::uint32_t off,std::span<const std::byte,256> data)noexcept override{

@@ -1,5 +1,9 @@
 #include "../verification_harness/executor_fixture.hpp"
 #include <thermion/workflow/workflow.hpp>
+#include <thermion/session/session.hpp>
+#include <thermion/package/intake.hpp>
+#include "optimization.hpp"
+#include <string>
 namespace w=thermion::workflow;
 struct Operation {
     c::CancellationSource source;
@@ -170,10 +174,113 @@ void restart(bool rollback,unsigned negative){
     if(negative==8)interrupted.vault.bytes=original;
     CHECK(interrupted.vault.bytes==original&&!interrupted.policy&&!interrupted.writer&&interrupted.retired_history);
 }
+// P04-10: join the independently tested session and provider models to the
+// real M17/M14 composition. No native serial, public synthetic package trust,
+// or boot capability is introduced by this harness.
+namespace ss=thermion::session;
+namespace pr=thermion::protocol;
+namespace dd=thermion::discovery;
+namespace opt=thermion::protocol::optimization;
+namespace pkg=thermion::package;
+struct Link final:LiveWitness,ss::ModelVerifier{
+    struct Model final:pr::SessionModel{
+        Link& link;
+        explicit Model(Link& l):link(l){}
+        pr::Result<void> open(pr::Selection s)noexcept override{
+            CHECK(s.port==5&&!s.instance.empty()&&!link.opened);link.opened=true;++link.opens;return {};
+        }
+        pr::Result<pr::Passport> inspect()noexcept override{
+            CHECK(link.opened);++link.reads;return link.observed;
+        }
+        pr::Result<void> enter_boot_model()noexcept override{++link.resets;return std::unexpected(pr::Error::denied);}
+        void close()noexcept override{CHECK(link.opened);link.opened=false;++link.closes;}
+    };
+    dd::Tracker tracker;
+    Operation& op;
+    pr::Passport expected{},observed{};
+    unsigned opens{},reads{},resets{},closes{},remove_at{};
+    bool opened=false;
+    std::unique_ptr<ss::Broker> broker;
+    std::optional<ss::Broker::Lease> lease;
+    explicit Link(Operation& operation):op(operation){
+        const auto& b=op.bound;
+        expected={b.device,b.qualification.observed_board,b.provider,b.qualification.observed_profile,b.geometry,5,pr::Security::unrestricted};
+        observed=expected;
+        auto bkr=ss::Broker::create(tracker,std::make_unique<Model>(*this),*this);CHECK(bkr);broker=std::move(*bkr);
+        auto scan=tracker.begin_scan();CHECK(scan);
+        const thermion::platform::Inventory rows=std::vector<thermion::platform::PortRecord>{{L"USB-SYNTHETIC-P04",L"COM5"}};
+        CHECK(tracker.finish_scan(*scan,rows,op.token));
+    }
+    bool accept(const ss::OpenEvidence& e)const noexcept override{return e.operation==op.bound.operation&&e.expected==expected;}
+    bool accept(const ss::BootEvidence&)const noexcept override{return false;}
+    bool acquire(){
+        const auto candidate=tracker.candidate(5,tracker.generation());CHECK(candidate);
+        const ss::OpenEvidence e{*candidate,expected,ss::Verdict::yes,ss::Verdict::yes,ss::Verdict::yes,ss::Verdict::yes,op.bound.operation,100000};
+        const auto now=op.clock.now();CHECK(now);
+        auto l=broker->acquire(e,*now,op.token);
+        if(!l)return false;
+        lease.emplace(std::move(*l));CHECK(lease->generation()==op.bound.generation);
+        return true;
+    }
+    bool current(const p::Binding& b)const noexcept override{
+        if(!lease||b!=op.bound||lease->generation()!=b.generation)return false;
+        const auto tick=op.clock.now();if(!tick)return false;
+        const auto result=broker->inspect(*lease,*tick,op.token);
+        return result&&*result==expected;
+    }
+    void command_completed(unsigned n)noexcept override{if(remove_at&&n==remove_at)tracker.invalidate();}
+};
+bool forged_package(const Fixture& fixture,const c::CancellationToken& token){
+    constexpr std::array<std::string_view,5> roles{"bootloader","partition","nvs","ota_metadata","application"};
+    const auto cat=pkg::factory_catalog();
+    std::array<pkg::Input,5> in{};
+    std::string manifest="THERMION-PACKAGE-V1\npanda-breath-c3-factory-v1\n";
+    std::size_t pos=0;
+    for(std::size_t i=0;i<cat.size();++i){
+        const auto& item=cat[i];manifest+=roles[i];manifest+='|';manifest+=item.name;manifest+='|';
+        manifest+=std::to_string(item.offset);manifest+='|';manifest+=std::to_string(item.length);manifest+='|';manifest+=item.sha256;manifest+='\n';
+        in[i]={item.name,std::span<const std::byte>(fixture.payload).subspan(pos,item.length)};pos+=item.length;
+    }
+    CHECK(pos==fixture.payload.size());
+    const auto result=pkg::stage_factory(manifest,in,token);
+    CHECK(!result&&result.error()==pkg::Error::digest);
+    return result.has_value();
+}
+void provider_integration(unsigned fault){
+    Fixture f;auto initial=f.expected;initial[0x10000]=std::byte{0};
+    Operation op(initial,f.payload,{0x10000},1);
+    Link link(op);Bridge b(op);
+    if(fault==5)++link.observed.board;
+    const bool acquired=link.acquire();CHECK(acquired==(fault!=5));
+    op.dev.witness=&link;
+    constexpr opt::Facts qualified{opt::Evidence::yes,opt::Evidence::yes,opt::Evidence::yes,opt::Evidence::yes,opt::Evidence::yes};
+    opt::Negotiation negotiation;
+    const auto proposal=negotiation.begin(fault==4?opt::Engine::stub:opt::Engine::rom,qualified,op.bound.generation,0,0,100,op.token);
+    CHECK(proposal.has_value()==(fault!=4));
+    if(proposal)CHECK(negotiation.confirm(*proposal,op.bound.generation,opt::Evidence::yes,opt::Evidence::yes,1));
+    else CHECK(proposal.error()==opt::Error::denied&&!opt::stub_admitted);
+    if(fault==1)link.tracker.invalidate();
+    if(fault==2)link.remove_at=1;
+    if(fault==3)b.preflight_ok=forged_package(f,op.token);
+    if(fault==4||fault==5)b.preflight_ok=false;
+    const auto result=run(op,b,op.request());
+    if(fault==0){
+        CHECK(result.storage==w::Status::flash_verified&&op.dev.bytes==f.expected&&b.runs==1);
+        CHECK(finish(op,b).boot==w::Boot::not_tested);
+    }else if(fault==2){
+        CHECK(result.storage==w::Status::recovery_required&&result.recovery_required&&op.dev.calls==1&&b.runs==1&&!link.broker->locked());
+    }else CHECK(result.storage==w::Status::blocked&&op.dev.calls==0&&b.runs==0);
+    CHECK(link.resets==0&&b.resets==0&&link.opens==1);
+    if(link.broker->locked()){CHECK(link.lease&&link.broker->release(*link.lease));}
+    CHECK(link.closes==1&&!link.opened);
+    op.dev.witness=nullptr;
+}
 int main(){
     factory();for(unsigned b=0;b<4;++b)no_write(b);
     for(unsigned n=0;n<13;++n)denial(n);
     restart(false,0);restart(true,0);
     for(unsigned n=1;n<=12;++n)restart(false,n);
+    for(unsigned n=0;n<6;++n)provider_integration(n);
+    std::cout<<"P04_10_PROVIDER_INTEGRATION_PASS cases=6 rom=1 denied=4 interrupted=1 stub_disabled=1 native_calls=0\n";
     std::cout<<"P04_09_WORKFLOW_PASS factory_roles=5 noop_boot_paths=4 preflight_denials=13 restart_positive=2 restart_denials=12 historical_only=1\n";
 }

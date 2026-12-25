@@ -22,6 +22,8 @@ function validate(rows,enabled){
         if(!mod)throw Error("unknown target");
         for(const dep of row.deps){
             const did=mapping[dep];
+            // CMake codemodel may include transitive link targets, so do not
+            // infer direct source authority from their presence.
             if(!did||(!allowed.has(did)&&did!==mid))throw Error("dependency "+row.name+" -> "+dep);
             if(mod.profile==="production"&&findModule(did).profile!=="production")throw Error("production to test link");
         }
@@ -31,6 +33,8 @@ function validate(rows,enabled){
         if(mod.profile==="production"){
             for(const inc of row.includes){
                 if(inc.startsWith("tests/"))throw Error("test include");
+                if(mid!=="M14"&&inc==="src/flash_executor")throw Error("private mutation include");
+                if(mid!=="M07"&&inc==="src/flash_protocol")throw Error("private ROM include");
                 if(inc.startsWith("src/")){
                     const name=inc.split("/")[1],im=arch.modules.find(x=>x.name===name);
                     if(!im||(im.id!==mid&&!allowed.has(im.id)))throw Error("undeclared include "+inc);
@@ -67,5 +71,8 @@ mutant(r=>r.find(x=>x.name==="thermion_image").sources.push("tests/simulation/si
 mutant(r=>r.find(x=>x.name==="thermion_image").includes.push("tests/simulation/include"));
 mutant(r=>r.find(x=>x.name==="thermion_image").includes.push("src/recovery_planner/include"));
 mutant(r=>r.push({name:"unexpected_target",deps:[],sources:[],includes:[]}));
+mutant(r=>r.find(x=>x.name==="thermion_workflow").includes.push("src/flash_executor"));
+mutant(r=>r.find(x=>x.name==="thermion_workflow").includes.push("src/flash_protocol"));
+mutant(r=>r.find(x=>x.name==="thermion_workflow").sources.push("src/flash_executor/executor.cpp"));
 if(enabled)mutant(r=>r.find(x=>x.name==="thermion_policy").deps.push("thermion_simulation"));
 console.log("HOST_GRAPH_PASS "+(enabled?"ON":"OFF")+" targets="+rows.length+" mutants="+rejected);

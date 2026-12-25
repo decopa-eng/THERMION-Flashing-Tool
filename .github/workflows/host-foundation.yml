@@ -1,4 +1,4 @@
-name: P02 host foundation
+name: Host foundation and recovery
 on:
   push:
     branches: [main]
@@ -113,11 +113,20 @@ jobs:
           test ! -e build/no-tests/workflow_tests
           test -z "$(find build/no-tests -type f -name '*thermion_simulation*' -print)"
           test -z "$(find build/no-tests -type f -name 'simulation_tests*' -print)"
-      - name: Sanitized host tests
+  sanitizer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Sanitized host tests (Debug, O1)
         run: |
-          cmake -S . -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-          cmake --build build/sanitized
-          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build/sanitized -V --output-on-failure
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cmake -S . -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_FLAGS="-O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build/sanitized --parallel 2
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build/sanitized -V --output-on-failure --timeout 300
+          sha256sum build/sanitized/workflow_tests
   windows:
     runs-on: windows-2022
     timeout-minutes: 10
