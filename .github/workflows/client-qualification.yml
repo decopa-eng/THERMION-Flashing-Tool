@@ -1,0 +1,57 @@
+name: Offline client qualification contract
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/client-qualification/**'
+      - '.github/workflows/client-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contract:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, Node24
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51858421858
+          artifact-ids: 17876413895
+          path: ${{ runner.temp }}/thermion-client-original
+          digest-mismatch: error
+      - name: Windows PowerShell 5.1 contract and actual Server denial
+        shell: powershell
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+          if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 required' }
+          & ./tools/client-qualification/test-contract.ps1 -ArtifactDirectory (Join-Path $env:RUNNER_TEMP 'thermion-client-original')
+      - name: PowerShell 7 contract and actual Server denial
+        shell: pwsh
+        run: |
+          if ($PSVersionTable.PSVersion.Major -ne 7) { throw 'PowerShell 7 required' }
+          & ./tools/client-qualification/test-contract.ps1 -ArtifactDirectory (Join-Path $env:RUNNER_TEMP 'thermion-client-original')
+      - name: Prepare exact client qualification kit (no release)
+        shell: pwsh
+        run: |
+          $src=Join-Path $env:RUNNER_TEMP 'thermion-client-original'
+          $out=Join-Path $env:RUNNER_TEMP 'thermion-client-kit'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          foreach($name in @('THERMION-Offline-Preview.exe','portable-smoke.ps1','preview-identity.json')) {
+            Copy-Item -LiteralPath (Join-Path $src $name) -Destination $out
+          }
+          foreach($name in @('contract.ps1','verify.ps1','README.txt')) {
+            Copy-Item -LiteralPath (Join-Path 'tools/client-qualification' $name) -Destination $out
+          }
+          if (@(Get-ChildItem -LiteralPath $out -Force).Count -ne 6) { throw 'Unexpected kit file count' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: thermion-client-qualification-kit-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/thermion-client-kit/*
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
