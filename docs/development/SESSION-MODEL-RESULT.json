@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "task": "P03-03",
+  "date": "2026-12-25",
+  "scope": "WINDOWS_HOST M08 typed synthetic lease, passport and explicit boot model only",
+  "testedCommit": "94ff6f2c16a51da98004e96eb81c11b80df08fba",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/flash_protocol/include/thermion/protocol/session_model.hpp",
+      "blob": "344d229319eb50cb35c32f9226864f10d7e77fd2"
+    },
+    {
+      "path": "src/device_session/include/thermion/session/session.hpp",
+      "blob": "4c633bb1f114d5ef70708a3a7f25590e71368cbc"
+    },
+    {
+      "path": "src/device_session/session.cpp",
+      "blob": "d30669139e4a4d1b1735c91c418f98ff18b7e8c2"
+    },
+    {
+      "path": "tests/device_session/session_tests.cpp",
+      "blob": "d9bb5609ffdffc4076e7d78bed98700edfac8759"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "16030378520d2ab298530a52c07796783db8f716"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "5b49e841ad5ce5de5939c973b09a1295c75906a4"
+    },
+    {
+      "path": "tools/check_session.cjs",
+      "blob": "89084850b0cabbf65d7e60f623e2b9c60837f99f"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "e6c1c50cf75cb57c390b6de92f9987be009ee2fe"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "a1f89c461746e570a0697371d4bccf9839170d5c"
+    },
+    {
+      "path": "docs/development/SESSION-MODEL-V1.md",
+      "blob": "efac88a9955a7a8d5e8d9045ddb87f5484325640"
+    }
+  ],
+  "hostRun": {
+    "id": 51826949321,
+    "conclusion": "success",
+    "linux": {
+      "job": 160226652944,
+      "releaseCtest": "9/9 PASS",
+      "sanitizerCtest": "9/9 PASS ASan/UBSan",
+      "testArtifactSha256": "bf68b38e466997ca7506ac0c8a2c8cee9713baa27d6c7bc052643a6742c6cd70",
+      "graphOn": {
+        "targets": 16,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 6,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160226653405,
+      "ctest": "9/9 PASS",
+      "testArtifactSha256": "c163531035a6f6a1692dc97013976a81f51580745f0c7654e1774a436b84972c",
+      "graphOn": {
+        "targets": 17,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 7,
+        "mutantsRejected": 7
+      },
+      "nativeDeviceExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51826949322,
+    "job": 160226653075,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "openMasksPerProfile": 16,
+    "bootMasksPerProfile": 8,
+    "allowedOpenMasks": 1,
+    "allowedBootMasks": 1,
+    "identityNegativesPerProfile": 7,
+    "additional": "Duplicate active lease, foreign/moved/old lease, same COM reassignment, new scan and operation required after close, expiry/cancellation/clock regression, original token substitution, revoked qualification, unknown/restricted security, uncertain open/reset, cancellation during read, stale boot evidence and candidate invalidation during verifier. Prior suites, scoped module guard and configured graph ON/OFF."
+  },
+  "review": {
+    "method": "Same-agent source review and actual exact-commit CI",
+    "corrections": [
+      "Original session cancellation retained; every attempted open consumes scan generation and operation.",
+      "Prior lease retired before explicit model boot; fresh scan and fresh proof required for reacquisition.",
+      "First Windows run 51826768203 failed scoped multiline guard on CRLF checkout. Normalized CRLF without changing assertion; added post-verifier candidate check and test, exact corrected commit passed."
+    ]
+  },
+  "claims": {
+    "F003": "Explicit synthetic boot request model only; actual line control and board reset profile unqualified.",
+    "F006": "Synthetic typed passport and exact identity comparison; real read provider and board evidence open.",
+    "F039": "One active owner-bound lease per composed model; system-wide native lock/physical uniqueness not admitted.",
+    "A02": "Scoped host evidence; P07-02 and P09-01 required."
+  },
+  "limitations": "No native device access, actual M07 ROM/stub provider, physical reset wiring or production evidence verifier. Single serialized broker per composition; no global cross-process model lock or asynchronous physical driver proof. Model provider close assumed terminal, injected clock and evidence synthetic. Event pump and physical isolation qualification pending. No actual flash or boot observation, feature/gate/release acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P03-04"
+}

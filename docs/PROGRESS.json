@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P03",
-  "taskNext": "P03-03",
+  "taskNext": "P03-04",
   "tasks": [
     {
       "id": "P01-01",
@@ -453,8 +453,37 @@
     },
     {
       "id": "P03-03",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P03-03",
+          "stage": "P03",
+          "level": "WINDOWS_HOST",
+          "commit": "94ff6f2c16a51da98004e96eb81c11b80df08fba",
+          "profile": "M08 C++23 typed synthetic lease and M07 session contract; Windows Release, Linux Release and Linux ASan/UBSan",
+          "fixture": "tests/device_session/session_tests.cpp; tools/check_session.cjs; host run 51826949321; design run 51826949322; docs/development/SESSION-MODEL-RESULT.json",
+          "expected": "Mock lease generations, duplicate lock, same-chip wrong board, COM reassignment and line-control denial; explicit simulated reset only",
+          "observed": "Three profiles 9/9 CTest each; 16 open and 8 boot combinations per profile, only all-yes accepted, 7 identity mismatch cases per profile plus negative lease, cancellation, reset, stale scan and evidence checks. No native operation. Both OSes graph ON/OFF and M08 boundary guard passed; design 35/39/20 passed. First Windows guard CRLF failure corrected.",
+          "result": "PASS",
+          "limitations": "F003/F006/F039 and A02 scoped component evidence only. Synthetic passport and verifier, one active model broker lock, no actual port open, line control, reset, physical identity or release proof. Real M07 provider, trusted evidence, actual driver lifetime and physical qualification remain open.",
+          "artifactDigest": "c163531035a6f6a1692dc97013976a81f51580745f0c7654e1774a436b84972c",
+          "evidencePath": "evidence/P03-03-session-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-01-discovery-host-001.json",
+            "evidence/P03-02-transport-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F003",
+            "F006",
+            "F039"
+          ],
+          "gateClaims": [
+            "A02"
+          ]
+        }
+      ],
       "blockers": []
     },
     {
