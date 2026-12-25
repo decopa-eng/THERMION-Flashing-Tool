@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.1",
   "stageNext": "P04",
-  "taskNext": "P04-01",
+  "taskNext": "P04-02",
   "tasks": [
     {
       "id": "P01-01",
@@ -520,8 +520,30 @@
     },
     {
       "id": "P04-01",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P04-01",
+          "stage": "P04",
+          "level": "HOST_MODEL",
+          "commit": "06126333ef6f218909a851afa7995c14914eab15",
+          "profile": "M07 private C++23 ROM wire codec; Windows Release, Linux Release and Linux ASan/UBSan",
+          "fixture": "tests/flash_protocol/rom_tests.cpp; tools/check_rom.cjs; host run 51828971046; design run 51828971001; docs/development/ROM-WIRE-RESULT.json",
+          "expected": "Bounded typed requests, independent synthetic wire fixtures, malformed responses, timeout and capability denial; no actual target access",
+          "observed": "Three profiles 11/11 CTest each; 81 fragmentation boundaries, 256 byte patterns and 27 capability combinations per profile, one accepted; truncation/status/length/chip/duplicate/deadline/cancellation cases. Both OSes graph checks and scoped M07 guard passed; design 35/39/20 passed.",
+          "result": "PASS",
+          "limitations": "Offline typed synthetic codec only; actual ROM provider, transport correlation, security provenance, device read/erase/finish behavior and physical qualification pending. No physical operation or feature/gate/release acceptance.",
+          "artifactDigest": "93feacec982508a7cbff5338bdac49216a597ad73b146d3d74cf0f623090ae9b",
+          "evidencePath": "evidence/P04-01-rom-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P02-06-foundation-host-001.json",
+            "evidence/P03-04-diagnostics-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {

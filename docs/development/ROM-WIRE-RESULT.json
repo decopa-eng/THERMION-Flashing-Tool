@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "task": "P04-01",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL private M07 typed offline ROM codec only",
+  "testedCommit": "06126333ef6f218909a851afa7995c14914eab15",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "src/flash_protocol/rom_wire.hpp",
+      "blob": "d0aa5e3880dc325f52e2c1609552117041e3905b"
+    },
+    {
+      "path": "src/flash_protocol/rom_wire.cpp",
+      "blob": "70dddedb8bd439984f8543f5adffa7cd46862a1d"
+    },
+    {
+      "path": "tests/flash_protocol/rom_tests.cpp",
+      "blob": "7436ee808965fcca5129ba79ec5d8c611f92d29d"
+    },
+    {
+      "path": "tools/check_rom.cjs",
+      "blob": "93f4f396b9fc2a3f6407409b359d3902b7fdfa11"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "a2176be289c3f999857e7004d7c8edb9d14dbcfb"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "3d0b7506fabaa022d660e2ef7d90545bda515c39"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "5024d4e32013f144a1b35225c09e5bb1758df664"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "a1ded53da51c5f913a121f11cee96d99840cee59"
+    },
+    {
+      "path": "docs/development/ROM-WIRE-V1.md",
+      "blob": "660fdef8ab327d900de4da39071c30337d36a0cd"
+    }
+  ],
+  "hostRun": {
+    "id": 51828971046,
+    "conclusion": "success",
+    "linux": {
+      "job": 160233091879,
+      "releaseCtest": "11/11 PASS",
+      "sanitizerCtest": "11/11 PASS ASan/UBSan",
+      "testArtifactSha256": "fd66e12a743b0ffe2e3f0a07f4f1262905133384887c961a1359e0918452cf0f",
+      "graphOn": {
+        "targets": 20,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 8,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160233091648,
+      "ctest": "11/11 PASS",
+      "testArtifactSha256": "93feacec982508a7cbff5338bdac49216a597ad73b146d3d74cf0f623090ae9b",
+      "graphOn": {
+        "targets": 21,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 9,
+        "mutantsRejected": 7
+      },
+      "nativeDeviceExecuted": false
+    }
+  },
+  "designRun": {
+    "id": 51828971001,
+    "job": 160233091822,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "profiles": 3,
+    "fragmentCasesPerProfile": 81,
+    "bytePatternsPerProfile": 256,
+    "capabilityCombinationsPerProfile": 27,
+    "allowedCapabilityCombinationsPerProfile": 1,
+    "decodedFrameCap": 76,
+    "encodedFrameCap": 154,
+    "logicalReadCap": 64,
+    "additional": "Literal synthetic requests, eight-response sync, raw C3 security response, short logical reads, all truncated prefixes, malformed escape/direction/opcode/declared length, oversize, nonzero status/reserved bytes, wrong chip, seven/nine sync responses, duplicate/trailing input, deadline, regression, cancellation after complete response, retirement; graph and previous suite regression."
+  },
+  "review": {
+    "method": "Same-agent review of original source and exact CI; pinned public protocol document blob rechecked",
+    "corrections": [
+      "Reject any trailing byte after expected response count, per-kind wire limit, retired read request rejection.",
+      "Added all 256 starting byte patterns, all status bytes, wrong chip, exact sync response count and terminal cancellation cases."
+    ]
+  },
+  "limitations": "Private offline one-shot codec, not native ROM provider. ReadFacts synthetic and raw security response not trusted or interpreted as permission. Strict candidate four zero status/reserved bytes and eight matching nonzero sync responses are conservative model assumptions, actual C3 ECO and stream behavior unqualified. No transport integration, cross-exchange replay proof, SPI setup, physical erase/mutation, boot exit or actual throughput. Physical qualification and provider integration remain open; no feature/gate/release acceptance.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  },
+  "next": "P04-02"
+}

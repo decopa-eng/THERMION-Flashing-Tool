@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
-Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_ADMITTED / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 17/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 18/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -25,7 +25,9 @@ P03-03 M08 typed synthetic session scoped WINDOWS_HOST PASS. [Contract](docs/dev
 
 P03-04 M15 diagnostics scoped WINDOWS_HOST PASS; P03 closed (4/4). [Contract](docs/development/USB-DIAGNOSTICS-V1.md), [test result](docs/development/USB-DIAGNOSTICS-RESULT.json), [receipt](evidence/P03-04-diagnostics-host-001.json). Exact tested commit 89c529a6a936815a0b0a246ffdd33497b066cf55; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51827843234) Windows/Linux Release and Linux ASan/UBSan 10/10 each, 7680 enum combinations per profile, focused negative and mock lifecycle tests; graph checks passed. [Design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51827843187) passed. Prior P03 receipts verified. F005/A01 scoped evidence only; actual driver and lock observation collection, real device and physical validation remain open.
 
-Next ready **P04-01 — ROM provider framing (M07)**. Typed bounded protocol commands from admitted public contracts, independent synthetic wire fixtures and malformed-response rejection. No actual target access. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
+P04-01 M07 private ROM wire model scoped HOST_MODEL PASS. [Contract](docs/development/ROM-WIRE-V1.md), [test result](docs/development/ROM-WIRE-RESULT.json), [receipt](evidence/P04-01-rom-host-001.json). Exact tested commit 06126333ef6f218909a851afa7995c14914eab15; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51828971046) Windows/Linux Release and Linux ASan/UBSan 11/11 each; 81 fragmentation boundaries, 256 byte patterns and 27 capability combinations per profile, malformed and timeout checks. [Design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51828971001) passed. No real provider, native dispatch, security admission or physical operation.
+
+Next ready **P04-02 — Stub provider and transport optimization (M07)**. Exact fixed stub asset/license admission or explicit disabled capability, bounded negotiation/compression and independent host fixtures; no actual target access. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 
