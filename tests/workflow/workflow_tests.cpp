@@ -1,5 +1,6 @@
 #include "../verification_harness/executor_fixture.hpp"
 #include <thermion/workflow/workflow.hpp>
+#include <thermion/workflow/display_source.hpp>
 #include <thermion/session/session.hpp>
 #include <thermion/package/intake.hpp>
 #include "optimization.hpp"
@@ -31,6 +32,10 @@ struct Operation {
         CHECK(z&&z->blocks().size()==dev.offsets.size());
         for(std::size_t n=0;n<dev.offsets.size();++n)CHECK(z->blocks()[n].offset==dev.offsets[n]);
         plan.emplace(std::move(*z));
+        const auto map=w::display_plan(*plan);CHECK(map&&map->known);
+        for(std::size_t i=0;i<map->marks.size();++i){const auto off=static_cast<std::uint32_t>(i)*w::display::sector_bytes;
+            const bool changed=std::find(dev.offsets.begin(),dev.offsets.end(),off)!=dev.offsets.end();
+            CHECK(map->marks[i]==(changed?w::display::Mark::planned_write:w::display::Mark::expected_retained));}
         auto identity=x::identify(*plan,token);CHECK(identity);id=*identity;
         bound=make_binding(static_cast<std::uint32_t>(dev.offsets.size()),generation);bound.operation=operation;bound.plan=id.plan;bound.before=id.before;
         dev.backup_bound={bound.device,21,bound.provider,generation,operation,m::geometry};
