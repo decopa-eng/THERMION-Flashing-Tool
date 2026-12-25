@@ -1,6 +1,6 @@
-# Project state — 2026-12-25
+# Project state — 2026-12-26
 
-Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P05_HOST_CLOSED_BRAND_BLOCKED / P06_HOST_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
+Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_CLOSED / P05_HOST_CLOSED_BRAND_BLOCKED / P06_HOST_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
 Architecture Rev 1.2/schema 2 and binding workflow Rev 1.2: test-only T02 → M19 correction; no scope/authority or prior receipt change. 33/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
