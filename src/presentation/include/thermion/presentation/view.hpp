@@ -26,6 +26,7 @@ struct View {
     Help guidance{Help::idle};
     // UI requests review/cancel only; never enables physical mutation/reset.
     bool review_request{},cancel_request{};
+    bool operator==(const View&)const noexcept=default;
 };
 class Model final {
     d::Frame last_{};

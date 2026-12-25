@@ -1,0 +1,193 @@
+#include <thermion/ui/window.hpp>
+#include "renderer.hpp"
+#include <algorithm>
+#include <cwchar>
+#include <exception>
+namespace thermion::ui {
+namespace {
+constexpr wchar_t class_name[]=L"THERMION.HostPreview.v1";
+constexpr DWORD style=WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN;
+constexpr DWORD exstyle=WS_EX_CONTROLPARENT;
+int scale(int n,UINT dpi)noexcept{return MulDiv(n,static_cast<int>(dpi),96);}
+struct Buffer {
+    std::array<wchar_t,8192> text{};std::size_t n{};
+    void add(std::wstring_view s)noexcept{
+        const auto count=std::min(s.size(),text.size()-1-n);
+        std::copy_n(s.begin(),count,text.begin()+static_cast<std::ptrdiff_t>(n));n+=count;text[n]=L'\0';
+    }
+    template<class T>void number(std::optional<T> v,std::wstring_view absent)noexcept{
+        if(!v){add(absent);return;}
+        wchar_t tmp[32]{};const auto len=std::swprintf(tmp,std::size(tmp),L"%llu",static_cast<unsigned long long>(*v));
+        if(len>0)add(std::wstring_view(tmp,static_cast<std::size_t>(len)));
+    }
+};
+}
+struct Window::State {
+    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},status_label{},status{};
+    HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;
+    std::size_t last_timeline_size{};std::uint64_t last_timeline_generation{},last_timeline_sequence{};
+    p::Model model;p::View last{};Renderer renderer;
+    explicit State(Requests& r,bool software)noexcept:requests(r),renderer(software){}
+    ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);if(font)DeleteObject(font);}
+    void settings()noexcept{
+        BOOL animation=FALSE;
+        reduced=!SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animation,0)||!animation;
+        HIGHCONTRASTW hc{};hc.cbSize=static_cast<UINT>(sizeof(hc));
+        contrast=SystemParametersInfoW(SPI_GETHIGHCONTRAST,static_cast<UINT>(sizeof(hc)),&hc,0)&&(hc.dwFlags&HCF_HIGHCONTRASTON)!=0;
+        renderer.discard();
+    }
+    HWND child(const wchar_t* cls,const wchar_t* text,DWORD flags,int id,DWORD ex=0)noexcept{
+        return CreateWindowExW(ex,cls,text,WS_CHILD|WS_VISIBLE|flags,0,0,1,1,hwnd,
+            reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);
+    }
+    bool controls()noexcept{
+        mode=child(L"BUTTON",L"Expert mode",WS_TABSTOP|BS_PUSHBUTTON,mode_id);
+        language=child(L"BUTTON",L"Türkçe",WS_TABSTOP|BS_PUSHBUTTON,language_id);
+        review=child(L"BUTTON",L"Review only",WS_TABSTOP|BS_PUSHBUTTON,review_id);
+        cancel=child(L"BUTTON",L"Request cancel",WS_TABSTOP|BS_PUSHBUTTON,cancel_id);
+        status_label=child(L"STATIC",L"Status and details",SS_LEFT,106);
+        status=child(L"EDIT",L"",WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,status_id,WS_EX_CLIENTEDGE);
+        return mode&&language&&review&&cancel&&status_label&&status;
+    }
+    void set_font()noexcept{
+        HFONT fresh=CreateFontW(-scale(15,dpi),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_DONTCARE,L"Segoe UI");
+        if(!fresh)return;
+        for(auto child_hwnd:{mode,language,review,cancel,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
+        if(font)DeleteObject(font);
+        font=fresh;
+    }
+    void layout()noexcept{
+        if(!status)return;
+        RECT b{};if(!GetClientRect(hwnd,&b)||b.right<=0||b.bottom<=0)return;
+        const int margin=scale(16,dpi),gap=scale(8,dpi),button_h=scale(36,dpi),top=scale(164,dpi);
+        const int width=std::max(1,static_cast<int>(b.right)-2*margin);
+        const int button_w=std::max(1,(width-3*gap)/4);
+        unsigned i=0;
+        for(auto h:{mode,language,review,cancel}){
+            MoveWindow(h,margin+static_cast<int>(i)*(button_w+gap),top,button_w,button_h,TRUE);++i;
+        }
+        const int y=top+button_h+gap,label_h=scale(24,dpi);
+        MoveWindow(status_label,margin,y,width,label_h,TRUE);
+        MoveWindow(status,margin,y+label_h,width,std::max(1,static_cast<int>(b.bottom)-y-label_h-margin),TRUE);
+        renderer.resize(static_cast<UINT>(b.right),static_cast<UINT>(b.bottom),dpi);
+    }
+    void refresh(bool force=false)noexcept{
+        const auto v=model.view();const auto timeline=model.timeline();
+        const auto gen=timeline.empty()?0:timeline.back().generation,seq=timeline.empty()?0:timeline.back().sequence;
+        const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
+        if(has_view&&!force&&v==last&&same_timeline)return;
+        last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
+        last=v;has_view=true;const bool tr=v.language==p::Language::tr;
+        if(!v.cancel_request)close_requested=false;
+        SetWindowTextW(mode,v.mode==p::Mode::basic?(tr?L"Uzman modu":L"Expert mode"):(tr?L"Temel mod":L"Basic mode"));
+        SetWindowTextW(language,tr?L"English":L"Türkçe");
+        SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
+        SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
+        SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
+        EnableWindow(review,v.review_request);EnableWindow(cancel,v.cancel_request);
+        Buffer b;const auto unknown=p::fact(v.language,p::d::Fact::unknown).visible;
+        b.add(tr?L"MODEL ÖNİZLEMESİ — fiziksel kabul yok\r\n":L"MODEL PREVIEW — no physical acceptance\r\n");
+        b.add(tr?L"Durum: ":L"State: ");b.add(v.available?p::label(v.language,v.phase).visible:unknown);b.add(L"\r\n");
+        for(const auto& item:std::array<std::pair<std::wstring_view,p::d::Fact>,4>{{
+            {tr?L"Bağlantı: ":L"Connection: ",v.connected},{tr?L"Paket güveni: ":L"Package trust: ",v.package_trusted},
+            {tr?L"İzolasyon: ":L"Isolation: ",v.isolated},{tr?L"Önkontrol: ":L"Preflight: ",v.preflight}}}){
+            b.add(item.first);b.add(p::fact(v.language,item.second).visible);b.add(L"\r\n");
+        }
+        b.add(tr?L"Depolama: ":L"Storage: ");
+        b.add(v.storage==p::d::Storage::flash_verified?(tr?L"Flash doğrulandı (model)":L"Flash verified (model)"):
+            v.storage==p::d::Storage::no_write_verified?(tr?L"Yazmasız doğrulandı (model)":L"No write verified (model)"):unknown);
+        b.add(tr?L" | Açılış: ":L" | Boot: ");
+        b.add(v.boot==p::d::Boot::observed?(tr?L"Gözlemlendi (model)":L"Observed (model)"):
+            v.boot==p::d::Boot::not_tested?(tr?L"Test edilmedi":L"Not tested"):unknown);b.add(L"\r\n");
+        b.add(tr?L"Planlanan / uzlaştırılan sektör: ":L"Planned / reconciled sectors: ");b.number(v.planned,unknown);b.add(L" / ");b.number(v.reconciled,unknown);b.add(L"\r\n");
+        b.add(tr?L"Aktarım B / B/s: ":L"Transfer B / B/s: ");b.number(v.transferred,unknown);b.add(L" / ");b.number(v.bytes_per_second,unknown);b.add(L"\r\n");
+        b.add(tr?L"Harita: dolu = planlanan yazma; çerçeve = korunması beklenen; nokta = bilinmeyen.\r\n":L"Map: solid = planned write; outline = expected retained; dot = unknown.\r\n");
+        b.add(p::help(v.language,v.guidance).visible);b.add(L"\r\n");
+        if(v.mode==p::Mode::expert){b.add(tr?L"Zaman çizelgesi (model):\r\n":L"Timeline (model):\r\n");
+            for(const auto& entry:timeline){b.add(p::label(v.language,entry.phase).visible);b.add(L"\r\n");}}
+        SetWindowTextW(status,b.text.data());InvalidateRect(hwnd,nullptr,FALSE);
+    }
+    static LRESULT CALLBACK proc(HWND h,UINT message,WPARAM w,LPARAM l)noexcept{
+        auto* s=reinterpret_cast<State*>(GetWindowLongPtrW(h,GWLP_USERDATA));
+        if(message==WM_NCCREATE){
+            s=static_cast<State*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);
+            if(!s)return FALSE;
+            s->hwnd=h;SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(s));
+        }
+        if(!s)return DefWindowProcW(h,message,w,l);
+        switch(message){
+        case WM_CREATE:
+            s->dpi=GetDpiForWindow(h);if(!s->dpi)s->dpi=96;
+            if(!s->controls())return -1;
+            s->settings();s->set_font();s->layout();s->refresh(true);return 0;
+        case WM_GETMINMAXINFO:{
+            RECT r{0,0,640,490};AdjustWindowRectExForDpi(&r,style,FALSE,exstyle,s->dpi);
+            auto* mm=reinterpret_cast<MINMAXINFO*>(l);mm->ptMinTrackSize={r.right-r.left,r.bottom-r.top};return 0;}
+        case WM_SIZE: if(w==SIZE_MINIMIZED)s->renderer.discard();else {s->layout();InvalidateRect(h,nullptr,FALSE);}return 0;
+        case WM_DPICHANGED:{
+            const UINT next=HIWORD(w);if(next>=96&&next<=480){s->dpi=next;s->set_font();
+                const auto* r=reinterpret_cast<const RECT*>(l);
+                if(r)SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOACTIVATE|SWP_NOZORDER);
+                s->layout();InvalidateRect(h,nullptr,FALSE);}
+            return 0;}
+        case WM_SETTINGCHANGE:s->settings();InvalidateRect(h,nullptr,FALSE);return 0;
+        case WM_DISPLAYCHANGE:s->renderer.discard();InvalidateRect(h,nullptr,FALSE);return 0;
+        case WM_ERASEBKGND:return 1;
+        case WM_PAINT:{PAINTSTRUCT ps{};HDC dc=BeginPaint(h,&ps);if(dc)s->renderer.draw(h,dc,s->dpi,s->last,s->contrast);EndPaint(h,&ps);return 0;}
+        case WM_COMMAND:
+            if(HIWORD(w)!=BN_CLICKED)return 0;
+            if(LOWORD(w)==mode_id&&reinterpret_cast<HWND>(l)==s->mode){
+                (void)s->model.preferences(s->last.mode==p::Mode::basic?p::Mode::expert:p::Mode::basic,s->last.language);s->refresh(true);
+            }else if(LOWORD(w)==language_id&&reinterpret_cast<HWND>(l)==s->language){
+                (void)s->model.preferences(s->last.mode,s->last.language==p::Language::tr?p::Language::en:p::Language::tr);s->refresh(true);
+            }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&s->last.review_request)s->requests.request(Request::review);
+            else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&s->last.cancel_request)s->requests.request(Request::cancel);
+            return 0;
+        case WM_CLOSE:
+            if(s->last.cancel_request||s->last.stream_error){
+                if(s->last.cancel_request&&!s->close_requested){s->close_requested=true;s->requests.request(Request::cancel);}return 0;
+            }
+            DestroyWindow(h);return 0;
+        case WM_NCDESTROY:
+            s->renderer.discard();s->hwnd=nullptr;SetWindowLongPtrW(h,GWLP_USERDATA,0);break;
+        default:break;
+        }
+        return DefWindowProcW(h,message,w,l);
+    }
+};
+Window::Window(std::unique_ptr<State> s)noexcept:state_(std::move(s)){}
+Window::~Window()=default;
+std::unique_ptr<Window> Window::create(Requests& r,bool software)noexcept{
+    try{
+        auto s=std::make_unique<State>(r,software);
+        WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=State::proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=class_name;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
+        if(!RegisterClassExW(&wc)){
+            WNDCLASSEXW existing{};existing.cbSize=sizeof(existing);
+            if(GetLastError()!=ERROR_CLASS_ALREADY_EXISTS||!GetClassInfoExW(wc.hInstance,class_name,&existing)||existing.lpfnWndProc!=State::proc)return {};
+        }
+        const auto prior=SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);if(!prior)return {};
+        HWND h=CreateWindowExW(exstyle,class_name,L"THERMION Flashing Tool — Host Preview",style,
+            CW_USEDEFAULT,CW_USEDEFAULT,780,620,nullptr,nullptr,wc.hInstance,s.get());
+        if(h){RECT wanted{0,0,scale(760,s->dpi),scale(550,s->dpi)};
+            if(AdjustWindowRectExForDpi(&wanted,style,FALSE,exstyle,s->dpi))
+                SetWindowPos(h,nullptr,0,0,wanted.right-wanted.left,wanted.bottom-wanted.top,SWP_NOMOVE|SWP_NOACTIVATE|SWP_NOZORDER);}
+        SetThreadDpiAwarenessContext(prior);
+        if(!h)return {};
+        return std::unique_ptr<Window>(new Window(std::move(s)));
+    }catch(const std::bad_alloc&){return {};}
+}
+HWND Window::handle()const noexcept{return state_->hwnd;}
+UINT Window::dpi()const noexcept{return state_->dpi;}
+RenderStats Window::stats()const noexcept{return state_->renderer.stats;}
+bool Window::reduced_motion()const noexcept{return state_->reduced;}
+p::Update Window::ingest(const p::d::Frame& f)noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return p::Update::rejected;
+    const auto result=state_->model.ingest(f);
+    if(result!=p::Update::stale)state_->refresh();
+    return result;
+}
+bool Window::dialog_message(MSG& m)noexcept{
+    return GetCurrentThreadId()==state_->thread&&state_->hwnd&&IsDialogMessageW(state_->hwnd,&m)!=FALSE;
+}
+}

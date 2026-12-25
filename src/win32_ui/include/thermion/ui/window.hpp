@@ -1,0 +1,40 @@
+#pragma once
+#include <thermion/presentation/view.hpp>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <memory>
+namespace thermion::ui {
+namespace p=presentation;
+enum class Request : std::uint8_t {review,cancel};
+class Requests{
+public:
+    virtual ~Requests()=default;
+    virtual void request(Request)noexcept=0;
+};
+struct RenderStats {
+    unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{};
+};
+inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105;
+class Window final {
+    struct State;
+    std::unique_ptr<State> state_;
+    explicit Window(std::unique_ptr<State>)noexcept;
+public:
+    Window(const Window&)=delete;Window& operator=(const Window&)=delete;
+    ~Window();
+    // UI-thread-affine, including destruction; non-reentrant sink outlives window.
+    // Caller must settle any live operation before destruction. No worker or device provider here.
+    [[nodiscard]] static std::unique_ptr<Window> create(Requests&,bool software_only=false)noexcept;
+    [[nodiscard]] HWND handle()const noexcept;
+    [[nodiscard]] UINT dpi()const noexcept;
+    [[nodiscard]] RenderStats stats()const noexcept;
+    [[nodiscard]] bool reduced_motion()const noexcept;
+    [[nodiscard]] p::Update ingest(const p::d::Frame&)noexcept;
+    [[nodiscard]] bool dialog_message(MSG&)noexcept;
+};
+}
