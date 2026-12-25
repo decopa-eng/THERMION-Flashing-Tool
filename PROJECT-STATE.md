@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
 Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_CLOSED / P04_HOST_MODEL_CLOSED / P05_HOST_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.2/schema 2 and binding workflow Rev 1.2: test-only T02 → M19 correction; no scope/authority or prior receipt change. 30/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Architecture Rev 1.2/schema 2 and binding workflow Rev 1.2: test-only T02 → M19 correction; no scope/authority or prior receipt change. 31/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -49,7 +49,9 @@ P05-02 scoped WINDOWS_HOST PASS; [receipt](evidence/P05-02-reporting-host-001.js
 
 P05-03 scoped HOST_MODEL PASS; [receipt](evidence/P05-03-presentation-host-002.json), [result](docs/development/PRESENTATION-RESULT.json). Exact tested commit 655e3464e3bc3f75096d03974df2de5090865d38; three profiles 21/21, 74 resources, 81 mode combinations and 12 invalid frames each. Native UI and trusted live event producer remain open.
 
-Next ready **P05-04 — Native UI and rendering (M19)**. Win32, Direct2D/DirectWrite, DPI, keyboard, GPU fallback, reduced motion and event-driven redraw.
+P05-04 scoped WINDOWS_HOST PASS; [contract](docs/development/NATIVE-UI-V1.md), [receipt](evidence/P05-04-native-ui-host-001.json), [result](docs/development/NATIVE-UI-RESULT.json). Exact tested commit 80cf176d3527cf28e0e423fb60250fd36e291748; Windows 22/22, Linux Release and sanitizer 21/21 each. Native HWND/MSAA, 3 synthetic DPI changes, 6 software frames and 1 hardware-target frame; GDI fallback not exercised. Brand, actual device/worker and physical display qualification remain open.
+
+Next ready **P05-05 — OLE drag/drop and browse (M19)**. Copy-only local intake, safe bounded staging, busy denial, keyboard browse and OLE lifecycle.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "planRevision": "1.2",
   "stageNext": "P05",
-  "taskNext": "P05-04",
+  "taskNext": "P05-05",
   "tasks": [
     {
       "id": "P01-01",
@@ -971,8 +971,35 @@
     },
     {
       "id": "P05-04",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P05-04",
+          "stage": "P05",
+          "level": "WINDOWS_HOST",
+          "commit": "80cf176d3527cf28e0e423fb60250fd36e291748",
+          "profile": "Windows x64 Release native HWND host preview; Linux Release and Debug O1 ASan/UBSan portable regression",
+          "fixture": "tests/win32_ui/window_tests.cpp; tools/check_win32_ui.cjs; host 51850559735; design 51850559725",
+          "expected": "Native Win32/Direct2D/DirectWrite UI, DPI and keyboard navigation, device resource loss/fallback, reduced-motion preference and idle event redraw, no UI device authority",
+          "observed": "Windows 22/22 and Linux Release/ASan/UBSan 21/21 each. Actual native HWND and MSAA names (2), tab-order query, simulated 96/144/192 DPI changes, resize, two close denials, zero duplicate idle redraw, injected HRESULT loss, actual display-change resource recreation, six software frames and one hardware-target frame; no native device calls. Windows graph 12/11, Linux 11/10; design 36/39/20.",
+          "result": "PASS",
+          "limitations": "Scoped WINDOWS_HOST only. Native control names and tab order, not end-to-end assistive technology or physical keyboard input; DPI messages synthetic, not physical monitor switching. Hardware target one frame on hosted runner is not target Windows 11 GPU performance or genuine device loss; GDI fallback coded but not exercised on this runner. No real event worker, OLE, final palette/logo, product executable, device access or final feature/gate acceptance.",
+          "artifactDigest": "614d5f20df5faa67c77f0442cc826d7354e929a53ee1296e0a57cf845e6ae5c6",
+          "evidencePath": "evidence/P05-04-native-ui-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P03-04-diagnostics-host-001.json",
+            "evidence/P04-10-integration-host-001.json",
+            "evidence/P05-03-presentation-host-002.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [
+            "F058",
+            "F059",
+            "F060"
+          ],
+          "gateClaims": []
+        }
+      ],
       "blockers": []
     },
     {

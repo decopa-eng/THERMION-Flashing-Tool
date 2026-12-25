@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "P05-04",
+  "testedCommit": "80cf176d3527cf28e0e423fb60250fd36e291748",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "host": {
+    "id": 51850559735,
+    "conclusion": "success",
+    "windows": {
+      "job": 160302152972,
+      "ctest": "22/22",
+      "sha256": "614d5f20df5faa67c77f0442cc826d7354e929a53ee1296e0a57cf845e6ae5c6",
+      "graphOn": 12,
+      "graphOff": 11
+    },
+    "linux": {
+      "job": 160302152943,
+      "ctest": "21/21",
+      "presentationSha256": "17d9bfb45b7cb29d28262e82227a950ecb8f17186e19867ac6e5a3ec69c13ed5",
+      "graphOn": 11,
+      "graphOff": 10
+    },
+    "sanitizer": {
+      "job": 160302152529,
+      "ctest": "21/21",
+      "presentationSha256": "27030ea9fdc23ce8112002abcbeccb7b447b968a1c298bfc45a92d040999b6c9"
+    }
+  },
+  "design": {
+    "id": 51850559725,
+    "job": 160302152908,
+    "architectureNegativeRejected": 36,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20
+  },
+  "coverage": {
+    "dpiCases": 3,
+    "accessibleNames": 2,
+    "closeDenials": 2,
+    "idleRedraw": 0,
+    "injectedDeviceLoss": 1,
+    "softwareFrames": 6,
+    "hardwareTargetFrames": 1,
+    "gdiFrames": 0,
+    "nativeDeviceCalls": 0
+  },
+  "limitations": "Scoped WINDOWS_HOST only. Native control names and tab order, not end-to-end assistive technology or physical keyboard input; DPI messages synthetic, not physical monitor switching. Hardware target one frame on hosted runner is not target Windows 11 GPU performance or genuine device loss; GDI fallback coded but not exercised on this runner. No real event worker, OLE, final palette/logo, product executable, device access or final feature/gate acceptance.",
+  "next": "P05-05"
+}
