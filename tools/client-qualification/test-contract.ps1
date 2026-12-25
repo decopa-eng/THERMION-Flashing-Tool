@@ -66,5 +66,21 @@ try{
     Deny {Read-PreviewSnapshot $root};++$denials
     [IO.File]::WriteAllBytes($meta,$original)
     Require ((Read-PreviewSnapshot $root).ScriptHash -ceq $good.ScriptHash) 'Restored snapshot'
+    # Actual filesystem path tests, synthetic observation payload only.
+    Push-Location -LiteralPath $root
+    try{
+        $relative=Resolve-ObservationPath '.\relative-observation.json'
+        Require ($relative -ceq (Join-Path $root 'relative-observation.json')) 'Relative PowerShell location mismatch'
+        $payload=[Text.Encoding]::UTF8.GetBytes('{"synthetic":true}')
+        Write-ObservationNew $relative $payload
+        Require ((Get-BytesHash ([IO.File]::ReadAllBytes($relative))) -ceq (Get-BytesHash $payload)) 'Observation bytes changed'
+        Deny {Resolve-ObservationPath '.\relative-observation.json'};++$denials
+        Deny {Write-ObservationNew $relative ([byte[]](1))};++$denials
+        Require ((Get-BytesHash ([IO.File]::ReadAllBytes($relative))) -ceq (Get-BytesHash $payload)) 'Existing observation overwritten'
+        Deny {Resolve-ObservationPath '.\invalid.txt'};++$denials
+        Deny {Resolve-ObservationPath '.\missing\result.json'};++$denials
+        Deny {Write-ObservationNew (Join-Path $root 'empty.json') ([byte[]]@())};++$denials
+        Require (-not (Test-Path -LiteralPath (Join-Path $root 'empty.json'))) 'Empty observation created'
+    }finally{Pop-Location}
     Write-Output "P06_01_CLIENT_CONTRACT_PASS ps=$($PSVersionTable.PSVersion) exact_artifact=1 actual_server_denied=1 synthetic_denials=$denials actual_client_runs=0"
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}

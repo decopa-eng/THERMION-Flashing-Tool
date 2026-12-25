@@ -94,3 +94,22 @@ function Read-ClientSmokeProof([string[]]$Lines,[int]$Build) {
     if([array]::IndexOf($Lines,$pre[0]) -ge [array]::IndexOf($Lines,$pass[0])){throw 'Client smoke proof order'}
     return [pscustomobject][ordered]@{singleFile=1;startupSelfTest=1;languages=2;workerReviews=2;exitCode=0;sidecars=0;nativeDeviceCalls=0}
 }
+
+# Resolve relative receipt paths using PowerShell's current FileSystem
+# location, not the process working directory. Never overwrite.
+function Resolve-ObservationPath([string]$Path) {
+    $leaf=Split-Path -Leaf $Path
+    $parentPath=Split-Path -Parent $Path
+    if(-not $parentPath){$parentPath='.'}
+    if(-not $leaf -or [IO.Path]::GetExtension($leaf) -ine '.json' -or $leaf.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $leaf.EndsWith(' ')){throw 'Receipt must be a regular JSON filename'}
+    $parent=Get-Item -LiteralPath $parentPath -Force -ErrorAction Stop
+    if($parent.PSProvider.Name -ne 'FileSystem' -or -not $parent.PSIsContainer -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Receipt directory is not regular'}
+    $full=Join-Path $parent.FullName $leaf
+    if(Test-Path -LiteralPath $full){throw 'Receipt already exists; will not overwrite'}
+    return $full
+}
+function Write-ObservationNew([string]$Path,[byte[]]$Bytes) {
+    if($Bytes.Length -lt 1 -or $Bytes.Length -gt 16384){throw 'Observation size outside bound'}
+    $out=[IO.File]::Open($Path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try{$out.Write($Bytes,0,$Bytes.Length);$out.Flush($true)}finally{$out.Dispose()}
+}

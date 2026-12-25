@@ -8,11 +8,7 @@ $ErrorActionPreference='Stop'
 $before=Get-ClientFacts
 $identity=Get-PreviewIdentity
 $inputSnapshot=Read-PreviewSnapshot $ArtifactDirectory
-$receipt=[IO.Path]::GetFullPath($ReceiptPath)
-if(Test-Path -LiteralPath $receipt){throw 'Receipt already exists; will not overwrite'}
-$parent=Get-Item -LiteralPath ([IO.Path]::GetDirectoryName($receipt)) -Force
-if(-not $parent.PSIsContainer -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Receipt directory is not regular'}
-if([IO.Path]::GetExtension($receipt) -ine '.json'){throw 'Receipt must be a JSON file'}
+$receipt=Resolve-ObservationPath $ReceiptPath
 $start=[DateTime]::UtcNow.ToString('o')
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('thermion-client-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp -ErrorAction Stop|Out-Null
@@ -41,9 +37,9 @@ try{
         driverCompatibilityReviewRequired=$true;finalTaskAccepted=$false
     }
     $bytes=[Text.Encoding]::UTF8.GetBytes(($result|ConvertTo-Json -Depth 6)+[Environment]::NewLine)
-    $out=[IO.File]::Open($receipt,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
-    try{$out.Write($bytes,0,$bytes.Length);$out.Flush($true)}finally{$out.Dispose()}
-    Write-Output 'CLIENT_SMOKE_OBSERVATION_WRITTEN; separate baseline/support/isolation review required'
 }finally{
     Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Stop
 }
+# Do not announce or write a successful observation before cleanup.
+Write-ObservationNew $receipt $bytes
+Write-Output 'CLIENT_SMOKE_OBSERVATION_WRITTEN; separate baseline/support/isolation review required'

@@ -18,3 +18,7 @@ supported edition/build, offline isolation, disconnected device and driver
 compatibility require separately documented review. The script tests only
 the device-disabled preview; no private firmware or brand is included.
 If any assertion fails, preserve the exact error; do not weaken the gate.
+
+The observation path is resolved from the active PowerShell filesystem
+location; successful cleanup precedes the local create-new receipt. The
+kit contains the same previously tested EXE, not a new build.
