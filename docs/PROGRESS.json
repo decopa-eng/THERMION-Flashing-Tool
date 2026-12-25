@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "planRevision": "1.1",
-  "stageNext": "P02",
-  "taskNext": "P02-06",
+  "stageNext": "P03",
+  "taskNext": "P03-01",
   "tasks": [
     {
       "id": "P01-01",
@@ -362,8 +362,35 @@
     },
     {
       "id": "P02-06",
-      "status": "NOT_STARTED",
-      "receipts": [],
+      "status": "PASS",
+      "receipts": [
+        {
+          "task": "P02-06",
+          "stage": "P02",
+          "level": "HOST_MODEL",
+          "commit": "4f03e55b7aae6d0fd30b8489361d7d559e8e64c5",
+          "profile": "T02 synthetic host foundation integration, Windows Release, Linux Release and Linux ASan/UBSan",
+          "fixture": "tests/verification_harness/foundation_tests.cpp; tools/check_foundation.cjs; host run 51823601336; design run 51823601354; docs/development/FOUNDATION-INTEGRATION-RESULT.json",
+          "expected": "Exact commit portable host suite, integration, negative checks, actual configured include/link boundaries and test-to-production exclusion",
+          "observed": "Three profiles 6/6 CTest each, 12 integration scenarios each, full 4 MiB independent expected image and 336-block synthetic factory plan. Both OSes graph ON 10 targets and 8 mutants rejected, OFF 3 targets and 7 mutants rejected; test-disabled exclusion passed. First checker syntax failure fixed; final host and design 35/39/20 checks passed.",
+          "result": "PASS",
+          "limitations": "A13 component claim only, other routes open. Synthetic evidence and simulated storage, not real executor, provider, durable evidence or physical acceptance. Scoped graph check, not complete final release proof. P03 Windows host work only.",
+          "artifactDigest": "2a064f248aeb80159f6bd156a3ae45a82a3746ba44ca3ae300be3144721cbee8",
+          "evidencePath": "evidence/P02-06-foundation-host-001.json",
+          "dependencyEvidence": [
+            "evidence/P01-07-research-exit-001.json",
+            "evidence/P02-02-inspector-host-001.json",
+            "evidence/P02-03-planner-host-001.json",
+            "evidence/P02-04-simulation-host-001.json",
+            "evidence/P02-05-policy-host-001.json"
+          ],
+          "externalEvidence": [],
+          "featureClaims": [],
+          "gateClaims": [
+            "A13"
+          ]
+        }
+      ],
       "blockers": []
     },
     {

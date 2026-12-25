@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "P02-06",
+  "date": "2026-12-25",
+  "scope": "HOST_MODEL T02 foundation integration and scoped P02 stage exit",
+  "testedCommit": "4f03e55b7aae6d0fd30b8489361d7d559e8e64c5",
+  "architectureBlob": "5fc45a269d1abd3c5503bb816bfdb19459fafc92",
+  "workflowBlob": "cc27d0cd202540e663653875796d68b2bdaf7341",
+  "sourceBlobs": [
+    {
+      "path": "tests/verification_harness/foundation_tests.cpp",
+      "blob": "5163c640855573d4f2d94e90abb461f22f8d55f6"
+    },
+    {
+      "path": "tools/check_foundation.cjs",
+      "blob": "6d20c862c9909f1043b5729d17829033b861d936"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "blob": "27babad47004655b4411e19da577de72a9468d4b"
+    },
+    {
+      "path": ".github/workflows/host-foundation.yml",
+      "blob": "838459e22d5d9e7e7c3b5c9f3817a94ca4f5f97f"
+    },
+    {
+      "path": "tests/core/run-core.ps1",
+      "blob": "d9bfa22fc8119901176a5714f981c6f67dd0c03b"
+    },
+    {
+      "path": "docs/development/FOUNDATION-INTEGRATION.md",
+      "blob": "02761a691dc704a35178001f91726b6e40d95bac"
+    }
+  ],
+  "hostRun": {
+    "id": 51823601336,
+    "conclusion": "success",
+    "linux": {
+      "job": 160215994004,
+      "releaseCtest": "6/6 PASS",
+      "sanitizerCtest": "6/6 PASS ASan/UBSan",
+      "testArtifactSha256": "a8fc748a50f801729d6cd9d79aec77cf10b207ffb1046cfbb797316e4940e886",
+      "graphOn": {
+        "targets": 10,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 3,
+        "mutantsRejected": 7
+      }
+    },
+    "windows": {
+      "job": 160215994294,
+      "ctest": "6/6 PASS",
+      "testArtifactSha256": "2a064f248aeb80159f6bd156a3ae45a82a3746ba44ca3ae300be3144721cbee8",
+      "graphOn": {
+        "targets": 10,
+        "mutantsRejected": 8
+      },
+      "graphOff": {
+        "targets": 3,
+        "mutantsRejected": 7
+      },
+      "testDisabledExclusion": true
+    }
+  },
+  "designRun": {
+    "id": 51823601354,
+    "job": 160215994494,
+    "conclusion": "success",
+    "architectureNegativeRejected": 35,
+    "workflowNegativeRejected": 39,
+    "lifecyclePassed": 20,
+    "warnings": 0,
+    "errors": 0
+  },
+  "coverage": {
+    "profiles": 3,
+    "integrationScenariosPerProfile": 12,
+    "fullGeometryBytes": 4194304,
+    "fullFactoryBlocks": 336,
+    "configuredGraphMutationsPerOS": 15,
+    "additional": "Independent expected-byte construction, backup snapshot and current before-state, per-block reconciliation, zero-write success and failure, false ACK, partial erase/write, corrupt read, post-fault observation-only full geometry comparison, late out-of-plan corruption, cancellation and stale lease. Existing five test suites rerun. Actual CMake codemodel checks on both OSes, test-disabled target and file exclusion."
+  },
+  "review": {
+    "corrections": [
+      "Added zero-write corruption rejection, five post-fault full-geometry comparisons, self and duplicate dependency rejection.",
+      "First Linux CI 51823485330 failed before compilation because CommonJS module wrapper identifier collided with helper declaration; renamed helper without weakening checks. Corrected commit passed."
+    ],
+    "method": "Same-agent source review, prerequisite receipt readback, exact host CI logs."
+  },
+  "claims": {
+    "A13": "Scoped host integration and test exclusion evidence only; P04-10 and P09-01 remain required."
+  },
+  "stageExit": {
+    "decision": "P02_HOST_FOUNDATION_CLOSED_P03_WINDOWS_HOST_ADMITTED",
+    "next": "P03-01",
+    "allowed": "Native Windows passive discovery implementation, mock enumeration and host build only; subsequent P03 tasks follow ledger.",
+    "denied": "No actual device opening, reset, physical operation, trusted production permit or product/release acceptance inferred."
+  },
+  "limitations": "Synthetic harness is not M14, real flash provider or full product. Table oracle, fake evidence, in-memory snapshot and one logical step per block are not real cryptography, durable journal, backup, electrical isolation, or per-command admission. Configured graph checker scoped to current targets; does not prove arbitrary C++ semantics or final release composition. No actual USB/device action or runtime benchmark.",
+  "admission": {
+    "physical": false,
+    "featurePass": false,
+    "gatePass": false,
+    "release": false
+  }
+}

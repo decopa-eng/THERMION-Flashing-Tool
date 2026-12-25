@@ -1,7 +1,7 @@
 # Project state — 2026-12-25
 
-Status: P01_RESEARCH_CLOSED / P02_HOST_IMPLEMENTATION_ACTIVE / ALL PRODUCT ACCEPTANCE OPEN.
-Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 12/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
+Status: P01_RESEARCH_CLOSED / P02_HOST_FOUNDATION_CLOSED / P03_WINDOWS_HOST_ADMITTED / ALL PRODUCT ACCEPTANCE OPEN.
+Architecture Rev 1.1/schema 2 and binding workflow Rev 1.1 unchanged. 13/49 scoped tasks PASS, all seven P01 research tasks complete; 69 features PLANNED, 13 gates OPEN. No physical or release admission. Standard free hosted runners only.
 
 Research records: [source register](docs/research/SOURCE-REGISTER.md), [toolchain](docs/research/TOOLCHAIN-RESULT.md), [provider](docs/research/PROVIDER-REVIEW.md), [factory](docs/research/FACTORY-REVIEW.md), [board](docs/research/BOARD-REVIEW.md), [brand/packaging](docs/research/BRAND-PACKAGING.md). [Research exit](docs/research/RESEARCH-EXIT.md), [machine decision](docs/research/RESEARCH-EXIT.json), [receipt](evidence/P01-07-research-exit-001.json). Six prior receipts verified, five JSON hashes recomputed and original EXE digest matched CI log; 15 cross-record checks, five fixture pins, 11 deferred categories and 18 board gaps routed. Prior design CI 51816468935 success; new ledger CI check separately. AGENTS.md now directs to live taskNext.
 
@@ -15,7 +15,9 @@ P02-04 T01 test-only simulation scoped HOST_MODEL PASS. [Contract](docs/developm
 
 P02-05 M09 host-only permit/state contract scoped HOST_MODEL PASS. [Contract](docs/development/PERMIT-MODEL-V1.md), [test result](docs/development/PERMIT-MODEL-TEST-RESULT.json), [receipt](evidence/P02-05-policy-host-001.json). Exact code commit 38004f9b9f63e87f5913cd39be7a69d6a9d91f54; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51822578010) Windows/Linux Release and Linux ASan/UBSan 5/5 each; 16384 combinations per profile, one accepted; 546 state/event pairs, 45 defined edges, negative token and proof checks. [Design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51822578020) passed. No physical permit, actual provenance or device operation.
 
-Next ready **P02-06 — Host foundation integration (T02)**. Cross-module contracts, include/link boundaries, test-to-production exclusion, exact host suite and stage exit evidence. No physical or release acceptance. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
+P02-06 T02 foundation integration scoped HOST_MODEL PASS; P02 closed (6/6). [Contract](docs/development/FOUNDATION-INTEGRATION.md), [test result](docs/development/FOUNDATION-INTEGRATION-RESULT.json), [receipt](evidence/P02-06-foundation-host-001.json). Exact tested commit 4f03e55b7aae6d0fd30b8489361d7d559e8e64c5; [host CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51823601336) 6/6 each in Windows/Linux Release and Linux ASan/UBSan, 12 scenarios per profile, graph ON 10 targets/8 mutants and OFF 3 targets/7 mutants per OS. [Design CI](https://github.com/decopa-eng/THERMION-Flashing-Tool/actions/runs/51823601354) passed. Earlier Linux checker syntax failure corrected, final exact commit passed. A13 scoped evidence only, no physical or release acceptance.
+
+Next ready **P03-01 — Windows passive discovery (M03)**. SetupAPI inventory and passive COM/hotplug candidate tracking, mock tests and native build. No port opening, reset or actual device operation. P03 subsequent tasks follow live ledger. No private artifacts, unqualified runtime dependencies, actual serial/device access or real permissions from mocks.
 
 Open: exact stub payload/license and codec admission, board/security/reset/isolation/readback, exact approved logo/palette/rights, local package rights/toolchain entitlement, clean Windows 11 and measured product resources; see research exit gap routes. P07/P08/P09 separately authorized. No product code or actual device action in P01-07.
 
