@@ -55,8 +55,18 @@ constexpr std::array<Source,14> sources{Source::package,Source::planner,Source::
     Source::policy,Source::consent,Source::backup,Source::planner,Source::consent,Source::journal,
     Source::provider,Source::verification,Source::cancellation,Source::policy};
 bool nonzero(const Digest& d)noexcept{return std::any_of(d.begin(),d.end(),[](std::byte b){return b!=std::byte{0};});}
+bool qualified(const Binding& b)noexcept{
+    const auto& q=b.qualification;
+    if(q.expected_board==0||q.expected_board!=q.observed_board||
+       q.expected_profile==0||q.expected_profile!=q.observed_profile||
+       q.chip!=5||q.observed_geometry!=b.geometry||q.expires==0)return false;
+    const std::array facts{q.normal_rom,q.secure_boot_disabled,q.encryption_disabled,q.download_enabled,
+        q.full_readback,q.exact_erase_footprint,q.full_block_rewrite,q.header_preserved,
+        q.heater_isolated,q.isolation_witness,q.lease_live,q.consent_live};
+    return std::all_of(facts.begin(),facts.end(),[](Observation o){return o==Observation::yes;});
+}
 bool valid(const Binding& b)noexcept{
-    return b.device!=0&&b.generation!=0&&b.provider!=0&&b.operation!=0&&b.geometry==0x400000&&b.steps<=1024&&
+    return b.device!=0&&b.generation!=0&&b.provider!=0&&b.operation!=0&&b.geometry==0x400000&&b.steps<=1024&&qualified(b)&&
         nonzero(b.package)&&nonzero(b.plan)&&nonzero(b.before)&&nonzero(b.backup)&&nonzero(b.journal);
 }
 bool exceptional(Event e)noexcept{return e==Event::pre_mutation_failure||e==Event::uncertain_failure||e==Event::qualification_lost;}
@@ -79,9 +89,19 @@ void ModelPolicy::revoke()noexcept{
 }
 Result<void> ModelPolicy::time(core::Tick now,const core::CancellationToken& c)noexcept{
     if(retired_)return std::unexpected(Error::retired);
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    if(!token_bound_){original_token_=c;token_bound_=true;}
+    if(c.cancelled()||original_token_.cancelled()){revoke();return std::unexpected(Error::cancelled);}
     if(now<last_){revoke();return std::unexpected(Error::regression);}
-    last_=now;return {};
+    last_=now;
+    if(now>=binding_.qualification.expires||
+       (active_until_!=0&&now>=active_until_&&(state_==State::ARMED||state_==State::WRITING||state_==State::VERIFYING))){
+        revoke();return std::unexpected(Error::expired);
+    }
+    // After reset the old lease is retired. The observation guard alone may
+    // admit a fresh generation; never require or revive the old live lease.
+    if(state_!=State::BOOT_OBSERVING&&!verifier_.accept_live(binding_)){revoke();return std::unexpected(Error::evidence);}
+    if(c.cancelled()||original_token_.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    return {};
 }
 Result<core::Tick> ModelPolicy::evidence(const Receipts& rs,core::Tick now,std::uint32_t step)const noexcept{
     core::Tick until=std::numeric_limits<core::Tick>::max();
@@ -103,7 +123,7 @@ bool ModelPolicy::guard(const GuardReceipt& r,Guard kind,Event event,core::Tick 
         auto expected=binding_;if(r.binding.generation<=expected.generation)return false;
         expected.generation=r.binding.generation;if(r.binding!=expected)return false;
     }else if(r.binding!=binding_)return false;
-    return verifier_.accept(r);
+    return verifier_.accept(r)&&(!fresh||verifier_.accept_live(r.binding));
 }
 Result<void> ModelPolicy::advance(Event e,const GuardReceipt& r,core::Tick now,const core::CancellationToken& c)noexcept{
     // Cleanup and explicit new-recovery routing are allowed after retirement, never rearm this instance.
@@ -121,8 +141,11 @@ Result<void> ModelPolicy::advance(Event e,const GuardReceipt& r,core::Tick now,c
     if(e==Event::already_matches&&binding_.steps!=0)return std::unexpected(Error::invalid);
     if(e==Event::writes_finished&&(pending_||completed_!=binding_.steps))return std::unexpected(Error::unreconciled);
     if(e==Event::observed_expected_boot&&now>=observation_until_){revoke();return std::unexpected(Error::expired);}
-    if(!guard(r,x->guard,e,now,no_step,e==Event::observed_expected_boot))return std::unexpected(Error::evidence);
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    if(!guard(r,x->guard,e,now,no_step,e==Event::observed_expected_boot)){
+        if(state_==State::WRITING||state_==State::VERIFYING||state_==State::BOOT_REVIEW||state_==State::BOOT_OBSERVING)revoke();
+        return std::unexpected(Error::evidence);
+    }
+    if(const auto ok=time(now,c);!ok)return ok;
     state_=x->to;
     if(e==Event::already_matches)storage_=Storage::no_write_verified;
     if(e==Event::full_match)storage_=Storage::flash_verified;
@@ -134,15 +157,17 @@ Result<ModelPolicy::Permit> ModelPolicy::arm(const Receipts& rs,core::Tick now,c
     if(const auto ok=time(now,c);!ok)return std::unexpected(ok.error());
     if(state_!=State::BACKUP||binding_.steps==0)return std::unexpected(Error::wrong_state);
     const auto until=evidence(rs,now,0);if(!until)return std::unexpected(until.error());
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
-    state_=State::ARMED;return Permit(identity_,binding_,*until);
+    if(const auto ok=time(now,c);!ok)return std::unexpected(ok.error());
+    active_until_=std::min(*until,binding_.qualification.expires);
+    state_=State::ARMED;return Permit(identity_,binding_,active_until_);
 }
 Result<void> ModelPolicy::validate(const Permit& p,const Receipts& rs,core::Tick now,const core::CancellationToken& c)noexcept{
     if(const auto ok=time(now,c);!ok)return ok;
     if(!p.owner_||p.owner_!=identity_||p.binding_!=binding_){revoke();return std::unexpected(Error::stale);}
     if(now>=p.until_){revoke();return std::unexpected(Error::expired);}
     const auto current=evidence(rs,now,completed_);if(!current){revoke();return std::unexpected(current.error());}
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    active_until_=std::min(active_until_,*current);
+    if(const auto ok=time(now,c);!ok)return ok;
     return {};
 }
 Result<void> ModelPolicy::execute(const Permit& p,const Receipts& rs,core::Tick now,const core::CancellationToken& c)noexcept{
@@ -162,15 +187,15 @@ Result<void> ModelPolicy::reconcile(const GuardReceipt& r,std::uint32_t step,cor
     if(!pending_||step!=completed_||!guard(r,Guard::all_planned_steps_reconciled,Event::writes_finished,now,step)){
         revoke();return std::unexpected(Error::unreconciled);
     }
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    if(const auto ok=time(now,c);!ok)return ok;
     pending_=false;++completed_;return {};
 }
 Result<ModelPolicy::BootPermit> ModelPolicy::issue_boot(const GuardReceipt& r,core::Tick now,const core::CancellationToken& c)noexcept{
     if(const auto ok=time(now,c);!ok)return std::unexpected(ok.error());
     if(state_!=State::BOOT_REVIEW||storage_==Storage::none||boot_issued_)return std::unexpected(Error::wrong_state);
     if(!guard(r,Guard::separate_live_single_use_boot_permit,Event::approved_reset,now))return std::unexpected(Error::evidence);
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
-    boot_issued_=true;return BootPermit(identity_,binding_,r.expires);
+    if(const auto ok=time(now,c);!ok)return std::unexpected(ok.error());
+    boot_issued_=true;return BootPermit(identity_,binding_,std::min(r.expires,binding_.qualification.expires));
 }
 Result<void> ModelPolicy::reset(BootPermit& p,const GuardReceipt& r,core::Tick now,const core::CancellationToken& c)noexcept{
     if(state_!=State::BOOT_REVIEW)return std::unexpected(Error::wrong_state);
@@ -178,7 +203,7 @@ Result<void> ModelPolicy::reset(BootPermit& p,const GuardReceipt& r,core::Tick n
     if(!p.owner_||p.owner_!=identity_||p.binding_!=binding_){revoke();return std::unexpected(Error::stale);}
     if(now>=p.until_){revoke();return std::unexpected(Error::expired);}
     if(!guard(r,Guard::separate_live_single_use_boot_permit,Event::approved_reset,now)){revoke();return std::unexpected(Error::evidence);}
-    if(c.cancelled()){revoke();return std::unexpected(Error::cancelled);}
+    if(const auto ok=time(now,c);!ok)return ok;
     observation_until_=std::min(p.until_,r.expires);p.owner_.reset();identity_.reset();state_=State::BOOT_OBSERVING;return {};
 }
 }

@@ -12,12 +12,16 @@ static_assert(!std::is_default_constructible_v<ModelPolicy::BootPermit>);
 static_assert(!std::is_copy_constructible_v<ModelPolicy::BootPermit>);
 class Oracle final:public ModelVerifier{
 public:
-    bool enabled=true;
-    bool accept(const Receipt& r)const noexcept override{return enabled&&r.serial==100+static_cast<unsigned>(r.kind);}
+    bool enabled=true, revoke_during_receipt=false;
+    mutable bool live_ok=true;
+    std::uint64_t min_generation=0;
+    bool accept_live(const Binding& b)const noexcept override{return live_ok&&b.generation>=min_generation;}
+    bool accept(const Receipt& r)const noexcept override{if(revoke_during_receipt)live_ok=false;return enabled&&r.serial==100+static_cast<unsigned>(r.kind);}
     bool accept(const GuardReceipt& r)const noexcept override{return enabled&&r.serial==1000+static_cast<unsigned>(r.kind);}
 };
 Binding binding(std::uint32_t steps=2){
     Binding b{};b.device=1;b.generation=2;b.provider=3;b.operation=4;b.geometry=0x400000;b.steps=steps;
+    b.qualification={21,21,41,41,5,0x400000,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,Observation::yes,100};
     b.package[0]=std::byte{1};b.plan[0]=std::byte{2};b.before[0]=std::byte{3};b.backup[0]=std::byte{4};b.journal[0]=std::byte{5};return b;
 }
 Receipts receipts(Binding b,std::uint32_t step=0){
@@ -76,10 +80,9 @@ void positive(Oracle& v,const core::CancellationToken& c){
     reject(m->issue_boot(proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),11,c),Error::wrong_state);
     CHECK(m->reset(*boot,proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),12,c));
     reject(m->reset(*boot,proof(b,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset),12,c),Error::wrong_state);
-    reject(m->advance(Event::observed_expected_boot,proof(b,Guard::bounded_new_generation_expected_identity,State::BOOT_OBSERVING,Event::observed_expected_boot),13,c),Error::evidence);
-    auto fresh=b;fresh.generation++;
+    auto fresh=b;fresh.generation++;v.min_generation=fresh.generation;
     step(*m,fresh,Event::observed_expected_boot,c,13);CHECK(m->boot_observed());
-    step(*m,fresh,Event::finish,c,14);CHECK(m->storage()==Storage::flash_verified);
+    step(*m,fresh,Event::finish,c,14);CHECK(m->storage()==Storage::flash_verified);v.min_generation=0;
     const auto z=binding(0);auto zero=backup(z,v,c);
     reject(zero->arm(receipts(z),1,c),Error::wrong_state);
     step(*zero,z,Event::already_matches,c);CHECK(zero->storage()==Storage::no_write_verified);
@@ -125,7 +128,71 @@ void negative(Oracle& v,const core::CancellationToken& c){
     auto invalid=b;invalid.device=0;reject(ModelPolicy::create(invalid,v),Error::invalid);
     auto no=backup(b,v,c);reject(no->advance(Event::already_matches,proof(b,Guard::durable_snapshot_full_readback_matches_zero_write_plan,State::BACKUP,Event::already_matches),2,c),Error::invalid);
 }
+void qualification_tests(Oracle& v,const core::CancellationToken& c){
+    const auto b=binding();
+    constexpr std::array fields{&Qualification::normal_rom,&Qualification::secure_boot_disabled,
+        &Qualification::encryption_disabled,&Qualification::download_enabled,&Qualification::full_readback,
+        &Qualification::exact_erase_footprint,&Qualification::full_block_rewrite,&Qualification::header_preserved,
+        &Qualification::heater_isolated,&Qualification::isolation_witness,&Qualification::lease_live,&Qualification::consent_live};
+    unsigned denied=0;
+    for(auto field:fields)for(auto verdict:{Observation::unknown,Observation::no,static_cast<Observation>(255)}){
+        auto wrong=b;wrong.qualification.*field=verdict;reject(ModelPolicy::create(wrong,v),Error::invalid);++denied;
+    }
+    for(unsigned k=0;k<6;++k){
+        auto wrong=b;
+        switch(k){case 0:++wrong.qualification.observed_board;break;case 1:++wrong.qualification.observed_profile;break;
+          case 2:wrong.qualification.chip=9;break;case 3:wrong.qualification.observed_geometry=0x800000;break;
+          case 4:wrong.qualification.expected_board=0;break;default:wrong.qualification.expires=0;break;}
+        reject(ModelPolicy::create(wrong,v),Error::invalid);++denied;
+    }
+    for(unsigned k=0;k<14;++k){
+        auto m=backup(b,v,c);auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);
+        CHECK(m->execute(*p,rs,3,c));rs[k].verdict=Observation::unknown;
+        reject(m->dispatch(*p,rs,0,4,c),Error::evidence);CHECK(m->state()==State::RECOVERY_REQUIRED);
+    }
+    {
+        auto m=backup(b,v,c);auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);v.live_ok=false;
+        reject(m->execute(*p,rs,3,c),Error::evidence);CHECK(m->state()==State::BLOCKED);v.live_ok=true;
+    }
+    {
+        auto m=backup(b,v,c);auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);CHECK(m->execute(*p,rs,3,c));
+        CHECK(m->dispatch(*p,rs,0,4,c));v.live_ok=false;
+        reject(m->reconcile(proof(b,Guard::all_planned_steps_reconciled,State::WRITING,Event::writes_finished,0),0,5,c),Error::evidence);
+        CHECK(m->state()==State::RECOVERY_REQUIRED&&m->completed_steps()==0);v.live_ok=true;
+    }
+    {
+        auto source=core::CancellationSource::create();CHECK(source);
+        auto m=backup(b,v,source->token());auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);
+        CHECK(source->request_cancel());reject(m->execute(*p,rs,3,c),Error::cancelled);CHECK(m->state()==State::BLOCKED);
+    }
+    {
+        auto m=backup(b,v,c);auto rs=receipts(b);rs[0].expires=5;auto p=m->arm(rs,2,c);CHECK(p);
+        CHECK(m->execute(*p,rs,3,c));CHECK(m->dispatch(*p,rs,0,4,c));
+        reject(m->reconcile(proof(b,Guard::all_planned_steps_reconciled,State::WRITING,Event::writes_finished,0),0,5,c),Error::expired);
+        CHECK(m->state()==State::RECOVERY_REQUIRED);
+    }
+    {
+        auto m=backup(b,v,c);auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);
+        v.revoke_during_receipt=true;
+        reject(m->execute(*p,rs,3,c),Error::evidence);CHECK(m->state()==State::BLOCKED);
+        v.revoke_during_receipt=false;v.live_ok=true;
+    }
+    {
+        auto m=backup(b,v,c);auto rs=receipts(b);auto p=m->arm(rs,2,c);CHECK(p);CHECK(m->execute(*p,rs,3,c));
+        rs[9].expires=5;CHECK(m->dispatch(*p,rs,0,4,c));
+        reject(m->reconcile(proof(b,Guard::all_planned_steps_reconciled,State::WRITING,Event::writes_finished,0),0,5,c),Error::expired);
+        CHECK(m->state()==State::RECOVERY_REQUIRED);
+    }
+    {
+        const auto z=binding(0);auto m=backup(z,v,c);step(*m,z,Event::already_matches,c,2);step(*m,z,Event::request_boot,c,3);
+        auto r=proof(z,Guard::separate_live_single_use_boot_permit,State::BOOT_REVIEW,Event::approved_reset);
+        auto p=m->issue_boot(r,4,c);CHECK(p);CHECK(m->reset(*p,r,5,c));
+        reject(m->advance(Event::observed_expected_boot,proof(z,Guard::bounded_new_generation_expected_identity,State::BOOT_OBSERVING,Event::observed_expected_boot),6,c),Error::evidence);
+        CHECK(m->state()==State::RECOVERY_REQUIRED&&!m->boot_observed()&&m->storage()==Storage::no_write_verified);
+    }
+    std::cout<<"P04_04_QUALIFICATION_PASS invalid_snapshots="<<denied<<" revoked_prerequisites=14 original_token=1\n";
+}
 int main(){
     auto source=core::CancellationSource::create();CHECK(source);const auto c=source->token();Oracle v;
-    graph();masks(v,c);positive(v,c);negative(v,c);std::cout<<"P02_05_POLICY_PASS\n";
+    graph();masks(v,c);positive(v,c);negative(v,c);qualification_tests(v,c);std::cout<<"P02_05_POLICY_PASS\n";
 }

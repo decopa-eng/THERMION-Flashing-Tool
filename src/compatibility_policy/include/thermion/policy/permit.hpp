@@ -17,10 +17,23 @@ struct Edge {State from;Event event;State to;Guard guard;Authority authority;};
 [[nodiscard]] std::span<const Edge> edges() noexcept;
 [[nodiscard]] const Edge* find_edge(State,Event) noexcept;
 using Digest=std::array<std::byte,32>;
+// Typed synthetic qualification snapshot. No self-attestation is trusted:
+// the injected model verifier must independently accept the complete binding.
+struct Qualification {
+    std::uint64_t expected_board{}, observed_board{}, expected_profile{}, observed_profile{};
+    std::uint16_t chip{};
+    std::uint32_t observed_geometry{};
+    Observation normal_rom{}, secure_boot_disabled{}, encryption_disabled{}, download_enabled{},
+        full_readback{}, exact_erase_footprint{}, full_block_rewrite{}, header_preserved{},
+        heater_isolated{}, isolation_witness{}, lease_live{}, consent_live{};
+    core::Tick expires{};
+    bool operator==(const Qualification&)const noexcept=default;
+};
 struct Binding {
     std::uint64_t device{}, generation{}, provider{}, operation{};
     std::uint32_t geometry{}, steps{};
     Digest package{}, plan{}, before{}, backup{}, journal{};
+    Qualification qualification{};
     bool operator==(const Binding&)const noexcept=default;
 };
 enum class Source : std::uint8_t { package, planner, session, policy, consent, backup, journal, provider, verification, cancellation };
@@ -41,6 +54,7 @@ struct GuardReceipt {Guard kind{};Observation verdict{};Binding binding{};std::u
 class ModelVerifier {
 public:
     virtual ~ModelVerifier()=default;
+    [[nodiscard]] virtual bool accept_live(const Binding&)const noexcept=0;
     [[nodiscard]] virtual bool accept(const Receipt&)const noexcept=0;
     [[nodiscard]] virtual bool accept(const GuardReceipt&)const noexcept=0;
 };
@@ -99,7 +113,9 @@ private:
     std::shared_ptr<const Identity> identity_;
     State state_{State::IDLE};
     Storage storage_{Storage::none};
-    core::Tick last_{},observation_until_{};
+    core::Tick last_{},observation_until_{},active_until_{};
+    core::CancellationToken original_token_;
+    bool token_bound_{};
     std::uint32_t completed_{};
     bool pending_{},retired_{},boot_issued_{},boot_observed_{};
 };

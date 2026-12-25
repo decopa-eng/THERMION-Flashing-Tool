@@ -60,6 +60,7 @@ struct Fixture{
 c::OwnedBytes own(const Buffer& b){auto x=c::OwnedBytes::copy_of(b,b.size());CHECK(x);return std::move(*x);}
 p::Binding binding(std::uint32_t steps,std::uint64_t gen){
     p::Binding b{};b.device=71;b.generation=gen;b.provider=81;b.operation=91;b.geometry=m::geometry;b.steps=steps;
+    b.qualification={21,21,41,41,5,0x400000,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,100000};
     // Synthetic identifiers only, not cryptographic digests or real trust.
     b.package[0]=std::byte{1};b.plan[0]=std::byte{2};b.before[0]=std::byte{3};b.backup[0]=std::byte{4};b.journal[0]=std::byte{5};return b;
 }
@@ -69,6 +70,7 @@ public:
     const p::Binding bound;
     bool snapshot_ok{},before_ok{},reconciled{},whole_ok{},live{true};
     std::uint32_t current{};
+    bool accept_live(const p::Binding& b)const noexcept override{return live&&b==bound;}
     bool accept(const p::Receipt& r)const noexcept override{
         if(!live||!snapshot_ok||r.binding!=bound)return false;
         if(r.kind==p::Prerequisite::current_before_image_matches||r.kind==p::Prerequisite::journal_intent_durable)
