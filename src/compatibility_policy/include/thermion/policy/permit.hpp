@@ -100,6 +100,9 @@ public:
     [[nodiscard]] Result<Permit> arm(const Receipts&,core::Tick,const core::CancellationToken&)noexcept;
     [[nodiscard]] Result<void> execute(const Permit&,const Receipts&,core::Tick,const core::CancellationToken&)noexcept;
     [[nodiscard]] Result<void> dispatch(const Permit&,const Receipts&,std::uint32_t step,core::Tick,const core::CancellationToken&)noexcept;
+    // Revalidate the same pending step before each bounded model command.
+    [[nodiscard]] Result<void> checkpoint(const Permit&,const Receipts&,std::uint32_t step,core::Tick,const core::CancellationToken&)noexcept;
+    [[nodiscard]] bool bound_to(const Binding& b)const noexcept{return binding_==b&&!retired_;}
     [[nodiscard]] Result<void> reconcile(const GuardReceipt&,std::uint32_t step,core::Tick,const core::CancellationToken&)noexcept;
     [[nodiscard]] Result<BootPermit> issue_boot(const GuardReceipt&,core::Tick,const core::CancellationToken&)noexcept;
     [[nodiscard]] Result<void> reset(BootPermit&,const GuardReceipt&,core::Tick,const core::CancellationToken&)noexcept;

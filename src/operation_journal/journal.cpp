@@ -66,6 +66,17 @@ Result<void> Writer::intent(Step s)noexcept{
     if(const auto ok=persist(Phase::intent,s);!ok)return ok;
     pending_=s;has_intent_=true;return {};
 }
+Result<void> Writer::check_pending(const Step& step)noexcept{
+    if(const auto ok=check();!ok)return ok;
+    if(!has_intent_||pending_!=step||sequence_==0){retired_=true;return std::unexpected(Error::denied);}
+    const auto size=s_.size();const auto off=static_cast<std::size_t>(sequence_)*record_bytes;
+    Record r{};const auto got=s_.read(off-record_bytes,r);
+    const auto d=platform::sha256(std::span<const std::byte>(r).first(192),token_);
+    if(!size||*size!=off||!got||*got!=record_bytes||!d||*d!=previous_||load(r,192)!=previous_){
+        retired_=true;return std::unexpected(Error::corrupt);
+    }
+    return check();
+}
 Result<void> Writer::verified(const Digest& d)noexcept{
     if(const auto ok=check();!ok)return ok;
     if(!has_intent_||d!=pending_.expected||!v_.readback(b_,pending_,d)){retired_=true;return std::unexpected(Error::denied);}

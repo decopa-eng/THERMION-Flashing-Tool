@@ -181,6 +181,12 @@ Result<void> ModelPolicy::dispatch(const Permit& p,const Receipts& rs,std::uint3
     if(pending_||step!=completed_||step>=binding_.steps){revoke();return std::unexpected(Error::unreconciled);}
     pending_=true;return {};
 }
+Result<void> ModelPolicy::checkpoint(const Permit& p,const Receipts& rs,std::uint32_t step,core::Tick now,const core::CancellationToken& c)noexcept{
+    if(state_!=State::WRITING)return std::unexpected(Error::wrong_state);
+    if(const auto ok=validate(p,rs,now,c);!ok)return ok;
+    if(!pending_||step!=completed_||step>=binding_.steps){revoke();return std::unexpected(Error::unreconciled);}
+    return {};
+}
 Result<void> ModelPolicy::reconcile(const GuardReceipt& r,std::uint32_t step,core::Tick now,const core::CancellationToken& c)noexcept{
     if(state_!=State::WRITING)return std::unexpected(Error::wrong_state);
     if(const auto ok=time(now,c);!ok)return ok;

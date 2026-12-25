@@ -45,6 +45,10 @@ class Writer final {
 public:
     Writer(const Writer&)=delete;Writer& operator=(const Writer&)=delete;
     [[nodiscard]] static Result<std::unique_ptr<Writer>> create(Binding,Store&,const Verifier&,const core::CancellationToken&)noexcept;
+    [[nodiscard]] bool initial(const Binding& b,const Digest& head)const noexcept{return !retired_&&sequence_==1&&!has_intent_&&b_==b&&previous_==head;}
+    [[nodiscard]] Digest head()const noexcept{return previous_;}
+    void retire()noexcept{retired_=true;}
+    [[nodiscard]] Result<void> check_pending(const Step&)noexcept;
     [[nodiscard]] Result<void> intent(Step)noexcept;
     [[nodiscard]] Result<void> verified(const Digest&)noexcept;
     [[nodiscard]] Result<void> complete()noexcept;
