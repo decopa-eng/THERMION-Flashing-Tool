@@ -4,6 +4,8 @@
 #include <string_view>
 namespace thermion::platform::intake {
 inline constexpr std::size_t path_cap=1024,depth_cap=16,file_cap=64,image_cap=8u*1024u*1024u,total_cap=32u*1024u*1024u,manifest_cap=2048;
+// Optional tighter caller budgets; the platform hard ceilings always apply.
+struct CaptureLimits {std::size_t images=image_cap,total=total_cap;};
 enum class Error : std::uint8_t {path,count,duplicate,unsupported,unsafe,io,changed,size,cancelled,allocation};
 template<class T>using Result=std::expected<T,Error>;
 class Selection final {
@@ -22,7 +24,7 @@ class Capture;
 class File final {
     std::wstring name_;std::vector<std::byte> bytes_;
     File(std::wstring n,std::vector<std::byte> b)noexcept:name_(std::move(n)),bytes_(std::move(b)){}
-    friend Result<Capture> capture(const Selection&,const core::CancellationToken&)noexcept;
+    friend Result<Capture> capture(const Selection&,const core::CancellationToken&,CaptureLimits)noexcept;
 public:
     File(File&&)noexcept=default;File& operator=(File&&)noexcept=default;
     File(const File&)=delete;File& operator=(const File&)=delete;
@@ -34,7 +36,7 @@ public:
 class Capture final {
     std::vector<File> files_;
     explicit Capture(std::vector<File> f)noexcept:files_(std::move(f)){}
-    friend Result<Capture> capture(const Selection&,const core::CancellationToken&)noexcept;
+    friend Result<Capture> capture(const Selection&,const core::CancellationToken&,CaptureLimits)noexcept;
 public:
     Capture(Capture&&)noexcept=default;Capture& operator=(Capture&&)noexcept=default;
     Capture(const Capture&)=delete;Capture& operator=(const Capture&)=delete;
@@ -43,5 +45,5 @@ public:
 };
 // Worker only, local NTFS; handle-relative one-component reads.
 // Captured bytes are untrusted until separate M06 catalog validation.
-[[nodiscard]] Result<Capture> capture(const Selection&,const core::CancellationToken&)noexcept;
+[[nodiscard]] Result<Capture> capture(const Selection&,const core::CancellationToken&,CaptureLimits limits={})noexcept;
 }

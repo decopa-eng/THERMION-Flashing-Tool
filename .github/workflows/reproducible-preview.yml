@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'CMakeLists.txt'
+      - 'src/**'
+      - 'tests/core/portable-smoke.ps1'
       - 'tests/core/run-repro.*'
       - 'tests/core/compare-repro.ps1'
       - '.github/workflows/reproducible-preview.yml'

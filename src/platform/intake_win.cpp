@@ -123,8 +123,9 @@ Result<Selection> select(std::span<const std::wstring> paths)noexcept{
     }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
     catch(const std::length_error&){return std::unexpected(Error::allocation);}
 }
-Result<Capture> capture(const Selection& selection,const core::CancellationToken& token)noexcept{
+Result<Capture> capture(const Selection& selection,const core::CancellationToken& token,CaptureLimits limits)noexcept{
     if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(!limits.images||limits.images>image_cap||!limits.total||limits.total>total_cap)return std::unexpected(Error::size);
     if(selection.paths().empty()||selection.paths().size()>file_cap)return std::unexpected(Error::count);
     try{
         std::vector<File> out;out.reserve(selection.paths().size());
@@ -147,7 +148,7 @@ Result<Capture> capture(const Selection& selection,const core::CancellationToken
             Metadata before{};if(!file||!metadata(file.h,before)||before.info.dwVolumeSerialNumber!=volume.dwVolumeSerialNumber)return std::unexpected(Error::unsafe);
             for(std::size_t i=0;i<out.size();++i)if(duplicate(before,identities[i]))return std::unexpected(Error::duplicate);
             const auto bytes=size(before);const auto cap=manifest(name(p))?manifest_cap:image_cap;
-            if(!bytes||bytes>cap||bytes>total_cap-total)return std::unexpected(Error::size);
+            if(!bytes||bytes>cap||bytes>total_cap-total||(!manifest(name(p))&&bytes>limits.images)||bytes>limits.total-total)return std::unexpected(Error::size);
             std::vector<std::byte> data(static_cast<std::size_t>(bytes));
             for(unsigned pass=0;pass<2;++pass){
                 LARGE_INTEGER zero{};if(!SetFilePointerEx(file.h,zero,nullptr,FILE_BEGIN))return std::unexpected(Error::io);

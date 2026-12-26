@@ -107,6 +107,17 @@ int main(){
     const auto alias=dir/L"alias";CHECK(CreateSymbolicLinkW(alias.c_str(),sub.c_str(),SYMBOLIC_LINK_FLAG_DIRECTORY|SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)||CreateSymbolicLinkW(alias.c_str(),sub.c_str(),SYMBOLIC_LINK_FLAG_DIRECTORY));
     CHECK(!capture(alias/L"two.bin",token));CHECK(RemoveDirectoryW(alias.c_str()));
     const auto big=dir/L"big.bin";write(big,good);fs::resize_file(big,p::image_cap+1);auto oversize=capture(big,token);CHECK(!oversize&&oversize.error()==p::Error::size);
+    // A caller may tighten, never widen, the generic capture ceilings.
+    const auto sized=dir/L"bounded.bin";write(sized,good);fs::resize_file(sized,4096);
+    auto bounded=p::select(std::array{sized.wstring()});CHECK(bounded);
+    CHECK(p::capture(*bounded,token));
+    CHECK(p::capture(*bounded,token,{4096,4096}));
+    for(const auto limits:{p::CaptureLimits{4095,4096},p::CaptureLimits{4096,4095},p::CaptureLimits{0,4096},p::CaptureLimits{4096,0},p::CaptureLimits{p::image_cap+1,p::total_cap},p::CaptureLimits{p::image_cap,p::total_cap+1}}){
+        const auto denial=p::capture(*bounded,token,limits);CHECK(!denial&&denial.error()==p::Error::size);
+    }
+    auto pair=p::select(std::array{path.wstring(),sized.wstring()});CHECK(pair);
+    auto aggregate=p::capture(*pair,token,{4096,4099});CHECK(!aggregate&&aggregate.error()==p::Error::size);
+    CHECK(p::capture(*pair,token,{4096,4100}));
     const auto disguised=dir/L"archive.bin";const std::array zip{std::byte{0x50},std::byte{0x4b},std::byte{3},std::byte{4}};write(disguised,zip);
     const auto rejected=capture(disguised,token);CHECK(!rejected&&rejected.error()==p::Error::unsupported);
     const auto fake_dir=dir/L"folder.bin";CHECK(fs::create_directory(fake_dir));CHECK(!capture(fake_dir,token));
@@ -120,7 +131,9 @@ int main(){
     }
     const auto mf=dir/L"manifest.txt";write(mf,std::as_bytes(std::span(manifest.data(),manifest.size())));all.push_back(mf.wstring());
     auto selection=p::select(all);CHECK(selection);auto files=p::capture(*selection,token);CHECK(files&&files->files().size()==6);
-    auto forged=k::stage_capture(*files,token);CHECK(!forged&&forged.error()==k::Error::digest);
+    std::size_t largest=0;for(const auto& item:k::factory_catalog())if(item.length>largest)largest=item.length;
+    auto tight=p::capture(*selection,token,{largest,k::payload_bytes+k::manifest_cap});CHECK(tight&&tight->files().size()==6);
+    auto forged=k::stage_capture(*tight,token);CHECK(!forged&&forged.error()==k::Error::digest);
     CHECK(cancel->request_cancel());CHECK(!p::capture(*selection,token)&&!k::stage_capture(*files,token));
-    std::cout<<"P05_05_INTAKE_PASS lexical_denials="<<invalid.size()+3<<" ole_denials="<<malformed<<" browse_paths=2 immutable=1 writer_denied=1 hardlink_denied=1 reparse_denials=2 oversize_denied=1 archive_denied=1 forged_catalog_denied=1 native_device_calls=0\n";
+    std::cout<<"P05_05_INTAKE_PASS lexical_denials="<<invalid.size()+3<<" ole_denials="<<malformed<<" browse_paths=2 immutable=1 writer_denied=1 hardlink_denied=1 reparse_denials=2 oversize_denied=1 tighter_budget_denials=7 tighter_budget_accepts=3 archive_denied=1 forged_catalog_denied=1 native_device_calls=0\n";
 }

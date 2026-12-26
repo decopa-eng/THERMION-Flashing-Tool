@@ -191,7 +191,7 @@ try {
  if((Status $h) -notlike "*$turkishStartup*"){throw 'Turkish status missing'}
  $archiveReview=Select-Local $h $archive ([regex]::Unescape('Dosya okuma g\u00fcvenlik kontrol\u00fc ba\u015far\u0131s\u0131z'))
  if($measure){
-   $largeReview=Select-Local $h $large ([regex]::Unescape('Paket katalogla e\u015fle\u015fmedi'))
+   $largeReview=Select-Local $h $large ([regex]::Unescape('Dosya okuma g\u00fcvenlik kontrol\u00fc ba\u015far\u0131s\u0131z'))
    $afterIdle=Measure-Idle 'post_review_idle'
    $lastMemory=[PreviewProbe]::Memory($proc.Handle)
  }
@@ -201,7 +201,7 @@ try {
  if($files.Count -ne 1 -or $files[0].Name -ne 'THERMION-Offline-Preview.exe'){throw 'Unexpected sidecar'}
  if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Executable changed'}
  if($measure){
-   $record=[ordered]@{schema=1;scope='P06-03_PREPARATION_ONLY';commit=$env:GITHUB_SHA;trial=$Trial;runner='windows-2022';image=$env:ImageVersion;exeSha256=$hash;exeBytes=$bytes.Length;startupMs=$startupMs;idle=@($beforeIdle,$afterIdle);reviews=@($smallReview,$archiveReview,$largeReview);largeSyntheticBytes=8388608;peakPrivateCommitBytes=$lastMemory[1];peakWorkingSetBytes=$lastMemory[3];exitCode=0;sidecars=0;actualClientRuns=0;physicalAccess=$false;embeddedFactoryData=$false}
+   $record=[ordered]@{schema=1;scope='P06-03_PREPARATION_ONLY';commit=$env:GITHUB_SHA;trial=$Trial;runner='windows-2022';image=$env:ImageVersion;exeSha256=$hash;exeBytes=$bytes.Length;startupMs=$startupMs;idle=@($beforeIdle,$afterIdle);reviews=@($smallReview,$archiveReview,$largeReview);largeSyntheticBytes=8388608;largeOutcome='capture_rejected';peakPrivateCommitBytes=$lastMemory[1];peakWorkingSetBytes=$lastMemory[3];exitCode=0;sidecars=0;actualClientRuns=0;physicalAccess=$false;embeddedFactoryData=$false}
    $record|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $PerformanceReport -Encoding utf8
    Write-Output "P06_03_TRIAL trial=$Trial sha256=$hash bytes=$($bytes.Length) startup_ms=$startupMs idle_private=$($beforeIdle.privateMaxBytes) idle_cpu=$($beforeIdle.cpuOneCorePercent) post_private=$($afterIdle.privateMaxBytes) post_cpu=$($afterIdle.cpuOneCorePercent) peak_private=$($lastMemory[1]) peak_working=$($lastMemory[3]) large_review_ms=$($largeReview.submitToResultMs)"
  }

@@ -38,7 +38,12 @@ bool self_test()noexcept{
 ui::IntakeOutcome inspect(const intake::Selection& selection,const core::CancellationToken& token)noexcept{
     using O=ui::IntakeOutcome;
     if(token.cancelled())return O::cancelled;
-    auto captured=intake::capture(selection,token);
+    // Preview accepts only the five-role factory catalog. Keep the generic
+    // M02 capture contract intact, but reject impossible sizes on the same
+    // validated file handle, before allocating or reading payload bytes.
+    std::size_t largest=0;
+    for(const auto& item:pkg::factory_catalog())if(item.length>largest)largest=item.length;
+    auto captured=intake::capture(selection,token,{largest,pkg::payload_bytes+pkg::manifest_cap});
     if(!captured)return token.cancelled()?O::cancelled:O::capture_rejected;
     auto staged=pkg::stage_capture(*captured,token);
     if(!staged)return token.cancelled()?O::cancelled:O::catalog_rejected;
