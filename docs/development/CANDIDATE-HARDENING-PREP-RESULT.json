@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "fdb4bb2a954900318bdf22a82a62075cfb3d643b",
+  "reviewedHead": "018b4f6d1626f583f328cc4ed9401cafe303d32f",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F021 reference package and decoded segment identities recorded. Do not enable stub: actual target layout, plugin constraints, linked-object provenance and rights remain unqualified. Avoid repeated identical audits; resolve external acceptance inputs.",
+  "nextAction": "F021 source-level numerical consistency established, but exact ELF/generated placement, physical RAM alias/reservation proof, executable capability and rights evidence remain unavailable. Stub stays disabled. Stop repeated unchanged reference tests; resolve genuinely new evidence and remaining external gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1219,5 +1219,57 @@
     ],
     "status": "REFERENCE_PACKAGE_AND_DECODED_IDENTITIES_VERIFIED",
     "formalAdmission": false
+  },
+  "stubStaticLayoutReview": {
+    "scope": "Read-only numerical consistency of actual release-matched JSON against exact tagged public linker definitions; no device execution or admission",
+    "sourceCommit": "7eb09614639193a69d17446ce15c001f9a186a2d",
+    "sourceBlobs": [
+      {
+        "path": "src/ld/esp32c3.ld",
+        "sha": "f3d868550f7b5eda1a769f07a5142f7e359fda28"
+      },
+      {
+        "path": "src/ld/spi_plugin.ld",
+        "sha": "f271ec0c76653b8e962757c7ad0ef824878222a1"
+      },
+      {
+        "path": "src/ld/common.ld",
+        "sha": "a8f063287ebfea0be408316baa52db4b079edb01"
+      },
+      {
+        "path": "tools/compute_plugin_addrs.py",
+        "sha": "cd24bd585ca4810a779444f09770919e44798e22"
+      },
+      {
+        "path": "tools/elf2json.py",
+        "sha": "83aff3f32bc4057e78dbc8e07b74b22f2a518c8b"
+      },
+      {
+        "path": "docs/plugin-system.md",
+        "sha": "09c45bf839177fa83424671e651b0e7ae910aeb5"
+      }
+    ],
+    "artifactId": 17015560245,
+    "archiveAndJsonHashesReverified": true,
+    "zipCrcPassed": true,
+    "checks": {
+      "sourceDeclaredWindowAndAlignment": 4,
+      "pairwiseNumericalNonoverlap": 6,
+      "entryWithinOwnTextAndHalfwordAligned": 2,
+      "pluginTextPlacementAlignment": true,
+      "conditionalPluginDataWindow": true,
+      "conditionalGeneratedWindowsContained": true,
+      "baseBssOriginAndOrderOnly": true,
+      "unmodifiedZeroPluginStartSlots": 2,
+      "slotOffsetAndBounds": true
+    },
+    "limitations": [
+      "Numerical virtual address ranges are not physical SRAM alias or ROM reservation proofs.",
+      "The plugin data window calculation assumes the tagged common linker section order and generated placement; actual ELF and generated linker fragment are unavailable.",
+      "Actual BSS ends, stack, reserved memory, runtime writes and capabilities are not established by JSON metadata.",
+      "No linked-object inventory or transitive redistribution-rights closure; no payload loaded, executed, packaged or committed."
+    ],
+    "formalAdmission": false,
+    "status": "REFERENCE_STATIC_LAYOUT_CONSISTENCY_VERIFIED"
   }
 }
