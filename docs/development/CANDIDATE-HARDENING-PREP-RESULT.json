@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_CI_FIXTURES",
-  "nextAction": "Stop unchanged hosted reruns and repetitive review. No known material in-scope defect after exact file-backed fixture and host revalidation. Resolve deferred clean-client, exact original logo, native security and rights conditions; investigate prior timeout only if new evidence or recurrence. Revalidate eventual admitted candidate.",
+  "nextAction": "Check targeted B job rerun and dependent comparison for actual A1/B2 receipts. Preserve attempt-1 evidence; do not infer live success from synthetic checks. No repeated unchanged tests after this specific condition is resolved. External prerequisites unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -739,5 +739,39 @@
     "reference": "reproFileFixtureRevalidation",
     "productionSourceChanged": false,
     "formalAdmission": false
+  },
+  "pendingLiveMixedAttempt": {
+    "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
+    "testedCommit": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
+    "run": 51906040314,
+    "originalAttempt": 1,
+    "originalConclusion": "success",
+    "originalBuildJobs": [
+      160480263444,
+      160480263142
+    ],
+    "originalCompareJob": 160480608419,
+    "originalArtifacts": [
+      {
+        "id": 17895777342,
+        "name": "repro-record-a-1",
+        "digest": "sha256:b8d760b05bfec03aaba0d27fd9112238bbb11de6ac8407b06f5de9594ebb7f30"
+      },
+      {
+        "id": 17895264714,
+        "name": "repro-record-b-1",
+        "digest": "sha256:d3950a3db739a5e11668fac24848dd0e51c0ccedae949d9a589c40c9fdca73ee"
+      }
+    ],
+    "requestedRerunJob": 160480263142,
+    "requestAccepted": true,
+    "observedAttempt": 2,
+    "observedStatus": "in_progress",
+    "observedConclusion": null,
+    "expectedPair": [
+      1,
+      2
+    ],
+    "expectedPairVerified": false
   }
 }
