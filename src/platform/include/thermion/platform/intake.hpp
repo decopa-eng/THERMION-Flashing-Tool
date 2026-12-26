@@ -50,5 +50,7 @@ public:
 // or Capture. The caller must select a parser profile explicitly; no execution,
 // persistence, automatic classification or package authority.
 inline constexpr std::size_t crash_file_cap=4u*1024u*1024u;
+// Lexical only, also used at request admission; capture rechecks it.
+[[nodiscard]] Result<void> validate_crash_path(std::wstring_view)noexcept;
 [[nodiscard]] Result<std::vector<std::byte>> capture_crash_file(std::wstring_view,const core::CancellationToken&)noexcept;
 }

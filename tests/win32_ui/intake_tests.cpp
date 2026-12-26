@@ -89,6 +89,37 @@ int main(){
     CHECK(mailbox->finish(job->ticket,ui::IntakeOutcome::catalog_rejected));CHECK(mailbox->outcome()==ui::IntakeOutcome::catalog_rejected);constexpr wchar_t bad[]=L"C:\\safe\0..\\x.bin\0";
     CHECK(!ui::submit_browse(*mailbox,mailbox->epoch(),bad));
     constexpr wchar_t one[]=L"C:\\safe\\one.bin\0";CHECK(ui::submit_browse(*mailbox,mailbox->epoch(),one));mailbox->retire();CHECK(!mailbox->take()&&!mailbox->ready()&&mailbox->outcome()==ui::IntakeOutcome::not_reported);CHECK(target->Release()==0);
+    // Explicit diagnostic jobs share exclusion/ticket retirement, not package authority.
+    {ui::Mailbox q;q.allow(true);using P=ui::CrashProfile;using C=ui::p::d::CrashState;
+     const std::wstring path=L"C:\\safe\\sample.elf";
+     const std::array package{std::wstring(L"C:\\safe\\one.bin")};
+     const ui::p::d::CrashSummary elf{C::elf,1,1,1,4,140,0,140};
+     unsigned positive=0,denials=0;
+     auto epoch=q.epoch();
+     CHECK(!q.submit_crash(epoch,static_cast<P>(255),path));++denials;
+     CHECK(!q.submit_crash(epoch,P::elf32_riscv,L"C:relative.elf"));++denials;
+     CHECK(q.submit_crash(epoch,P::elf32_riscv,path));++positive;
+     CHECK(!q.submit(epoch,package)&&!q.take());++denials;
+     auto job=q.take_crash();CHECK(job&&job->path==path&&job->profile==P::elf32_riscv&&q.working());++positive;
+     CHECK(!q.finish(job->ticket,ui::IntakeOutcome::content_match)&&q.working());++denials;
+     CHECK(!q.finish_crash(job->ticket+1,elf)&&q.working());++denials;
+     CHECK(q.finish_crash(job->ticket,elf)&&q.crash_result()==elf&&q.outcome()==ui::IntakeOutcome::not_reported);++positive;
+     CHECK(!q.finish_crash(job->ticket,elf));++denials;
+     CHECK(!q.submit_crash(epoch,P::elf32_riscv,path));++denials;
+     CHECK(q.submit_crash(q.epoch(),P::esp_idf_v535_crc32,path));job=q.take_crash();CHECK(job);
+     CHECK(!q.finish_crash(job->ticket,elf)&&!q.working()&&q.crash_result()->state==C::malformed);++denials;
+     CHECK(q.submit_crash(q.epoch(),P::elf32_riscv,path));job=q.take_crash();CHECK(job);
+     q.allow(false);q.allow(true);
+     CHECK(!q.finish_crash(job->ticket,elf)&&!q.crash_result()&&q.ready());++denials;
+     CHECK(q.submit(q.epoch(),package));auto pkg_job=q.take();CHECK(pkg_job);
+     CHECK(!q.finish_crash(pkg_job->ticket,elf)&&q.working());++denials;
+     CHECK(q.finish(pkg_job->ticket,ui::IntakeOutcome::catalog_rejected)&&!q.crash_result());++positive;
+     CHECK(q.submit_crash(q.epoch(),P::esp_idf_v535_sha256,path));job=q.take_crash();CHECK(job);
+     CHECK(q.finish_crash(job->ticket,ui::p::d::CrashSummary{C::cancelled})&&q.crash_result()->state==C::cancelled);++positive;
+     CHECK(q.submit_crash(q.epoch(),P::elf32_riscv,path));q.retire();
+     CHECK(!q.take_crash()&&!q.crash_result()&&!q.ready());++denials;
+     CHECK(positive==5&&denials==11);
+     std::cout<<"F044_REQUEST_LANE_PASS positive="<<positive<<" denials="<<denials<<" package_separate=1 stale_denied=1\n";}
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
     wchar_t long_temp[1024]{};const auto long_len=GetLongPathNameW(temp,long_temp,static_cast<DWORD>(std::size(long_temp)));CHECK(long_len>0&&long_len<std::size(long_temp));
     const auto dir=fs::path(long_temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));

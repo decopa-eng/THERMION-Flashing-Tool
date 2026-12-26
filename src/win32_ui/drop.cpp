@@ -11,28 +11,61 @@ void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){sta
 void Mailbox::allow(bool yes)noexcept{
     if(dead_||allowed_==yes)return;
     allowed_=yes;++epoch_;
-    if(!yes){outcome_=IntakeOutcome::not_reported;queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
+    if(!yes){outcome_=IntakeOutcome::not_reported;crash_result_.reset();queued_.reset();crash_queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
     notify();
 }
-void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();hwnd_=nullptr;}
+void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();crash_queued_.reset();crash_result_.reset();hwnd_=nullptr;}
 bool Mailbox::submit(std::uint64_t epoch,std::span<const std::wstring> paths)noexcept{
     if(!ready()||epoch!=epoch_)return false;
     auto s=intake::select(paths);
     if(!s){status_=IntakeStatus::rejected;notify();return false;}
     if(next_==std::numeric_limits<std::uint64_t>::max())return false;
-    queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
+    crash_result_.reset();queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
 }
 std::optional<ImportJob> Mailbox::take()noexcept{
     if(dead_||!allowed_||!queued_||active_)return std::nullopt;
     auto job=std::move(queued_);queued_.reset();active_=job->ticket;status_=IntakeStatus::working;notify();return job;
 }
 bool Mailbox::finish(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
-    if(!active_||ticket!=active_)return false;
+    if(!active_||ticket!=active_||active_crash_)return false;
     if(outcome>IntakeOutcome::unavailable)outcome=IntakeOutcome::unavailable;
     active_=0;++epoch_;
     const bool current=allowed_&&!dead_&&status_==IntakeStatus::working;
     status_=current?IntakeStatus::finished:IntakeStatus::retired;
     outcome_=current?outcome:IntakeOutcome::not_reported;notify();return current;
+}
+bool Mailbox::submit_crash(std::uint64_t epoch,CrashProfile profile,std::wstring_view path)noexcept{
+    if(!ready()||epoch!=epoch_)return false;
+    if(profile>CrashProfile::esp_idf_v535_sha256||!intake::validate_crash_path(path)){
+        status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return false;
+    }
+    if(next_==std::numeric_limits<std::uint64_t>::max())return false;
+    try{
+        crash_queued_.emplace(CrashJob{next_,profile,std::wstring(path)});
+        ++next_;++epoch_;status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return true;
+    }catch(const std::bad_alloc&){return false;}
+    catch(const std::length_error&){return false;}
+}
+std::optional<CrashJob> Mailbox::take_crash()noexcept{
+    if(dead_||!allowed_||!crash_queued_||active_)return std::nullopt;
+    auto job=std::move(crash_queued_);crash_queued_.reset();active_=job->ticket;active_crash_=job->profile;
+    status_=IntakeStatus::working;notify();return job;
+}
+bool Mailbox::finish_crash(std::uint64_t ticket,const p::d::CrashSummary& result)noexcept{
+    if(!active_||ticket!=active_||!active_crash_)return false;
+    using C=p::d::CrashState;
+    const auto profile=*active_crash_;
+    const bool profile_matches=result.state<C::elf||
+        (profile==CrashProfile::elf32_riscv&&result.state==C::elf)||
+        (profile==CrashProfile::esp_idf_v535_crc32&&result.state==C::crc32)||
+        (profile==CrashProfile::esp_idf_v535_sha256&&result.state==C::sha256);
+    const bool valid=profile_matches&&p::d::crash_valid(result);
+    active_=0;active_crash_.reset();++epoch_;
+    const bool current=allowed_&&!dead_&&status_==IntakeStatus::working;
+    status_=current?IntakeStatus::finished:IntakeStatus::retired;
+    outcome_=IntakeOutcome::not_reported;crash_result_.reset();
+    if(current)crash_result_=valid?result:p::d::CrashSummary{C::malformed};
+    notify();return current&&valid;
 }
 namespace {
 FORMATETC format()noexcept{return {CF_HDROP,nullptr,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};}

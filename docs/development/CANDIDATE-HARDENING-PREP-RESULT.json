@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 bounded local capture and exact packaging repin complete. Next materially useful preparation: explicit single-file/profile request type, isolated from package mailbox and tied to worker cancellation/retirement; do not grant package or device authority. Actual producer/device, semantic diagnosis, stub rights/provider, full scan and formal gates remain open.",
+  "nextAction": "Verify separate F044 mailbox lane and lexical path reuse against exact host candidate; integrate worker cancellation and dialog only after passing checks.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5760,5 +5760,16 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded ZIPs checked locally with hashlib and zipfile.testzip; six trial identities, exit/sidecar/physical/vendor/client flags, 12 windows each 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, all recorded budget flags. Reconstructed five deterministic synthetic bodies, SHA256s and entire resource 1371804 bytes SHA256 9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416 against packaging receipt. No local EXE resource mapping or screenshot claim."
+  },
+  "pendingCrashRequestLane": {
+    "scope": "M19 private request mailbox preparation, M02 lexical path validation; not wired to public dialog or worker",
+    "priorDesignRun": 51956226063,
+    "change": "Explicit profile and single path, shared mutual exclusion and monotonically assigned ticket, separate completion type, profile and bounded summary validation, stale/retired result suppression; package API unchanged",
+    "fixtures": {
+      "positive": 5,
+      "denials": 11
+    },
+    "limits": "No actual file picker, worker execution or cancellation token integration yet; cancelled outcome is descriptive. No device or package authority. Formal gates unchanged.",
+    "formalAdmission": false
   }
 }

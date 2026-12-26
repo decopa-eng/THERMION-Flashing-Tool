@@ -15,6 +15,9 @@ namespace intake=platform::intake;
 enum class IntakeStatus : std::uint8_t {idle,queued,working,rejected,retired,finished};
 enum class IntakeOutcome : std::uint8_t {not_reported,capture_rejected,catalog_rejected,content_match,cancelled,unavailable};
 struct ImportJob {std::uint64_t ticket;intake::Selection selection;};
+// Explicit profile, never inferred from extension. No package Selection.
+enum class CrashProfile : std::uint8_t {elf32_riscv,esp_idf_v535_crc32,esp_idf_v535_sha256};
+struct CrashJob {std::uint64_t ticket;CrashProfile profile;std::wstring path;};;
 enum class Request : std::uint8_t {review,cancel};
 class Requests{
 public:

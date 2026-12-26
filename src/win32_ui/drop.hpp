@@ -10,6 +10,9 @@ class Mailbox final{
     void notify()noexcept;
     std::uint64_t epoch_{1},next_{1},active_{};
     std::optional<ImportJob> queued_;
+    std::optional<CrashJob> crash_queued_;
+    std::optional<CrashProfile> active_crash_;
+    std::optional<p::d::CrashSummary> crash_result_;
     IntakeStatus status_{IntakeStatus::idle};IntakeOutcome outcome_{IntakeOutcome::not_reported};
 public:
     void attach(HWND h)noexcept{hwnd_=h;}
@@ -17,7 +20,7 @@ public:
     void reject(std::uint64_t)noexcept;
     void allow(bool)noexcept;
     void retire()noexcept;
-    [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!active_;}
+    [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!crash_queued_&&!active_;}
     [[nodiscard]] std::uint64_t epoch()const noexcept{return epoch_;}
     [[nodiscard]] bool working()const noexcept{return active_!=0;}
     [[nodiscard]] IntakeOutcome outcome()const noexcept{return outcome_;}
@@ -25,6 +28,11 @@ public:
     [[nodiscard]] bool submit(std::uint64_t,std::span<const std::wstring>)noexcept;
     [[nodiscard]] std::optional<ImportJob> take()noexcept;
     [[nodiscard]] bool finish(std::uint64_t,IntakeOutcome=IntakeOutcome::not_reported)noexcept;
+    // Prepared diagnostic lane: shares exclusion/tickets, never package outcome.
+    [[nodiscard]] bool submit_crash(std::uint64_t,CrashProfile,std::wstring_view)noexcept;
+    [[nodiscard]] std::optional<CrashJob> take_crash()noexcept;
+    [[nodiscard]] bool finish_crash(std::uint64_t,const p::d::CrashSummary&)noexcept;
+    [[nodiscard]] std::optional<p::d::CrashSummary> crash_result()const noexcept{return crash_result_;}
 };
 class DropTarget final:public IDropTarget{
     ULONG refs_{1};std::shared_ptr<Mailbox> queue_;

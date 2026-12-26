@@ -191,14 +191,19 @@ Result<Capture> capture(const Selection& selection,const core::CancellationToken
     }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
     catch(const std::length_error&){return std::unexpected(Error::allocation);}
 }
-Result<std::vector<std::byte>> capture_crash_file(std::wstring_view path,const core::CancellationToken& token)noexcept{
-    if(token.cancelled())return std::unexpected(Error::cancelled);
+Result<void> validate_crash_path(std::wstring_view path)noexcept{
     if(!absolute(path))return std::unexpected(Error::path);
     const auto leaf=name(path);
     const auto dot=leaf.rfind(L'.');
     if(dot==leaf.npos||dot==0)return std::unexpected(Error::unsupported);
     const auto ext=leaf.substr(dot);
     if(!eq(ext,L".elf")&&!eq(ext,L".dump")&&!eq(ext,L".bin"))return std::unexpected(Error::unsupported);
+    return {};
+}
+Result<std::vector<std::byte>> capture_crash_file(std::wstring_view path,const core::CancellationToken& token)noexcept{
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    const auto validated=validate_crash_path(path);
+    if(!validated)return std::unexpected(validated.error());
     try{
         Metadata before{};auto file=open_local(path,token,before);
         if(!file)return std::unexpected(file.error());
