@@ -46,4 +46,9 @@ public:
 // Worker only, local NTFS; handle-relative one-component reads.
 // Captured bytes are untrusted until separate M06 catalog validation.
 [[nodiscard]] Result<Capture> capture(const Selection&,const core::CancellationToken&,CaptureLimits limits={})noexcept;
+// Separate single-file, local diagnostic capture. Never a package Selection
+// or Capture. The caller must select a parser profile explicitly; no execution,
+// persistence, automatic classification or package authority.
+inline constexpr std::size_t crash_file_cap=4u*1024u*1024u;
+[[nodiscard]] Result<std::vector<std::byte>> capture_crash_file(std::wstring_view,const core::CancellationToken&)noexcept;
 }

@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 model projection and exact packaging repin complete. Public preview factory-only remains unchanged; actual producer/device, explicit local crash file workflow, semantic diagnosis, stub rights/provider, full security scan and formal gates remain open. Continue only material new defects or evidence.",
+  "nextAction": "Verify M02 capture refactor and F044 local capture fixtures on exact candidate, requalify packaging pins if product identity changes; formal gates unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5617,5 +5617,16 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded archives independently checked via Python SHA256 and ZIP CRC; all six trial identities and exit/isolation fields, 12 windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, recorded budget flags and non-admission flags checked. Additionally regenerated all five deterministic synthetic bodies, verified their digests and reconstructed complete resource digest and byte count against receipt. No independent local EXE resource extraction or screenshot pixel review claimed."
+  },
+  "pendingCrashLocalCapture": {
+    "scope": "M02 source-only separate local diagnostic byte capture, not connected to public UI or M06",
+    "priorDesignRun": 51954670535,
+    "change": "Extract shared handle-relative NTFS traversal and dual read; new explicit single .elf/.dump/.bin path, 4 MiB cap, allow ELF only in separate capture, deny other known containers, preserve package selection/archive/size rules. No parser auto-detection, no writes or persistence.",
+    "fixtures": {
+      "positive": 4,
+      "denials": 10
+    },
+    "limits": "Synthetic hosted Windows files only, no hostile kernel guarantee, no secure memory erase claim, no actual producer qualification or public UI enablement. No device/firmware authority.",
+    "formalAdmission": false
   }
 }

@@ -108,6 +108,46 @@ bool archive(std::span<const std::byte> bytes)noexcept{
         (n(0)==0x4d&&n(1)==0x5a)||(n(0)==0x7f&&n(1)==0x45&&n(2)==0x4c&&n(3)==0x46)||
         (n(0)==0x37&&n(1)==0x7a&&n(2)==0xbc&&n(3)==0xaf)||(n(0)==0x52&&n(1)==0x61&&n(2)==0x72&&n(3)==0x21);
 }
+// Shared handle traversal for package and explicit diagnostic capture.
+Result<Handle> open_local(std::wstring_view path,const core::CancellationToken& token,Metadata& before)noexcept{
+    auto dir=root(path);if(!dir)return std::unexpected(Error::unsafe);
+    BY_HANDLE_FILE_INFORMATION volume{};if(!GetFileInformationByHandle(dir.h,&volume))return std::unexpected(Error::unsafe);
+    const auto p=path;std::size_t start=3;
+    for(;;){
+        const auto end=p.find(L'\\',start);
+        if(end==p.npos)break;
+        if(token.cancelled())return std::unexpected(Error::cancelled);
+        auto next=open_one(dir.h,p.substr(start,end-start),false);
+        if(!next||!safe(next.h,true))return std::unexpected(Error::unsafe);
+        dir=std::move(next);start=end+1;
+    }
+    auto file=open_one(dir.h,p.substr(start),true);
+    if(!file||!metadata(file.h,before)||before.info.dwVolumeSerialNumber!=volume.dwVolumeSerialNumber)return std::unexpected(Error::unsafe);
+    return file;
+}
+Result<std::vector<std::byte>> read_twice(HANDLE handle,const Metadata& before,std::size_t cap,
+    const core::CancellationToken& token){
+    const auto bytes=size(before);
+    if(bytes>cap)return std::unexpected(Error::size);
+    std::array<std::byte,65536> scratch{};
+    std::vector<std::byte> data(static_cast<std::size_t>(bytes));
+    for(unsigned pass=0;pass<2;++pass){
+        LARGE_INTEGER zero{};if(!SetFilePointerEx(handle,zero,nullptr,FILE_BEGIN))return std::unexpected(Error::io);
+        for(std::size_t off=0;off<data.size();){
+            if(token.cancelled())return std::unexpected(Error::cancelled);
+            const auto n=std::min(scratch.size(),data.size()-off);DWORD got{};
+            auto* dest=pass?scratch.data():data.data()+off;
+            if(!ReadFile(handle,dest,static_cast<DWORD>(n),&got,nullptr)||got!=n)return std::unexpected(Error::changed);
+            if(pass&&!std::equal(scratch.begin(),scratch.begin()+static_cast<std::ptrdiff_t>(n),data.begin()+static_cast<std::ptrdiff_t>(off)))return std::unexpected(Error::changed);
+            off+=n;
+        }
+        DWORD got{};std::byte extra{};
+        if(!ReadFile(handle,&extra,1,&got,nullptr)||got!=0)return std::unexpected(Error::changed);
+        Metadata after{};if(!metadata(handle,after)||!identical(before,after))return std::unexpected(Error::changed);
+    }
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    return data;
+}
 }
 Result<Selection> select(std::span<const std::wstring> paths)noexcept{
     if(paths.empty()||paths.size()>file_cap)return std::unexpected(Error::count);
@@ -130,46 +170,47 @@ Result<Capture> capture(const Selection& selection,const core::CancellationToken
     try{
         std::vector<File> out;out.reserve(selection.paths().size());
         std::array<Metadata,file_cap> identities{};
-        std::size_t total=0;std::array<std::byte,65536> scratch{};
+        std::size_t total=0;
         for(const auto& path:selection.paths()){
             if(token.cancelled())return std::unexpected(Error::cancelled);
-            auto dir=root(path);if(!dir)return std::unexpected(Error::unsafe);
-            BY_HANDLE_FILE_INFORMATION volume{};if(!GetFileInformationByHandle(dir.h,&volume))return std::unexpected(Error::unsafe);
-            std::wstring_view p(path);std::size_t start=3;
-            for(;;){
-                const auto end=p.find(L'\\',start);
-                if(end==p.npos)break;
-                if(token.cancelled())return std::unexpected(Error::cancelled);
-                auto next=open_one(dir.h,p.substr(start,end-start),false);
-                if(!next||!safe(next.h,true))return std::unexpected(Error::unsafe);
-                dir=std::move(next);start=end+1;
-            }
-            auto file=open_one(dir.h,p.substr(start),true);
-            Metadata before{};if(!file||!metadata(file.h,before)||before.info.dwVolumeSerialNumber!=volume.dwVolumeSerialNumber)return std::unexpected(Error::unsafe);
+            Metadata before{};auto file=open_local(path,token,before);
+            if(!file)return std::unexpected(file.error());
+            const std::wstring_view p(path);
             for(std::size_t i=0;i<out.size();++i)if(duplicate(before,identities[i]))return std::unexpected(Error::duplicate);
             const auto bytes=size(before);const auto cap=manifest(name(p))?manifest_cap:image_cap;
             if(!bytes||bytes>cap||bytes>total_cap-total||(!manifest(name(p))&&bytes>limits.images)||bytes>limits.total-total)return std::unexpected(Error::size);
-            std::vector<std::byte> data(static_cast<std::size_t>(bytes));
-            for(unsigned pass=0;pass<2;++pass){
-                LARGE_INTEGER zero{};if(!SetFilePointerEx(file.h,zero,nullptr,FILE_BEGIN))return std::unexpected(Error::io);
-                for(std::size_t off=0;off<data.size();){
-                    if(token.cancelled())return std::unexpected(Error::cancelled);
-                    const auto n=std::min(scratch.size(),data.size()-off);DWORD got{};
-                    auto* dest=pass?scratch.data():data.data()+off;
-                    if(!ReadFile(file.h,dest,static_cast<DWORD>(n),&got,nullptr)||got!=n)return std::unexpected(Error::changed);
-                    if(pass&&!std::equal(scratch.begin(),scratch.begin()+static_cast<std::ptrdiff_t>(n),data.begin()+static_cast<std::ptrdiff_t>(off)))return std::unexpected(Error::changed);
-                    off+=n;
-                }
-                DWORD got{};std::byte extra{};
-                if(!ReadFile(file.h,&extra,1,&got,nullptr)||got!=0)return std::unexpected(Error::changed);
-                Metadata after{};if(!metadata(file.h,after)||!identical(before,after))return std::unexpected(Error::changed);
-            }
+            auto read=read_twice(file->h,before,cap,token);
+            if(!read)return std::unexpected(read.error());
+            auto data=std::move(*read);
             if(archive(data))return std::unexpected(Error::unsupported);
             total+=data.size();identities[out.size()]=before;
             out.push_back(File(std::wstring(name(p)),std::move(data)));
         }
         if(token.cancelled())return std::unexpected(Error::cancelled);
         return Capture(std::move(out));
+    }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
+    catch(const std::length_error&){return std::unexpected(Error::allocation);}
+}
+Result<std::vector<std::byte>> capture_crash_file(std::wstring_view path,const core::CancellationToken& token)noexcept{
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(!absolute(path))return std::unexpected(Error::path);
+    const auto leaf=name(path);
+    const auto dot=leaf.rfind(L'.');
+    if(dot==leaf.npos||dot==0)return std::unexpected(Error::unsupported);
+    const auto ext=leaf.substr(dot);
+    if(!eq(ext,L".elf")&&!eq(ext,L".dump")&&!eq(ext,L".bin"))return std::unexpected(Error::unsupported);
+    try{
+        Metadata before{};auto file=open_local(path,token,before);
+        if(!file)return std::unexpected(file.error());
+        auto data=read_twice(file->h,before,crash_file_cap,token);
+        if(!data)return std::unexpected(data.error());
+        // ELF is permitted only on this separate path. Reject other known
+        // executable/container signatures; the explicit M15 parser still
+        // decides structural validity. No resource mapping or decompression.
+        constexpr std::array elf{std::byte{0x7f},std::byte{0x45},std::byte{0x4c},std::byte{0x46}};
+        if(archive(*data)&&!std::equal(elf.begin(),elf.end(),data->begin()))return std::unexpected(Error::unsupported);
+        if(token.cancelled())return std::unexpected(Error::cancelled);
+        return data;
     }catch(const std::bad_alloc&){return std::unexpected(Error::allocation);}
     catch(const std::length_error&){return std::unexpected(Error::allocation);}
 }

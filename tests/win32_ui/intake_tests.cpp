@@ -134,6 +134,37 @@ int main(){
     std::size_t largest=0;for(const auto& item:k::factory_catalog())if(item.length>largest)largest=item.length;
     auto tight=p::capture(*selection,token,{largest,k::payload_bytes+k::manifest_cap});CHECK(tight&&tight->files().size()==6);
     auto forged=k::stage_capture(*tight,token);CHECK(!forged&&forged.error()==k::Error::digest);
+    // Diagnostic intake is a separate byte-only capability, not a package.
+    const std::array elf{std::byte{0x7f},std::byte{0x45},std::byte{0x4c},std::byte{0x46}};
+    const auto dump=dir/L"sample.elf";write(dump,elf);
+    const auto raw=dir/L"sample.bin";write(raw,elf);
+    unsigned crash_positive=0,crash_denials=0;
+    for(const auto& input:{dump,raw}){
+        const auto read=p::capture_crash_file(input.wstring(),token);
+        CHECK(read&&std::equal(read->begin(),read->end(),elf.begin(),elf.end()));++crash_positive;
+    }
+    CHECK(!p::select(std::array{dump.wstring()}));++crash_denials;
+    const auto raw_package=capture(raw,token);CHECK(!raw_package&&raw_package.error()==p::Error::unsupported);++crash_denials;
+    const auto deny=[&](std::wstring_view input,p::Error expected,const c::CancellationToken& ct){
+        const auto result=p::capture_crash_file(input,ct);CHECK(!result&&result.error()==expected);++crash_denials;
+    };
+    deny(L"C:relative.elf",p::Error::path,token);
+    deny(mf.wstring(),p::Error::unsupported,token);
+    deny(disguised.wstring(),p::Error::unsupported,token);
+    const auto large=dir/L"large.dump";write(large,good);fs::resize_file(large,p::crash_file_cap+1);
+    deny(large.wstring(),p::Error::size,token);
+    fs::resize_file(large,p::crash_file_cap);CHECK(p::capture_crash_file(large.wstring(),token));++crash_positive;
+    const auto empty=dir/L"empty.dump";write(empty,{});const auto zero=p::capture_crash_file(empty.wstring(),token);
+    CHECK(zero&&zero->empty());++crash_positive;
+    const auto dump_hard=dir/L"hard.elf";CHECK(CreateHardLinkW(dump_hard.c_str(),dump.c_str(),nullptr));
+    deny(dump_hard.wstring(),p::Error::unsafe,token);CHECK(DeleteFileW(dump_hard.c_str()));
+    const auto dump_link=dir/L"linked.elf";CHECK(CreateSymbolicLinkW(dump_link.c_str(),dump.c_str(),SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)||CreateSymbolicLinkW(dump_link.c_str(),dump.c_str(),0));
+    deny(dump_link.wstring(),p::Error::unsafe,token);CHECK(DeleteFileW(dump_link.c_str()));
+    HANDLE dump_writer=CreateFileW(dump.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);CHECK(dump_writer!=INVALID_HANDLE_VALUE);
+    deny(dump.wstring(),p::Error::unsafe,token);CloseHandle(dump_writer);
     CHECK(cancel->request_cancel());CHECK(!p::capture(*selection,token)&&!k::stage_capture(*files,token));
+    deny(dump.wstring(),p::Error::cancelled,token);
+    CHECK(crash_positive==4&&crash_denials==10);
+    std::cout<<"F044_LOCAL_CAPTURE_PASS positive="<<crash_positive<<" denials="<<crash_denials<<" package_separate=1 no_device=1\n";
     std::cout<<"P05_05_INTAKE_PASS lexical_denials="<<invalid.size()+3<<" ole_denials="<<malformed<<" browse_paths=2 immutable=1 writer_denied=1 hardlink_denied=1 reparse_denials=2 oversize_denied=1 tighter_budget_denials=7 tighter_budget_accepts=3 archive_denied=1 forged_catalog_denied=1 native_device_calls=0\n";
 }
