@@ -81,7 +81,12 @@ class Worker final:public ui::Requests{
     bool crash_{};d::CrashSummary crash_result_{};
 public:
     Worker()=default;Worker(const Worker&)=delete;Worker& operator=(const Worker&)=delete;
-    ~Worker(){cancel();if(thread_.joinable())thread_.join();}
+    ~Worker(){discard();}
+    // UI-thread shutdown only. Never publish a result from an abandoned loop.
+    void discard()noexcept{
+        cancel();if(thread_.joinable())thread_.join();
+        source_.reset();ticket_=0;crash_=false;
+    }
     void cancel()noexcept{if(source_)(void)source_->request_cancel();}
     void request(ui::Request r)noexcept override{if(r==ui::Request::cancel)cancel();}
     [[nodiscard]] bool active()const noexcept{return thread_.joinable();}
@@ -131,7 +136,7 @@ int run(int show)noexcept{
     // No device enumeration: unknown is truthful, not disconnected.
     if(window->ingest(initial)!=p::Update::accepted)return 4;
     ShowWindow(window->handle(),show);UpdateWindow(window->handle());
-    bool quit=false;
+    bool quit=false;int exit_code=0;
     while(window->handle()&&!quit){
         // Bounded drain prevents an endlessly busy input queue from starving
         // completion. Wait on the actual thread handle plus the message queue.
@@ -141,7 +146,11 @@ int run(int show)noexcept{
             if(!window->dialog_message(msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
         }
         if(!window->handle()||quit)break;
-        if(worker.active()&&WaitForSingleObject(worker.handle(),0)==WAIT_OBJECT_0)worker.complete(*window);
+        if(worker.active()){
+            const auto ready=WaitForSingleObject(worker.handle(),0);
+            if(ready==WAIT_FAILED){exit_code=5;break;}
+            if(ready==WAIT_OBJECT_0)worker.complete(*window);
+        }
         if(!window->handle())break;
         if(!worker.active()){
             if(auto job=window->take_import())worker.start(*window,std::move(*job));
@@ -150,13 +159,15 @@ int run(int show)noexcept{
         if(!window->handle())break;
         const DWORD count=worker.active()?1u:0u;HANDLE handle=count?worker.handle():nullptr;
         const auto wait=MsgWaitForMultipleObjectsEx(count,count?&handle:nullptr,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
-        if(wait==WAIT_FAILED)return 5;
+        if(wait==WAIT_FAILED){exit_code=5;break;}
         if(count&&wait==WAIT_OBJECT_0)worker.complete(*window);
     }
     // Cancellation is cooperative; native synchronous disk I/O may delay
     // completion. No detach, termination, or stale completion publication.
-    worker.cancel();
-    return 0;
+    // Settle the thread before the window/mailbox is destroyed, including
+    // WM_QUIT and wait failure. Do not publish abandoned results.
+    worker.discard();
+    return exit_code;
 }
 }
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int show){return run(show);}
