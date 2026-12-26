@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact public diagnostic integration in CI; review new control layout and add end-to-end hosted synthetic worker test, repin exact package identities if required.",
+  "nextAction": "Revalidate corrected exact public diagnostic integration build, native window fixtures, PE audits and package identities. Initial compile failures retained; no runtime or formal acceptance claim.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6036,6 +6036,24 @@
     "change": "Separate diagnostic button and explicit picker, same exclusive mailbox, typed local completion rendered separately from external frames; M20 local capture, selected parser and M17 projection; cooperative cancellation and joined thread, close settlement; clear previous result on failed selection",
     "fixtures": "Native window request/completion/languages/close tests; existing host and parser regressions",
     "limits": "No device authority or actual producer acceptance; native dialog interaction and actual process worker end-to-end synthetic test not yet verified. Capture errors other than size/cancel map to unsupported or review unavailable. Six-button layout requires visual review. Existing external frame rejection retained.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "firstCandidateCompileFailure": {
+      "commit": "f2827fc768e1e32e8d3e4b4bc8e9943da4b592a1",
+      "designRun": 51960835190,
+      "hostRun": 51960835310,
+      "windowsJob": 160653492225,
+      "reproRun": 51960835325,
+      "reproJobs": [
+        160653492400,
+        160653492716
+      ],
+      "packagingRun": 51960835214,
+      "packagingJob": 160653491973,
+      "benchmarkRun": 51960835211,
+      "benchmarkJob": 160653492039,
+      "diagnostic": "MSVC C1083: display_source.hpp includes thermion/reporting/report.hpp, but PRIVATE dependency of thermion_workflow does not propagate compile include path to thermion_preview",
+      "correction": "Declare existing architecture-permitted M16 target thermion_reporting as explicit PRIVATE M20 compile/link dependency; retain existing shared header and all source authority checks. No new calls to reporting or device operations.",
+      "formalAdmission": false
+    }
   }
 }
