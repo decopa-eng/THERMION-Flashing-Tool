@@ -11,6 +11,7 @@ on:
       - 'tests/core/compare-repro.ps1'
       - 'tests/core/run-link-inventory.*'
       - 'tests/core/link-inventory.cjs'
+      - 'tests/core/runtime-archive-identities.cjs'
       - '.github/workflows/reproducible-preview.yml'
   workflow_dispatch:
 permissions:

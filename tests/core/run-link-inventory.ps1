@@ -18,6 +18,8 @@ if($env:VCToolsVersion -cne $r.toolset -or $env:WindowsSDKVersion.TrimEnd('\') -
 foreach($tool in $r.tools){
     if((Hash (Get-Command $tool.name -ErrorAction Stop).Source) -cne $tool.sha256){throw 'Tool identity drift'}
 }
+$archiveBefore=& node.exe tests/core/runtime-archive-identities.cjs $b
+if($LASTEXITCODE -ne 0){throw 'Runtime archive candidate precheck failed'}
 $work=Join-Path $env:RUNNER_TEMP 'thermion-link-inventory-work'
 $out=Join-Path $env:RUNNER_TEMP 'thermion-link-inventory'
 if((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $out)){throw 'Inventory directory must be fresh'}
@@ -42,11 +44,17 @@ try{
     if($LASTEXITCODE -ne 0){throw 'Link inventory parser failed'}
     $selected=$inventory|ConvertFrom-Json
     if($selected.schema -ne 2 -or $selected.archiveRows -lt 1 -or $selected.uniquePairs -lt 1){throw 'Inventory evidence missing'}
-    $receipt=[ordered]@{schema=2;scope='R02_HOST_PREPARATION_ONLY';commit=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT;slot='a';toolset=$r.toolset;sdk=$r.sdk;ucrt=$r.ucrt;baseline=$r.exe;relink=$r.exe;byteIdentityVerified=$true;selection=$selected;finalRetainedBytesVerified=$false;rightsVerified=$false;formalAdmission=$false}
+    $archiveAfter=& node.exe tests/core/runtime-archive-identities.cjs $b
+    if($LASTEXITCODE -ne 0 -or $archiveBefore -cne $archiveAfter){throw 'Runtime archive candidate identity drift'}
+    $archives=$archiveAfter|ConvertFrom-Json
+    if($archives.schema -ne 1 -or $archives.archives.Count -ne 4 -or $archives.linkerFileOpenVerified){throw 'Archive candidate receipt mismatch'}
+    foreach($archive in $archives.archives){if($archive.name -cnotin $selected.archives){throw 'Archive candidate absent from MAP origins'}}
+    $receipt=[ordered]@{schema=2;scope='R02_HOST_PREPARATION_ONLY';commit=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT;slot='a';toolset=$r.toolset;sdk=$r.sdk;ucrt=$r.ucrt;baseline=$r.exe;relink=$r.exe;byteIdentityVerified=$true;selection=$selected;runtimeArchiveCandidates=$archives;runtimeCandidatesStableAcrossDiagnosticRelink=$true;finalRetainedBytesVerified=$false;rightsVerified=$false;formalAdmission=$false}
     $json=$receipt|ConvertTo-Json -Depth 8
     if([Text.Encoding]::UTF8.GetByteCount($json) -gt 524288){throw 'Inventory receipt cap'}
     New-Item -ItemType Directory -Path $out|Out-Null
     $json|Set-Content -LiteralPath (Join-Path $out 'link-inventory.json') -Encoding utf8
+    Write-Output "R02_RUNTIME_ARCHIVE_CANDIDATES_PASS archives=$($archives.archives.Count) denials=$($archives.selfTestDenials) stable=1 linker_file_open=0 rights=0"
     Write-Output "R02_LINK_INVENTORY_PASS archives=$($selected.archives.Count) pairs=$($selected.uniquePairs) public_rows=$($selected.publicRows) archive_rows=$($selected.archiveRows) denials=$($selected.selfTestDenials) same_exe=1 rights=0"
 }finally{
     $saved=Join-Path $work 'baseline.exe'
