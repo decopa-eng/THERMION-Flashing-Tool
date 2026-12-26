@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(THERMIONFlashingTool LANGUAGES CXX)
 option(THERMION_REPRO_PREVIEW "Experimental reproducible unsigned preview build" OFF)
 option(THERMION_SYNTHETIC_RESOURCE_TEST "Test-only deterministic synthetic resource; never factory admission" OFF)
-if(THERMION_SYNTHETIC_RESOURCE_TEST AND (NOT WIN32 OR NOT MSVC OR BUILD_TESTING OR NOT THERMION_REPRO_PREVIEW))
+if(THERMION_SYNTHETIC_RESOURCE_TEST AND (NOT WIN32 OR NOT MSVC OR NOT DEFINED BUILD_TESTING OR BUILD_TESTING OR NOT THERMION_REPRO_PREVIEW))
   message(FATAL_ERROR "Synthetic resource test requires Windows MSVC, test-disabled canonical preview")
 endif()
 # M01 is an isolated, header-only production contract target.
