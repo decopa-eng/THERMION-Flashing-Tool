@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Scoped CFG metadata preparation complete. Continue only concrete material defects or new external evidence; no repetitive unchanged CI. P06-01, visual/rights, full security and physical gates remain open.",
+  "nextAction": "Verify exact relocation policy and reason-specific fixtures in triggered workflows; formal gates unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5021,5 +5021,37 @@
       "budgetsPassed": 3
     },
     "localReview": "Both downloaded archives SHA256 and CRC independently verified in container. Six trial identities, exit and isolation flags, 12 windows of 21 samples each, per-window private maxima and CPU ratios, summary idle/peak/startup maxima and three recorded budget flags, linked identity and five role/payload/resource byte totals checked. Large-review maxima from CI logs and summaries, not independently recomputed. No new screenshot pixel comparison or synthetic body regeneration."
+  },
+  "pendingPeRelocationPolicy": {
+    "scope": "Static AMD64 unsigned offline preview relocation consistency; test tooling only",
+    "priorLocalPreview": {
+      "artifact": 17901271624,
+      "archiveSha256": "d6de49bcaab95f037fb3db040e83e0195833bd95f9c9940626f885bd3fb17078",
+      "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
+      "exeSha256": "0724cd07d3514d45f3bed0232c30231e0d5c2c9853be21ceb3b2e25dcbe2b741",
+      "directoryRva": "0x5d000",
+      "directoryBytes": 2188,
+      "blocks": 12,
+      "dir64Targets": 1039,
+      "absoluteZeroPadding": 7,
+      "uniqueNonOverlapping": true,
+      "initializedTargetSections": {
+        ".rdata": 988,
+        ".data": 51
+      },
+      "cfgVaFieldRelocations": [
+        88,
+        112,
+        120,
+        128
+      ],
+      "method": "Actual ZIP SHA256/CRC and EXE hash checked; independent Python struct parsing."
+    },
+    "gap": "ASLR characteristics did not require relocation directory structure or CFG VA field relocation coverage",
+    "correction": "Reject stripped relocations, bound directory and aligned ascending blocks, restrict AMD64 DIR64 and zero ABSOLUTE padding, require initialized eight-byte targets, reject self-modifying table, duplicate/overlap, cap targets and require relocation for four CFG VA fields",
+    "plannedNewDenials": 14,
+    "expectedTotalDenials": 75,
+    "limits": "Scoped current profile, not generic PE loader, relocation application, runtime ASLR/CFG proof or comprehensive source scan. No production change.",
+    "formalAdmission": false
   }
 }

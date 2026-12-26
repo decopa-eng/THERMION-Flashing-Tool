@@ -140,6 +140,44 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
         initialized_offset(target, 1, "CFG target not initialized executable", True)
         previous = target
 
+    # Scoped AMD64 base-relocation policy. ASLR header bits alone do not
+    # establish a usable relocation table. Do not apply relocations.
+    require(not (read("<H", pe + 22) & 1), "relocations stripped")
+    reloc_rva, reloc_size = directory(5)
+    require(reloc_rva and 12 <= reloc_size <= 65536 and reloc_size % 4 == 0,
+            "relocation directory size")
+    reloc = initialized_offset(reloc_rva, reloc_size, "relocation directory bounds")
+    pos, end = reloc, reloc + reloc_size
+    last_page = -1
+    relocated = set()
+    while pos < end:
+        require(end - pos >= 8, "relocation block header")
+        page, block_size = read("<I", pos), read("<I", pos + 4)
+        require(page % 4096 == 0 and page > last_page, "relocation page order/alignment")
+        require(12 <= block_size <= end - pos and block_size % 4 == 0,
+                "relocation block size")
+        last_page = page
+        for item in range(pos + 8, pos + block_size, 2):
+            value = read("<H", item)
+            if value == 0:  # reviewed ABSOLUTE padding
+                continue
+            require(value >> 12 == 10, "relocation type")
+            target = page + (value & 0xfff)
+            require(target <= 0xfffffff8, "relocation target overflow")
+            initialized_offset(target, 8, "relocation target bounds")
+            require(target + 8 <= reloc_rva or target >= reloc_rva + reloc_size,
+                    "relocation modifies relocation table")
+            require(target not in relocated, "duplicate relocation target")
+            relocated.add(target)
+            require(len(relocated) <= 8192, "relocation target count")
+        pos += block_size
+    require(pos == end and relocated, "empty relocation table")
+    ordered = sorted(relocated)
+    require(all(b - a >= 8 for a, b in zip(ordered, ordered[1:])),
+            "overlapping relocation targets")
+    require(all(config_rva + field in relocated for field in (88, 112, 120, 128)),
+            "CFG VA field missing relocation")
+
     rva, size = directory(1)
     require(rva and 40 <= size <= 65536, "import directory size")
     off, _ = locate(rva, size)
@@ -216,6 +254,10 @@ def fixture():
         ("<Q", 0x400+128, 0x1400012a0), ("<Q", 0x400+136, 2),
         ("<I", 0x400+144, 0x10000500),
         ("<I", 0x4a0, 0x1200), ("<I", 0x4a5, 0x1210),
+        ("<I", opt+112+5*8, 0x12d0), ("<I", opt+116+5*8, 16),
+        ("<I", 0x4d0, 0x1000), ("<I", 0x4d4, 16),
+        ("<H", 0x4d8, 0xa258), ("<H", 0x4da, 0xa270),
+        ("<H", 0x4dc, 0xa278), ("<H", 0x4de, 0xa280),
         ("<H", opt+68, 2), ("<H", opt+70, 0x4160), ("<I", opt+108, 16),
         ("<I", opt+120, 0x1000), ("<I", opt+124, 40),
         ("<I", opt+240+8, 0x400), ("<I", opt+240+12, 0x1000),
@@ -295,6 +337,33 @@ def self_test():
         else:
             raise RuntimeError("negative CFG fixture survived")
     print(f"PE_CFG_POLICY_SELF_TEST_PASS denials={len(cfg_denials)}")
+    relocation_denials = [
+        ("<H", 0x80+22, 1, "relocations stripped"),
+        ("<I", 0x98+112+5*8, 0, "relocation directory size"),
+        ("<I", 0x98+116+5*8, 14, "relocation directory size"),
+        ("<I", 0x98+112+5*8, 0x13ff, "relocation directory bounds"),
+        ("<I", 0x4d0, 0x1001, "relocation page order/alignment"),
+        ("<I", 0x4d4, 8, "relocation block size"),
+        ("<I", 0x4d4, 20, "relocation block size"),
+        ("<H", 0x4d8, 0x3258, "relocation type"),
+        ("<H", 0x4d8, 0xa3ff, "relocation target bounds"),
+        ("<H", 0x4d8, 0xa2d0, "relocation modifies relocation table"),
+        ("<H", 0x4da, 0xa258, "duplicate relocation target"),
+        ("<H", 0x4da, 0xa259, "overlapping relocation targets"),
+        ("<H", 0x4d8, 0, "CFG VA field missing relocation"),
+        ("<H", 0x4d8, 0x0001, "relocation type"),
+    ]
+    for fmt, off, value, reason in relocation_denials:
+        mutant = good[:]
+        struct.pack_into(fmt, mutant, off, value)
+        try:
+            inspect(mutant, expected, frozenset())
+        except Invalid as exc:
+            require(str(exc) == reason, "wrong relocation rejection: " + str(exc))
+            denied += 1
+        else:
+            raise RuntimeError("negative relocation fixture survived")
+    print(f"PE_RELOCATION_POLICY_SELF_TEST_PASS denials={len(relocation_denials)}")
     for fmt, off, val in [
         ("<I", 60, 0xffffffff), ("<H", 0x84, 0x14c), ("<H", 0x86, 97),
         ("<H", 0x94, 72), ("<H", 0x98+70, 0), ("<I", 0x98+108, 15),
@@ -366,7 +435,7 @@ def main():
           f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
           f"dlls={len(found)} named_imports={sum(map(len, found.values())) - ordinal_count} "
           f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count} inventory_sha256={inventory} "
-          "writable_executable_sections=0 file_backed_executable_entry=1 tls=0 cfg_metadata=1")
+          "writable_executable_sections=0 file_backed_executable_entry=1 tls=0 cfg_metadata=1 relocations=1")
 
 
 if __name__ == "__main__":
