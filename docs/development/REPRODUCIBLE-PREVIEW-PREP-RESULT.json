@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "task": "P06-02",
+  "scope": "PREPARATION_ONLY_HOST_RESULT_PASS_FORMAL_TASK_NOT_ADMITTED",
+  "testedCommit": "8c76d16cc1279f0fc1c79ebd354b37105ca49814",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "profile": {
+    "runner": "windows-2022",
+    "configuration": "Release; Ninja; BUILD_TESTING=OFF; THERMION_REPRO_PREVIEW=ON",
+    "toolset": "14.44.35207",
+    "sdk": "10.0.26100.0",
+    "ucrt": "10.0.26100.0",
+    "canonicalPaths": "identical source/build layout on two independent hosted workers; layout digest equality checked",
+    "unsigned": true,
+    "flags": [
+      "/Brepro (compiler and linker)",
+      "/INCREMENTAL:NO",
+      "link /WX",
+      "/MT",
+      "ASLR/NX/CFG retained"
+    ]
+  },
+  "run": {
+    "id": 51868386922,
+    "conclusion": "success",
+    "builds": [
+      {
+        "slot": "a",
+        "job": 160359364504,
+        "recordArtifact": 17880267265,
+        "archiveSha256": "3cc8fe0370a5275f0128fb3c1c42fe4ff73c25951a9f428a8ef21fb967cfb25e"
+      },
+      {
+        "slot": "b",
+        "job": 160359364781,
+        "recordArtifact": 17881230413,
+        "archiveSha256": "4a8f5fdf18d2e928dcf8486f1e23e91759a0586cf4c07deb70397742d42cd21f"
+      }
+    ],
+    "compareJob": 160359698055,
+    "comparisonNegativeCases": 10,
+    "sourceFiles": 63,
+    "tools": 7,
+    "sectionsMatched": 7
+  },
+  "exe": {
+    "bytes": 258048,
+    "sha256": "0b9df4add82c85b5365b6b0e35f4052a9a801202e370bb5cbeb737dc0755329d",
+    "bothActualSmokePassed": true,
+    "directSystemImports": 8,
+    "workerReviewsPerBuild": 2,
+    "embeddedFactoryData": false,
+    "physicalAccess": false
+  },
+  "toolIdentities": [
+    {
+      "name": "cl.exe",
+      "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+    },
+    {
+      "name": "link.exe",
+      "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+    },
+    {
+      "name": "cmake.exe",
+      "sha256": "3fe22eb02e1c6184ec207366ed21a6f2f9c3828c1e9f3324546befadfb362be3"
+    },
+    {
+      "name": "ninja.exe",
+      "sha256": "3028b2971c3fced33f28ee8d9816c7c1f89f6ad8ca71734971861215ca4ffeef"
+    },
+    {
+      "name": "lib.exe",
+      "sha256": "69317eda3d44fd723b959c87d5a3b0617e3b7be70b02ff3f51ec45288ec559d2"
+    },
+    {
+      "name": "rc.exe",
+      "sha256": "9e2ee68da28b3318f50a9f1008d64567a9b402bda384a007a9b71a3f16bd011b"
+    },
+    {
+      "name": "mt.exe",
+      "sha256": "fa74dd31612c78de40169599640fb955ef9ccb9f2dfabf80f100022ff1b8bc22"
+    }
+  ],
+  "sections": [
+    {
+      "name": ".text",
+      "sha256": "47fac96f9f78641bafed913f154021f80a52f4886bb2da82a8d86e5e39454f1a"
+    },
+    {
+      "name": ".rdata",
+      "sha256": "a1baa5c7b10c042b7538a8508f34a8d0aa7753f0f81d032b9fec8e4e26506301"
+    },
+    {
+      "name": ".data",
+      "sha256": "8db8ce1920af0997a0f21ed195d008daac5c0a6416401a008730b34349e0a0d1"
+    },
+    {
+      "name": ".pdata",
+      "sha256": "0c91e03d014b1522d49d224469b84ea0d88ae9b6860e2c9b2e07509ad423bd76"
+    },
+    {
+      "name": ".fptable",
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+      "name": ".rsrc",
+      "sha256": "f3defc4a2edd0dc249ceecd84d1cecac2692e3132d0d2ddff7d0a5e5466a5bf6"
+    },
+    {
+      "name": ".reloc",
+      "sha256": "6841de2509336c6e37beea65fb829401fc7451d913a9ef6055513cec2d685c35"
+    }
+  ],
+  "regression": {
+    "run": 51868386853,
+    "windows": "24/24",
+    "linux": "22/22",
+    "sanitizer": "22/22",
+    "designRun": 51868386971,
+    "conclusion": "success"
+  },
+  "failedExperiments": [
+    {
+      "commit": "0ff63c90790cddb925682fd0920e4984c1dd7ad7",
+      "run": 51867480112,
+      "reason": "different executable digests despite equal source/tools/profile and passing smoke"
+    },
+    {
+      "commit": "1f2005ab48bbafce06755bbfa28ac53bd07c0117",
+      "run": 51867849300,
+      "reason": "compiler flag did not fix .rdata/.data mismatch in different paths"
+    }
+  ],
+  "limitations": "Canonical path and exact observed host/tool profile only; arbitrary-path determinism failed. No comprehensive transitive SDK/CRT input inventory, signing/redistribution determination, final brand/factory package, clean Windows 11 or hardware evidence. Prior client qualification artifact remains pinned; do not substitute this new executable. No formal task, feature or gate PASS. Same-agent review. Revalidate against admitted candidate.",
+  "formalTaskNext": "P06-01",
+  "nextPreparation": "P06-03"
+}
