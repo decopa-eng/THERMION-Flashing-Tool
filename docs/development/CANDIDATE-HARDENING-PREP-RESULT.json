@@ -7146,5 +7146,87 @@
     "limits": "Exact hosted source candidate results and artifact metadata. No local ZIP/member checks in this record. New linked identities static audited only; require fresh full resource readback, linked smoke and benchmark. No actual native disk cancellation latency, independent security scan, clean client, device, vendor data or release acceptance.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
+  },
+  "packageRetiredCloseArtifactReview": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "14e9dabb9201b7a66899913f07f6396eaa27cdb3",
+    "repinCommit": "dd7991e14388d01c8ac05bfa6e3f386664c40353",
+    "repinDesignRun": 51986965809,
+    "repinDesignConclusion": "success",
+    "packagingAtObservation": {
+      "run": 51986965857,
+      "job": 160736144414,
+      "status": "in_progress"
+    },
+    "artifacts": [
+      {
+        "id": 17926513513,
+        "bytes": 3186,
+        "sha256": "c3042fb7b06aee41ef5969c643770da231c88462a8887072176744ad098ddf62"
+      },
+      {
+        "id": 17926358510,
+        "bytes": 4711,
+        "sha256": "887953dab76bb5a0628e4ae4d79c3e34e48aee54560f8dc2b5ed43dc899c19a8"
+      },
+      {
+        "id": 17925968930,
+        "bytes": 4710,
+        "sha256": "dfce49026a9559bb2f402cfb0cbbfa84fc0e79f5eae54341311d1ffb426ae1da"
+      },
+      {
+        "id": 17927251212,
+        "bytes": 304427,
+        "sha256": "b13663c4d9ffa5fd6f2095e9f3b4d4ddaadfe3deaede54c23795aed45e7c15e2"
+      }
+    ],
+    "localVerification": {
+      "actualArchiveSha256AndCrc": true,
+      "reproRecordsEqualExceptSlot": true,
+      "inputs": 66,
+      "tools": 7,
+      "canonicalBytes": 365056,
+      "canonicalSha256": "e14c71e3bd9aaa0853361716bb1cd2c6c307358e7b3146897e2c171f276f2d9f",
+      "performance": {
+        "trials": 3,
+        "windows": 6,
+        "samples": 126,
+        "reviewTimings": 12,
+        "countersAndLifetimeBounds": true,
+        "ratiosAndThresholds": true,
+        "aggregatesAndBudgetFlags": true,
+        "maxIdlePrivateBytes": 18567168,
+        "maxIdleCpuOneCorePercent": 0,
+        "maxObservedLifetimePrivateCommitBytes": 21704704,
+        "maxStartupMs": 153.902,
+        "maxLargeSubmitToResultMs": 125.028
+      },
+      "hostExe": {
+        "bytes": 364544,
+        "sha256": "e85a16da026e6b5bd59ecb5fd540479e63cd4614d0ca08b594bea21bd13069cf",
+        "matchesBothReceipts": true
+      },
+      "png": [
+        {
+          "name": "preview-en.png",
+          "bytes": 58314,
+          "sha256": "a6cb2a707fafd0908a95624433beedfefe59d25c928f46a6efce47f159daeee7",
+          "width": 776,
+          "height": 589
+        },
+        {
+          "name": "preview-tr.png",
+          "bytes": 58802,
+          "sha256": "8f23bd14297bac3ecbc9378ba35523e652b805a60c63928e731c5c737a7d0e20",
+          "width": 776,
+          "height": 589
+        }
+      ],
+      "pngDecodeVerified": true,
+      "ownerVisualAccepted": false
+    },
+    "limits": "Same-agent local archive and record verification; canonical executable not present in A/B receipt archives, only host-profile executable bytes verified. PNG hashes/dimensions match previous captures; no new visual pixel review or owner acceptance. Repin packaging not yet complete; no local linked PE mapping, clean client, disk latency, full security/rights or device admission.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
