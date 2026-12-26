@@ -5,13 +5,19 @@
 #include <iostream>
 #include <string>
 #include <thread>
+#include <latch>
+#include <thermion/core/core.hpp>
 namespace ui=thermion::ui;
 namespace p=thermion::presentation;
 namespace d=p::d;
 #define CHECK(x) do{if(!(x)){std::cerr<<"FAIL "<<__LINE__<<": "<<#x<<'\n';std::abort();}}while(false)
 struct Requests final:ui::Requests {
     unsigned reviews{},cancels{};
-    void request(ui::Request r)noexcept override{if(r==ui::Request::review)++reviews;else if(r==ui::Request::cancel)++cancels;}
+    thermion::core::CancellationSource* cancellation{};
+    void request(ui::Request r)noexcept override{
+        if(r==ui::Request::review)++reviews;
+        else if(r==ui::Request::cancel){++cancels;if(cancellation)(void)cancellation->request_cancel();}
+    }
 };
 void click(HWND h,int id){SendMessageW(h,WM_COMMAND,MAKEWPARAM(id,BN_CLICKED),reinterpret_cast<LPARAM>(GetDlgItem(h,id)));}
 void paint(HWND h){CHECK(RedrawWindow(h,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW));}
@@ -145,6 +151,36 @@ int main(){
     CHECK(SendMessageW(profile_control,CB_GETCOUNT,0,0)==4&&SendMessageW(profile_control,CB_GETCURSEL,0,0)==0);
     CHECK(IsWindowEnabled(profile_control));
     std::cout<<"F044_EXPLICIT_PROFILE_CONTROL_PASS unselected_denial=1 language_reset=1 busy_disabled=1\n";
+    // Deterministic UI-to-token cancellation fixture. The joined test worker is
+    // gated by latches, not a sleep or a production preview test hook.
+    auto source=thermion::core::CancellationSource::create();CHECK(source);
+    const auto token=source->token();requests.cancellation=&*source;
+    const auto before_cancel=requests.cancels;
+    click(offline_hwnd,ui::cancel_id);CHECK(requests.cancels==before_cancel&&!token.cancelled());
+    CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
+    diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
+    const auto cancelled_ticket=diagnostic_job->ticket;
+    std::latch entered(1),release(1);bool observed_cancel=false;
+    std::thread fixture_worker([&]{entered.count_down();release.wait();observed_cancel=token.cancelled();});
+    entered.wait();
+    CHECK(IsWindowEnabled(GetDlgItem(offline_hwnd,ui::cancel_id))&&!token.cancelled());
+    click(offline_hwnd,ui::cancel_id);
+    CHECK(requests.cancels==before_cancel+1&&token.cancelled());
+    CHECK(offline->handle()&&!IsWindowEnabled(profile_control)&&!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::browse_id)));
+    release.count_down();fixture_worker.join();CHECK(observed_cancel);
+    requests.cancellation=nullptr;
+    CHECK(offline->finish_crash(cancelled_ticket,{Crash::cancelled})&&offline->handle());
+    CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"İptal edildi")!=std::wstring::npos);
+    CHECK(IsWindowEnabled(profile_control)&&!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::cancel_id)));
+    click(offline_hwnd,ui::cancel_id);CHECK(requests.cancels==before_cancel+1);
+    auto fresh_source=thermion::core::CancellationSource::create();CHECK(fresh_source&&!fresh_source->token().cancelled());
+    CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
+    diagnostic_job=offline->take_crash();CHECK(diagnostic_job&&diagnostic_job->ticket!=cancelled_ticket);
+    CHECK(!offline->finish_crash(cancelled_ticket,{Crash::cancelled})&&!fresh_source->token().cancelled());
+    CHECK(offline->finish_crash(diagnostic_job->ticket,diagnostic)&&offline->handle());
+    CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"Yerel çökme kaydı: ELF32")!=std::wstring::npos);
+    CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::review_id)));
+    std::cout<<"F044_CANCEL_TOKEN_FIXTURE_PASS joined_worker=1 idle_denials=2 stale_denial=1 fresh_success=1 no_authority=1\n";
     CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
     diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
     const auto cancellations=requests.cancels;
