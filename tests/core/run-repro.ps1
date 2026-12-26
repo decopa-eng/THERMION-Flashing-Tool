@@ -33,7 +33,11 @@ foreach($path in $paths){
 }
 $source=(git rev-parse 'HEAD^{tree}').Trim()
 if($LASTEXITCODE -ne 0){throw 'Git tree identity'}
-$b=Join-Path $env:RUNNER_TEMP "thermion-repro-build-$($env:REPRO_SLOT)"
+$b=Join-Path $env:RUNNER_TEMP 'thermion-repro-build'
+# Canonical path layout on separate freshly provisioned hosted machines.
+$layout=(Get-Location).Path+'|'+$b
+$alg=[Security.Cryptography.SHA256]::Create()
+try{$layoutHash=([BitConverter]::ToString($alg.ComputeHash([Text.Encoding]::UTF8.GetBytes($layout)))).Replace('-','').ToLowerInvariant()}finally{$alg.Dispose()}
 if(Test-Path -LiteralPath $b){throw 'Build directory is not fresh'}
 New-Item -ItemType Directory (Join-Path $b '.cmake/api/v1/query') -Force|Out-Null
 New-Item -ItemType File (Join-Path $b '.cmake/api/v1/query/codemodel-v2')|Out-Null
@@ -72,7 +76,7 @@ $record=[ordered]@{
  schema=1;scope='P06-02_PREPARATION_ONLY';commit=$env:GITHUB_SHA;tree=$source;slot=$env:REPRO_SLOT
  runner='windows-2022';image=$env:ImageVersion;toolset=$env:VCToolsVersion;sdk=$p.sdk;ucrt=$p.ucrt
  configuration='Release; Ninja; BUILD_TESTING=OFF; THERMION_REPRO_PREVIEW=ON'
- tools=$tools;inputs=$inputs;exe=[ordered]@{bytes=(Get-Item -LiteralPath $exe).Length;sha256=$before}
+ layoutSha256=$layoutHash;tools=$tools;inputs=$inputs;exe=[ordered]@{bytes=(Get-Item -LiteralPath $exe).Length;sha256=$before}
  sections=$sections;smoke='PASS';signed=$false;embeddedFactoryData=$false;physicalAccess=$false;cleanClientVerified=$false
 }
 $out=Join-Path $env:RUNNER_TEMP 'thermion-repro-record'

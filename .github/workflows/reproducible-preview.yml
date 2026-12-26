@@ -19,9 +19,9 @@ jobs:
       matrix:
         include:
           - slot: a
-            checkout: source-a
+            checkout: canonical-source
           - slot: b
-            checkout: independent-source-b
+            checkout: canonical-source
     env:
       REPRO_SLOT: ${{ matrix.slot }}
     steps:
