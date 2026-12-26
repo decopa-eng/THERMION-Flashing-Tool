@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact icon PE resource contents, reviewed import delta, UI regressions, reproducible build and performance on brand candidate; complete SHA256 prior five-workflow receipt. Visual approval and clean Windows 11/physical gates remain open.",
+  "nextAction": "Complete exact branded candidate CI (four icon group members, reviewed import delta, resource budgets and reproducibility); visual and clean-client gates remain separate. Continue F021 header/generated/runtime rights evidence; no stub enablement without admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,11 +418,11 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "10994590f35de3c6fa7e56339b5d0552772917e9",
+    "testedCommit": "2fe4581ce97fbc1ba633f494768ad4d673c16146",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "crashEnvelopeCrc32Revalidation",
-    "productionSourceDelta": "M15 bounded explicit CRC32 envelope; approved original source storage/hygiene",
+    "reference": "crashEnvelopeSha256Revalidation",
+    "productionSourceDelta": "M15 explicit SHA256 profile + M11 bounded borrowed digest facade; no new module edges",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -2031,7 +2031,81 @@
     "compilerRuntimeArchiveMentionsAbsent": true,
     "limits": "Independently reproduced JSON bytes from pinned upstream source in separate hosted job, not independent reviewer or attestation for original published ELF. Map mentions include discarded/LTO inputs; not complete final-object inventory. Header/generated/ROM/runtime/redistribution terms and physical capability still require qualification. No target payload or ELF committed, uploaded or executed."
   },
-  "pendingCrashEnvelopeSha256": {
+  "pendingBrandNativeIntegration": {
+    "sourceWebp": "assets/branding/thermion-logo.webp",
+    "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+    "derivativePath": "assets/branding/thermion-logo.ico",
+    "derivativeBytes": 19633,
+    "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
+    "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
+    "transform": {
+      "tool": "Pillow 12.3.0",
+      "cropBox": [
+        254,
+        96,
+        1000,
+        842
+      ],
+      "sourceMode": "RGB",
+      "resampling": "LANCZOS",
+      "sizes": [
+        16,
+        32,
+        48,
+        64
+      ],
+      "format": "ICO with four RGBA PNG images; original untouched"
+    },
+    "native": {
+      "groupId": 101,
+      "language": 0,
+      "windowClass": "LoadIconW shared handle",
+      "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
+      "runtimeDecoder": false
+    },
+    "importChange": {
+      "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+      "added": "user32.dll LoadIconW",
+      "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
+    },
+    "formalAdmission": false,
+    "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
+    "observedRuns": [
+      {
+        "id": 51912648630,
+        "name": "Host foundation and recovery",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51912648400,
+        "name": "Preview resource benchmark preparation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51912648258,
+        "name": "Synthetic local packaging preparation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51912648254,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51912648528,
+        "name": "Reproducible preview preparation",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "repositoryTreeIdentityVerified": true
+  },
+  "crashEnvelopeSha256Revalidation": {
     "scope": "Explicit v5.3.5 C3 ELF SHA-256 flash envelope. Additive M15 result, M11 bounded sample digest facade uses existing M02 provider. No new dependency edge, full fingerprint API unchanged.",
     "profile": "version 0x00050103, same six-word LE header/zero unused fields and 32-byte cache padding, 32 raw SHA-256 bytes covering declared image excluding trailer",
     "producerEvidence": {
@@ -2073,46 +2147,72 @@
       ],
       "observedReproCompareJob": 160499809269,
       "reproMarker": "2026-12-26T06:56:33.0295206Z P06_02_REPRO_PREPARATION_PASS builds=2 bytes=258560 sha256=35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789 inputs=63 tools=7 denials=12 actual_client_runs=0"
-    }
-  },
-  "pendingBrandNativeIntegration": {
-    "sourceWebp": "assets/branding/thermion-logo.webp",
-    "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
-    "derivativePath": "assets/branding/thermion-logo.ico",
-    "derivativeBytes": 19633,
-    "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
-    "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
-    "transform": {
-      "tool": "Pillow 12.3.0",
-      "cropBox": [
-        254,
-        96,
-        1000,
-        842
-      ],
-      "sourceMode": "RGB",
-      "resampling": "LANCZOS",
-      "sizes": [
-        16,
-        32,
-        48,
-        64
-      ],
-      "format": "ICO with four RGBA PNG images; original untouched"
     },
-    "native": {
-      "groupId": 101,
-      "language": 0,
-      "windowClass": "LoadIconW shared handle",
-      "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
-      "runtimeDecoder": false
+    "status": "PASS_SCOPED_SHA256_FLASH_PROFILE_PREPARATION",
+    "observedRuns": [
+      {
+        "id": 51912076199,
+        "name": "Preview resource benchmark preparation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51912075713,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51912075775,
+        "name": "Reproducible preview preparation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51912075807,
+        "name": "Host foundation and recovery",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51912075763,
+        "name": "Synthetic local packaging preparation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "repro": {
+      "run": 51912075775,
+      "compareJob": 160499809269,
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789"
     },
-    "importChange": {
-      "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
-      "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
-      "added": "user32.dll LoadIconW",
-      "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
+    "performance": {
+      "run": 51912076199,
+      "job": 160499449019,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18046976,
+      "peakPrivateBytes": 21184512,
+      "startupMaxMs": 177.942,
+      "largeReviewMaxMs": 124.45,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
     },
-    "formalAdmission": false
+    "packaging": {
+      "run": 51912075763,
+      "job": 160499447456,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "roles": 5,
+      "denials": 20,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18112512,
+      "peakPrivateBytes": 21434368,
+      "startupMaxMs": 180.858,
+      "largeReviewMaxMs": 109.14,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "receiptReview": "Actual CI log markers; no fresh local artifact archive verification claimed"
   }
 }
