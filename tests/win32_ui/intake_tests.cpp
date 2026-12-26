@@ -14,9 +14,29 @@ namespace c=thermion::core;
 namespace k=thermion::package;
 namespace fs=std::filesystem;
 #define CHECK(x) do{if(!(x)){std::cerr<<"FAIL "<<__LINE__<<": "<<#x<<'\n';std::abort();}}while(false)
+// A custom STGMEDIUM release owner exercises the actual ReleaseStgMedium
+// callback boundary. It owns the HGLOBAL; the target must release it once.
+struct ReleaseOwner final:IUnknown{
+    ULONG refs{1};HGLOBAL memory;std::shared_ptr<ui::Mailbox> queue;unsigned& releases;
+    ReleaseOwner(HGLOBAL h,std::shared_ptr<ui::Mailbox> q,unsigned& count)noexcept
+        :memory(h),queue(std::move(q)),releases(count){}
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id,void** out)noexcept override{
+        if(!out)return E_POINTER;
+        *out=nullptr;if(id!=__uuidof(IUnknown))return E_NOINTERFACE;
+        *out=static_cast<IUnknown*>(this);AddRef();return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef()noexcept override{return ++refs;}
+    ULONG STDMETHODCALLTYPE Release()noexcept override{
+        const auto n=--refs;
+        if(!n){++releases;CHECK(GlobalFree(memory)==nullptr);
+            if(queue){queue->allow(false);queue->allow(true);}
+            delete this;}
+        return n;
+    }
+};
 struct Data final:IDataObject{
-    ULONG refs=1;std::vector<wchar_t> payload;std::shared_ptr<ui::Mailbox> retire_on_get;unsigned gets{};
-    bool wide=true,wrong_format=false,bad_offset=false;
+    ULONG refs=1;std::vector<wchar_t> payload;std::shared_ptr<ui::Mailbox> retire_on_get,retire_on_query,retire_on_release;unsigned gets{},releases{};
+    bool wide=true,wrong_format=false,bad_offset=false,custom_release=false;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id,void** out)noexcept override{
         if(!out)return E_POINTER;*out=nullptr;
         if(id!=__uuidof(IUnknown)&&id!=__uuidof(IDataObject))return E_NOINTERFACE;
@@ -31,11 +51,19 @@ struct Data final:IDataObject{
         DROPFILES header{};header.pFiles=bad_offset?0xffffffffu:static_cast<DWORD>(sizeof(header));header.fWide=wide?TRUE:FALSE;
         std::memcpy(mem,&header,sizeof(header));std::memcpy(static_cast<std::byte*>(mem)+sizeof(header),payload.data(),payload.size()*sizeof(wchar_t));
         GlobalUnlock(h);*m={};m->tymed=TYMED_HGLOBAL;m->hGlobal=h;
+        if(custom_release){
+            auto* owner=new(std::nothrow) ReleaseOwner(h,retire_on_release,releases);
+            if(!owner){GlobalFree(h);*m={};return E_OUTOFMEMORY;}
+            m->pUnkForRelease=owner;
+        }
         if(retire_on_get){retire_on_get->allow(false);retire_on_get->allow(true);}
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE GetDataHere(FORMATETC*,STGMEDIUM*)noexcept override{return E_NOTIMPL;}
-    HRESULT STDMETHODCALLTYPE QueryGetData(FORMATETC* f)noexcept override{return f&&!wrong_format&&f->cfFormat==CF_HDROP&&f->tymed==TYMED_HGLOBAL?S_OK:DV_E_FORMATETC;}
+    HRESULT STDMETHODCALLTYPE QueryGetData(FORMATETC* f)noexcept override{
+        if(retire_on_query){retire_on_query->allow(false);retire_on_query->allow(true);}
+        return f&&!wrong_format&&f->cfFormat==CF_HDROP&&f->tymed==TYMED_HGLOBAL?S_OK:DV_E_FORMATETC;
+    }
     HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(FORMATETC*,FORMATETC*)noexcept override{return E_NOTIMPL;}
     HRESULT STDMETHODCALLTYPE SetData(FORMATETC*,STGMEDIUM*,BOOL)noexcept override{return E_NOTIMPL;}
     HRESULT STDMETHODCALLTYPE EnumFormatEtc(DWORD,IEnumFORMATETC**)noexcept override{return E_NOTIMPL;}
@@ -82,6 +110,25 @@ int main(){
     d.paths({L"\\\\host\\share\\one.bin"});CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);++malformed;
     d.paths({L"C:\\safe\\a.zip"});CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);++malformed;
     d.paths({L"C:\\safe\\one.bin"});d.retire_on_get=mailbox;CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);d.retire_on_get.reset();++malformed;
+    // QueryGetData may reenter before DragEnter returns; do not acquire
+    // a medium or queue a path if the candidate epoch was retired.
+    {const auto gets_before=d.gets;d.retire_on_query=mailbox;
+     CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE);
+     CHECK(d.gets==gets_before&&mailbox->ready()&&!mailbox->take());
+     d.retire_on_query.reset();++malformed;}
+    // ReleaseStgMedium may also reenter after the data has been decoded.
+    // Test a successful ownership release, then a stale release and a
+    // malformed medium, each with exactly one actual release callback.
+    d.custom_release=true;const auto released=d.releases;
+    CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_COPY&&d.releases==released+1);
+    job=mailbox->take();CHECK(job&&mailbox->finish(job->ticket,ui::IntakeOutcome::catalog_rejected));
+    d.retire_on_release=mailbox;
+    CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE&&d.releases==released+2);
+    CHECK(mailbox->ready()&&!mailbox->take());d.retire_on_release.reset();++malformed;
+    d.bad_offset=true;
+    CHECK(drop(*target,d,DROPEFFECT_COPY)==DROPEFFECT_NONE&&d.releases==released+3);
+    CHECK(mailbox->ready()&&!mailbox->take());d.bad_offset=false;d.custom_release=false;++malformed;
+    std::cout<<"M19_OLE_REENTRANCY_PASS query_denial=1 release_denial=1 owned_positive=1 malformed_release=1 release_callbacks=3 no_authority=1\n";
     DWORD effect=DROPEFFECT_COPY;CHECK(SUCCEEDED(target->DragEnter(&d,0,{},&effect))&&effect==DROPEFFECT_COPY);
     CHECK(SUCCEEDED(target->DragLeave()));effect=DROPEFFECT_COPY;CHECK(SUCCEEDED(target->Drop(&d,0,{},&effect))&&effect==DROPEFFECT_NONE);++malformed;
     constexpr wchar_t browse[]=L"C:\\safe\0one.bin\0manifest.txt\0";
