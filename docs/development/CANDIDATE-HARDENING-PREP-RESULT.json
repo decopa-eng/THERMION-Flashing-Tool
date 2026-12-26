@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact final packaging identity and resource mapping order candidate in triggered packaging/design CI; record previous run separately. External gates unchanged.",
+  "nextAction": "Exact linked identity and resource mapping order preparation complete. Do not rerun unchanged builds; only new concrete defects or material external evidence justify further work. P06-01, rights/owner visual, full security and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "ef86586ced4e1b468bde95d9f251af9da6605f0d",
-    "reference": "visualFailureClassificationRevalidation",
+    "testedCommit": "3a2dfa83b4ebf18a46c5137bd1b1fab8d269b238",
+    "reference": "linkedIdentityHardeningRevalidation",
     "workflowsPassed": 2,
     "workflowsTotal": 2,
-    "productionSourceDelta": "none (test-only classification hardening)"
+    "productionSourceDelta": "none (synthetic packaging test tooling only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -4632,7 +4632,7 @@
     "localReview": "Downloaded archive; verified archive SHA256/CRC, exact six members, receipt commit/executable SHA256, PNG sizes/hashes and decoded dimensions, compared both RGB pixel arrays against prior verified images; identical. No new visual or production source change.",
     "ownerVisualAccepted": false
   },
-  "pendingLinkedIdentityHardening": {
+  "linkedIdentityHardeningRevalidation": {
     "scope": "Synthetic packaging test-only admission hardening; trusted temporary workspace, no private input or native/device change",
     "defect": "Two identical linked images with matching import and resource identities did not require known whole-image linked identity before launch; resource extraction does not prove code identity",
     "priorReceipt": {
@@ -4656,9 +4656,67 @@
       "testedCommit": "8662793b7a567b0892307b5884cb9d81e89e3b0a",
       "run": 51917724306,
       "job": 160517450021,
-      "observedStatus": "in_progress",
-      "observedConclusion": null
+      "conclusion": "success",
+      "artifact": 17900112271,
+      "archiveSha256": "6c18fee8f49686af27200e72d2ff753dea33f95ab2afcd6a48991d7e056662aa"
     },
-    "resourceAuditOrderRefinement": "Static PE import parser remains before gate (no mapping). Both brand resource-only mappings moved after fixed linked identity and receipt verification, both complete before either launch. Exact pin and all negative tests unchanged."
+    "resourceAuditOrderRefinement": "Static PE import parser remains before gate (no mapping). Both brand resource-only mappings moved after fixed linked identity and receipt verification, both complete before either launch. Exact pin and all negative tests unchanged.",
+    "status": "PASS_SCOPED_EXACT_LINKED_IDENTITY_AND_MAPPING_ORDER",
+    "testedCommit": "3a2dfa83b4ebf18a46c5137bd1b1fab8d269b238",
+    "runs": [
+      {
+        "id": 51918084651,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51918084672,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      }
+    ],
+    "job": 160518590566,
+    "actualLogOrderUtc": {
+      "linkedIdentity": "07:54:11.6386177",
+      "resourceReceipt": "07:54:11.6387830",
+      "firstBrand": "07:54:11.7093040",
+      "secondBrand": "07:54:11.7534363",
+      "firstPackageSmoke": "07:54:13.4882153",
+      "date": "2026-12-26"
+    },
+    "denials": {
+      "format": 14,
+      "configuration": 3,
+      "priorIntegration": 3,
+      "linkedIdentity": 4,
+      "total": 24
+    },
+    "exactLinked": {
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2",
+      "identicalBuilds": 2,
+      "roles": 5,
+      "resourceBytes": 1371804
+    },
+    "artifact": {
+      "id": 17900871131,
+      "bytes": 4493,
+      "sha256": "e4290cb9137c797eedb7d54430a46c532b52c07392bf0db210aa79289d0c0a6a",
+      "localDigestMatched": true,
+      "zipCrcPassed": true,
+      "members": 5
+    },
+    "performance": {
+      "trials": 3,
+      "windows": 6,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18595840,
+      "peakPrivateBytes": 21803008,
+      "startupMaxMs": 167.196,
+      "largeReviewMaxMs": 123.986,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Actual downloaded archive SHA256/CRC, three trial and executable identities, six 21-sample windows, per-window private maxima/CPU ratios and aggregate idle/peak/startup maxima verified; all five deterministic synthetic bodies regenerated and hashes/combined resource length/hash matched. Large review maximum read from CI summary. No clean-client or physical acceptance."
   }
 }
