@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Static PE loader policy preparation complete. Continue only material new defects or external evidence; no repeated unchanged builds. P06-01, owner visual/rights, F021/F044 actual qualification, full security and physical gates remain open.",
+  "nextAction": "Verify exact static CFG policy and reason-specific fixtures in five triggered CI workflows; no formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4878,5 +4878,31 @@
       "budgetsPassed": 3
     },
     "localReview": "Both downloaded archives independently SHA256/CRC verified in container, trial identities, six windows per archive with 21 samples each, per-window private maxima and CPU ratio, all summary maxima including last large review, all three recorded budget booleans, linked receipt size/hash and five role/payload/resource totals checked. 252 total samples. No new independent screenshot-pixel or resource-body regeneration claim."
+  },
+  "pendingPeCfgPolicy": {
+    "scope": "Static unsigned x64 preview CFG load-config consistency; test-only",
+    "sources": [
+      "https://learn.microsoft.com/en-us/windows/desktop/debug/pe-format",
+      "https://learn.microsoft.com/en-us/windows/win32/secbp/pe-metadata"
+    ],
+    "priorLocalPreview": {
+      "artifact": 17900897506,
+      "archiveSha256": "102c0e710aae6fbff3c3b0f22b6aecb8870f1e842b7605e5d5e41c93f2851a06",
+      "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
+      "exeSha256": "c55f7153b55354a96817dc3b6d38c6b30e155dff26e6719ebb2273045efa101f",
+      "loadConfigBytes": 320,
+      "guardFlags": "0x10017500",
+      "targets": 76,
+      "stride": 5,
+      "sortedUniqueExecutable": true,
+      "pointerLocationsFileBacked": true,
+      "method": "Actual downloaded ZIP SHA256/CRC and EXE hash verified; independently parsed with Python struct and checked all 76 targets and three pointer-storage locations."
+    },
+    "gap": "CFG characteristic bit alone did not check load-config/GFIDS metadata",
+    "correction": "Require bounded initialized load-config, minimum structure size, instrumentation and table flags, cookie/check/dispatch storage, bounded table count and stride, strictly ascending unique initialized executable target RVAs",
+    "plannedNewDenials": 14,
+    "expectedTotalDenials": 61,
+    "limits": "Exact current preview profile, not generic Windows loader or runtime CFG enforcement; does not validate all optional guard metadata, pointer contents or OS policy. No production changes or formal acceptance.",
+    "formalAdmission": false
   }
 }

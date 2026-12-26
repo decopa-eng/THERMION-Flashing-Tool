@@ -56,6 +56,7 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     hdr = read("<I", opt + 60)
     require(opt + opt_size + count * 40 <= hdr <= len(data), "header span")
     sections = []
+    initialized = []
     entry = read("<I", opt + 16)
     executable_entry = False
     for i in range(count):
@@ -77,6 +78,7 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
             if rs and n:
                 require(rp + rs <= p or p + n <= rp, "overlapping raw sections")
         sections.append((va, extent, rp, rs))
+        initialized.append((va, min(vs, rs), rp, executable))
     require(entry != 0 and executable_entry, "entry not in file-backed executable section")
 
     def locate(rva, length):
@@ -102,6 +104,42 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     # No TLS directory is expected in this exact preview profile; reject
     # loader callbacks/implicit TLS rather than attempting to interpret them.
     require(directory(9) == (0, 0), "unexpected TLS directory")
+    # Scoped x64 load-config policy. Microsoft PE Format and PE metadata:
+    # https://learn.microsoft.com/en-us/windows/desktop/debug/pe-format
+    # https://learn.microsoft.com/en-us/windows/win32/secbp/pe-metadata
+    # A header CFG flag alone is not evidence of a valid GFIDS table.
+    def initialized_offset(rva, length, reason, executable_only=False):
+        for va, extent, rp, executable in initialized:
+            if (va <= rva and rva - va + length <= extent
+                    and (not executable_only or executable)):
+                return rp + rva - va
+        raise Invalid(reason)
+
+    config_rva, config_size = directory(10)
+    require(config_rva and 148 <= config_size <= 4096, "CFG load-config directory")
+    config = initialized_offset(config_rva, config_size, "CFG load-config bounds")
+    require(148 <= read("<I", config) <= config_size, "CFG load-config structure size")
+    base = read("<Q", opt + 24)
+    flags = read("<I", config + 144)
+    require(flags & 0x500 == 0x500, "CFG instrumentation/table flags")
+    stride = 4 + (flags >> 28)
+    # This preview uses a cookie, check and dispatch pointer storage; their
+    # file-backed locations are checked, not the runtime values stored there.
+    for field in (88, 112, 120):
+        va = read("<Q", config + field)
+        require(base != 0 and va >= base and va - base <= 0xffffffff, "CFG pointer VA")
+        initialized_offset(va - base, 8, "CFG pointer bounds")
+    table_va, targets = read("<Q", config + 128), read("<Q", config + 136)
+    require(1 <= targets <= 4096, "CFG target count")
+    require(table_va >= base and table_va - base <= 0xffffffff, "CFG table VA")
+    table = initialized_offset(table_va - base, targets * stride, "CFG table bounds")
+    previous = -1
+    for i in range(targets):
+        target = read("<I", table + i * stride)
+        require(target > previous, "CFG target ordering")
+        initialized_offset(target, 1, "CFG target not initialized executable", True)
+        previous = target
+
     rva, size = directory(1)
     require(rva and 40 <= size <= 65536, "import directory size")
     off, _ = locate(rva, size)
@@ -171,6 +209,13 @@ def fixture():
         ("<I", 60, pe), ("<H", pe+4, 0x8664), ("<H", pe+6, 1),
         ("<H", pe+20, 240), ("<H", opt, 0x20b), ("<I", opt+60, 0x200),
         ("<I", opt+16, 0x1200), ("<I", opt+240+36, 0x60000020),
+        ("<Q", opt+24, 0x140000000),
+        ("<I", opt+112+10*8, 0x1200), ("<I", opt+116+10*8, 148),
+        ("<I", 0x400, 148), ("<Q", 0x400+88, 0x1400012b0),
+        ("<Q", 0x400+112, 0x1400012b8), ("<Q", 0x400+120, 0x1400012c0),
+        ("<Q", 0x400+128, 0x1400012a0), ("<Q", 0x400+136, 2),
+        ("<I", 0x400+144, 0x10000500),
+        ("<I", 0x4a0, 0x1200), ("<I", 0x4a5, 0x1210),
         ("<H", opt+68, 2), ("<H", opt+70, 0x4160), ("<I", opt+108, 16),
         ("<I", opt+120, 0x1000), ("<I", opt+124, 40),
         ("<I", opt+240+8, 0x400), ("<I", opt+240+12, 0x1000),
@@ -222,6 +267,34 @@ def self_test():
         else:
             raise RuntimeError("negative loader-policy fixture survived")
     print("PE_LOADER_POLICY_SELF_TEST_PASS denials=9")
+    # CFG mutations retain the reviewed import inventory and header CFG bit.
+    cfg_denials = [
+        ("<I", 0x98+112+10*8, 0, "CFG load-config directory"),
+        ("<I", 0x98+116+10*8, 147, "CFG load-config directory"),
+        ("<I", 0x98+112+10*8, 0x13ff, "CFG load-config bounds"),
+        ("<I", 0x400, 149, "CFG load-config structure size"),
+        ("<I", 0x400+144, 0x10000100, "CFG instrumentation/table flags"),
+        ("<Q", 0x400+88, 0, "CFG pointer VA"),
+        ("<Q", 0x400+112, 0x1400013ff, "CFG pointer bounds"),
+        ("<Q", 0x400+136, 0, "CFG target count"),
+        ("<Q", 0x400+136, 4097, "CFG target count"),
+        ("<Q", 0x400+128, 0x13ff, "CFG table VA"),
+        ("<Q", 0x400+128, 0x1400013ff, "CFG table bounds"),
+        ("<I", 0x4a5, 0x1200, "CFG target ordering"),
+        ("<I", 0x4a5, 0x11ff, "CFG target ordering"),
+        ("<I", 0x4a5, 0x1400, "CFG target not initialized executable"),
+    ]
+    for fmt, off, value, reason in cfg_denials:
+        mutant = good[:]
+        struct.pack_into(fmt, mutant, off, value)
+        try:
+            inspect(mutant, expected, frozenset())
+        except Invalid as exc:
+            require(str(exc) == reason, "wrong CFG rejection: " + str(exc))
+            denied += 1
+        else:
+            raise RuntimeError("negative CFG fixture survived")
+    print(f"PE_CFG_POLICY_SELF_TEST_PASS denials={len(cfg_denials)}")
     for fmt, off, val in [
         ("<I", 60, 0xffffffff), ("<H", 0x84, 0x14c), ("<H", 0x86, 97),
         ("<H", 0x94, 72), ("<H", 0x98+70, 0), ("<I", 0x98+108, 15),
@@ -293,7 +366,7 @@ def main():
           f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
           f"dlls={len(found)} named_imports={sum(map(len, found.values())) - ordinal_count} "
           f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count} inventory_sha256={inventory} "
-          "writable_executable_sections=0 file_backed_executable_entry=1 tls=0")
+          "writable_executable_sections=0 file_backed_executable_entry=1 tls=0 cfg_metadata=1")
 
 
 if __name__ == "__main__":
