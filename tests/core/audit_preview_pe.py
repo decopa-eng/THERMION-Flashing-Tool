@@ -12,6 +12,7 @@ import sys
 CAP = 8 * 1024 * 1024
 DLLS = frozenset(("comdlg32.dll", "d2d1.dll", "dwrite.dll", "gdi32.dll",
                   "kernel32.dll", "ntdll.dll", "ole32.dll", "user32.dll"))
+ORDINALS = frozenset((("d2d1.dll", 1),))
 FORBIDDEN = re.compile(
     r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
     r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"
@@ -31,7 +32,7 @@ def require(ok, reason):
         raise Invalid(reason)
 
 
-def inspect(data, expected=DLLS):
+def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     def read(fmt, at):
         size = struct.calcsize(fmt)
         require(0 <= at <= len(data) - size, "field bounds")
@@ -87,6 +88,7 @@ def inspect(data, expected=DLLS):
     require(rva and 40 <= size <= 65536, "import directory size")
     off, _ = locate(rva, size)
     found = {}
+    seen_ordinals = set()
     terminated = False
     for pos in range(off, off + size - 19, 20):
         lookup, stamp, forward, n, iat = struct.unpack_from("<IIIII", data, pos)
@@ -105,7 +107,15 @@ def inspect(data, expected=DLLS):
             require(read("<Q", io) == thunk, "IAT/lookup mismatch")
             if not thunk:
                 break
-            require(thunk <= 0xFFFFFFFD, "ordinal or invalid thunk")
+            if thunk >> 63:
+                require(thunk & 0x7FFFFFFFFFFF0000 == 0, "malformed ordinal thunk")
+                pair = (dll, thunk & 0xFFFF)
+                require(pair in expected_ordinals and pair not in seen_ordinals,
+                        "unreviewed or duplicate ordinal import: " + dll + ":" + str(pair[1]))
+                seen_ordinals.add(pair)
+                symbols.append("#" + str(pair[1]))
+                continue
+            require(thunk <= 0xFFFFFFFD, "invalid named thunk")
             locate(thunk, 2)
             sym = name(thunk + 2)
             require(not FORBIDDEN.match(sym), "forbidden direct capability import: " + sym)
@@ -115,6 +125,7 @@ def inspect(data, expected=DLLS):
         require(symbols, "empty import descriptor")
         found[dll] = symbols
     require(terminated and set(found) == expected, "missing terminator or DLL inventory mismatch")
+    require(seen_ordinals == expected_ordinals, "ordinal inventory mismatch")
     return found
 
 
@@ -145,15 +156,15 @@ def fixture():
 def self_test():
     good = fixture()
     expected = frozenset(("kernel32.dll",))
-    require(inspect(good, expected) == {"kernel32.dll": ["GetLastError"]}, "fixture")
+    require(inspect(good, expected, frozenset()) == {"kernel32.dll": ["GetLastError"]}, "fixture")
     command_line = good[:]
     command_line[0x382:0x392] = b"GetCommandLineW\0"
-    require(inspect(command_line, expected) == {"kernel32.dll": ["GetCommandLineW"]}, "legitimate CRT import")
+    require(inspect(command_line, expected, frozenset()) == {"kernel32.dll": ["GetCommandLineW"]}, "legitimate CRT import")
     denied = 0
     def reject(data):
         nonlocal denied
         try:
-            inspect(data, expected)
+            inspect(data, expected, frozenset())
         except Invalid:
             denied += 1
         else:
@@ -179,7 +190,23 @@ def self_test():
         reject(mutant)
     for end in (0, 63, 0x97, 0x180, 0x200, 0x300, 0x5ff):
         reject(good[:end])
-    print(f"PE_IMPORT_SELF_TEST_PASS positive=2 denials={denied}")
+    ordinal = good[:]
+    ordinal[0x280:0x289] = b"d2d1.dll\0"
+    for off in (0x300, 0x320):
+        struct.pack_into("<Q", ordinal, off, 0x8000000000000001)
+    require(inspect(ordinal, frozenset(("d2d1.dll",))) == {"d2d1.dll": ["#1"]},
+            "reviewed ordinal fixture")
+    for v in (0x8000000000000002, 0x8000000000010001, 0x1180):
+        mutant = ordinal[:]
+        for off in (0x300, 0x320):
+            struct.pack_into("<Q", mutant, off, v)
+        try:
+            inspect(mutant, frozenset(("d2d1.dll",)))
+        except Invalid:
+            denied += 1
+        else:
+            raise RuntimeError("ordinal mutation survived")
+    print(f"PE_IMPORT_SELF_TEST_PASS positive=3 denials={denied}")
     return denied
 
 
@@ -191,10 +218,11 @@ def main():
     with pathlib.Path(sys.argv[1]).open("rb") as src:
         data = src.read(CAP + 1)
     found = inspect(data)
+    ordinal_count = sum(sym.startswith("#") for symbols in found.values() for sym in symbols)
     print("PE_IMPORT_AUDIT_PASS "
           f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
-          f"dlls={len(found)} named_imports={sum(map(len, found.values()))} "
-          "delay=0 bound=0 certificate=0 ordinal=0")
+          f"dlls={len(found)} named_imports={sum(map(len, found.values())) - ordinal_count} "
+          f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count}")
 
 
 if __name__ == "__main__":

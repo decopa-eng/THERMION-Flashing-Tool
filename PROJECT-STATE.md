@@ -96,3 +96,5 @@ P06-05 third review: added bounded actual-PE import/IAT/directory audit with syn
 P06-05 third review refinement: prior host run 51897731883 verified complete 68/68 and Windows hygiene 47/47. PE parser rereview corrected overbroad serial symbol prefix that would also reject GetCommandLineW; added positive CRT fixture. New exact CI required; formal ledger unchanged.
 
 P06-05 third review trigger closure: added new PE audit and indirect reproducible-build dependencies to three hosted workflow path filters; exact workflow pins updated atomically. CI pending, no change to formal task status or safety boundaries.
+
+P06-05 third review actual-PE correction: first reproducible audit failed on ordinal import (run 51898047960). Downloaded prior exact synthetic artifact 17892970225, verified ZIP and EXE SHA-256, statically observed eight DLLs, 143 named imports and d2d1.dll ordinal 1 only. New parser requires that exact reviewed ordinal pair, rejects unknown/malformed/missing ordinal; added fixtures. Exact new CI pending. No physical/release admission.
