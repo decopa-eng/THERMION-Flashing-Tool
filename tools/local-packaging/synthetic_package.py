@@ -13,8 +13,10 @@ from pathlib import Path
 import stat
 import struct
 
-BASE_HASH = "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789"
-BASE_SIZE = 258560
+# Reviewed exact two-builder canonical source identity, not a caller-provided hash.
+# 71938af776576edc2251c101da5a22fb8874e827, run 51913183496, A/B actual build logs.
+BASE_HASH = "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2"
+BASE_SIZE = 344576
 MAGIC = b"THMSYN01"
 RESOURCE_ID = 31000
 RESOURCE_TYPE = 10  # RT_RCDATA
