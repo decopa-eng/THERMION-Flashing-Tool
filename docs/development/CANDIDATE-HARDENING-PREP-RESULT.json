@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_LIVE_CI_AND_EXECUTOR_FIXTURES",
-  "nextAction": "No known material defect from targeted executor readback review. Stop unchanged test reruns; resolve external clean-client, exact logo, full security and rights evidence before formal admission. Revalidate exact eventual candidate.",
+  "nextAction": "Validate exact M15 structural-profile change in triggered hosted tests; no formal F044 claim until actual supported format, integrity and supplementary acceptance evidence. Check regression and exact candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -868,5 +868,18 @@
       "formalLedgerChanged": false
     },
     "limits": "Trusted serialized synthetic adapter only; no actual device, clean client, independent review, comprehensive security or formal admission. Prior benchmark, packaging and reproducibility receipts retain their original exact commit identities."
+  },
+  "pendingCrashStructure": {
+    "scope": "F044 preparatory M15 sectionless ELF32 little-endian RISC-V ET_CORE structural profile; original implementation",
+    "sourceFacts": [
+      "https://docs.espressif.com/projects/esp-idf/en/v5.3.5/esp32c3/api-guides/core_dump_internals.html",
+      "https://gabi.xinuos.com/elf/08-pheader.html",
+      "https://gabi.xinuos.com/v42/elf/07-pheader.html",
+      "https://www.man7.org/linux/man-pages/man5/elf.5.html"
+    ],
+    "plannedPositive": 1,
+    "plannedDenials": 178,
+    "limits": "Generic ELF structure only, no actual device sample, flash envelope, checksum, note semantics, symbolization, raw export or final feature claim; existing enum values preserved.",
+    "formalAdmission": false
   }
 }

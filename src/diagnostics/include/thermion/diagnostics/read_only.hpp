@@ -31,7 +31,10 @@ private:
     std::size_t used_{};
     bool malformed_{};
 };
-enum class DumpStatus : std::uint8_t { empty,too_large,unsupported };
+// Existing values retain their numeric identity. Additive structural-only outcome;
+// not a checksum, crash diagnosis, device identity or executable admission.
+enum class DumpStatus : std::uint8_t { empty,too_large,unsupported,malformed,elf32_riscv_structure_only };
+inline constexpr std::size_t dump_segment_cap=128,dump_note_cap=4096;
 [[nodiscard]] DumpStatus inspect_crash_dump(std::span<const std::byte>)noexcept;
 enum class Consistency : std::uint8_t { consistent_samples,different_samples };
 struct FlashReadReport {Consistency result;backup::Comparison comparison;};

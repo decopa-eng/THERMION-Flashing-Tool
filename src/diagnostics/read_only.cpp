@@ -56,7 +56,65 @@ LogSummary LogMonitor::finish(std::uint64_t gen,const core::CancellationToken& t
 DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
     if(data.empty())return DumpStatus::empty;
     if(data.size()>backup::geometry)return DumpStatus::too_large;
-    return DumpStatus::unsupported;
+    // Narrow sectionless, little-endian ELF32 ET_CORE / EM_RISCV profile.
+    // No flash envelope, symbol resolution, address dereference or payload export.
+    if(data.size()<4||data[0]!=std::byte{0x7f}||data[1]!=std::byte{0x45}||
+       data[2]!=std::byte{0x4c}||data[3]!=std::byte{0x46})return DumpStatus::unsupported;
+    constexpr std::size_t eh=52,ph=32;
+    if(data.size()<eh)return DumpStatus::malformed;
+    const auto le=[&](std::size_t at,unsigned n)noexcept{
+        std::uint32_t value=0;
+        for(unsigned i=0;i<n;++i)value|=std::to_integer<std::uint32_t>(data[at+i])<<(i*8u);
+        return value;
+    };
+    if(le(4,1)!=1||le(5,1)!=1||le(6,1)!=1||le(16,2)!=4||le(18,2)!=243||
+       le(20,4)!=1)return DumpStatus::unsupported;
+    if(le(32,4)!=0||le(48,2)!=0||le(50,2)!=0||
+       (le(46,2)!=0&&le(46,2)!=40))return DumpStatus::unsupported;
+    const std::size_t table=le(28,4),count=le(44,2);
+    if(le(24,4)!=0||le(40,2)!=eh||le(42,2)!=ph||count==0)return DumpStatus::malformed;
+    if(count>dump_segment_cap)return DumpStatus::unsupported;
+    if(table<eh||table>data.size()||count>(data.size()-table)/ph)return DumpStatus::malformed;
+    const auto table_end=table+count*ph;
+    struct Range{std::size_t first,last;};
+    std::array<Range,dump_segment_cap> ranges{};
+    bool load=false,note=false;
+    std::size_t max_end=table_end,notes=0;
+    for(std::size_t i=0;i<count;++i){
+        const auto at=table+i*ph;
+        const auto type=le(at,4),va=le(at+8,4),mem=le(at+20,4),align=le(at+28,4);
+        const std::size_t off=le(at+4,4),len=le(at+16,4);
+        if(type!=1&&type!=4)return DumpStatus::unsupported;
+        if(len==0||off<table_end||off>data.size()||len>data.size()-off)return DumpStatus::malformed;
+        if(align>1&&(align&(align-1u))!=0)return DumpStatus::malformed;
+        const auto end=off+len;
+        for(std::size_t j=0;j<i;++j)
+            if(off<ranges[j].last&&ranges[j].first<end)return DumpStatus::malformed;
+        ranges[i]={off,end};max_end=std::max(max_end,end);
+        if(type==1){
+            if(len>mem||static_cast<std::uint64_t>(va)+mem>0x100000000ULL||
+               (align>1&&off%align!=va%align))return DumpStatus::malformed;
+            load=true;continue;
+        }
+        if(off%4!=0)return DumpStatus::malformed;
+        std::size_t pos=off;
+        while(pos<end){
+            if(end-pos<12)return DumpStatus::malformed;
+            if(++notes>dump_note_cap)return DumpStatus::unsupported;
+            const std::size_t name=le(pos,4),desc=le(pos+4,4);
+            pos+=12;
+            // Check before rounding: input and segment are at most 4 MiB.
+            for(const auto size:{name,desc}){
+                if(size>end-pos)return DumpStatus::malformed;
+                const auto padded=(size+3u)&~std::size_t{3};
+                if(padded>end-pos)return DumpStatus::malformed;
+                pos+=padded;
+            }
+        }
+        note=true;
+    }
+    if(!load||!note||max_end!=data.size())return DumpStatus::unsupported;
+    return DumpStatus::elf32_riscv_structure_only;
 }
 backup::Result<FlashReadReport> compare_read_samples(const backup::Receipt& a,backup::StoreModel& sa,
     const backup::Receipt& b,backup::StoreModel& sb,const core::CancellationToken& t)noexcept{

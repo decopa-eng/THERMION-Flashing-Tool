@@ -36,6 +36,48 @@ struct Store final:b::StoreModel{
     b::Result<std::size_t> committed_size(std::uint64_t)const noexcept override{if(!published)return std::unexpected(b::Error::io);return data.size();}
     b::Result<std::size_t> read_committed(std::uint64_t,std::size_t off,std::span<std::byte> s)noexcept override{return read_staged(off,s);}
 };
+// Independently assembled synthetic ELF32 core; no vendor or device data.
+std::vector<std::byte> core_fixture(){
+    std::vector<std::byte> x(140);
+    const auto put=[&](std::size_t at,std::uint32_t v,unsigned n){
+        for(unsigned i=0;i<n;++i)x[at+i]=static_cast<std::byte>((v>>(8u*i))&255u);
+    };
+    put(0,0x464c457f,4);put(4,0x010101,3);
+    put(16,4,2);put(18,243,2);put(20,1,4);put(28,52,4);
+    put(40,52,2);put(42,32,2);put(44,2,2);
+    put(52,1,4);put(56,116,4);put(60,0x3fc80000,4);put(68,4,4);put(72,8,4);put(80,4,4);
+    put(84,4,4);put(88,120,4);put(100,20,4);put(112,4,4);
+    put(120,4,4);put(124,4,4);put(128,1,4);put(132,0x00545354,4);put(136,0x12345678,4);
+    return x;
+}
+unsigned dump_checks(){
+    using S=d::DumpStatus;
+    const auto good=core_fixture();
+    CHECK(d::inspect_crash_dump(good)==S::elf32_riscv_structure_only);
+    unsigned denials=0;
+    for(std::size_t n=0;n<good.size();++n){
+        CHECK(d::inspect_crash_dump(std::span(good).first(n))!=S::elf32_riscv_structure_only);++denials;
+    }
+    struct Mutation{std::size_t off;std::uint32_t value;unsigned size;};
+    constexpr std::array cases{
+        Mutation{4,2,1},Mutation{5,2,1},Mutation{6,0,1},Mutation{16,2,2},Mutation{18,94,2},
+        Mutation{20,2,4},Mutation{24,1,4},Mutation{28,0,4},Mutation{28,0xffffffffu,4},
+        Mutation{32,52,4},Mutation{40,51,2},Mutation{42,31,2},Mutation{44,0,2},Mutation{44,129,2},
+        Mutation{46,39,2},Mutation{48,1,2},Mutation{50,1,2},Mutation{52,2,4},Mutation{56,52,4},
+        Mutation{56,0xffffffffu,4},Mutation{60,0xfffffffcu,4},Mutation{68,0,4},Mutation{68,9,4},
+        Mutation{68,0xffffffffu,4},Mutation{72,3,4},Mutation{80,3,4},Mutation{60,0x3fc80001,4},
+        Mutation{84,1,4},Mutation{88,116,4},Mutation{88,121,4},Mutation{100,11,4},Mutation{100,19,4},
+        Mutation{120,0xffffffffu,4},Mutation{124,0xffffffffu,4},Mutation{120,5,4},Mutation{124,5,4}
+    };
+    for(const auto& m:cases){
+        auto x=good;
+        for(unsigned i=0;i<m.size;++i)x[m.off+i]=static_cast<std::byte>((m.value>>(8u*i))&255u);
+        CHECK(d::inspect_crash_dump(x)!=S::elf32_riscv_structure_only);++denials;
+    }
+    auto x=good;x.push_back(std::byte{});CHECK(d::inspect_crash_dump(x)==S::unsupported);++denials;
+    x.assign(b::geometry+1,std::byte{});CHECK(d::inspect_crash_dump(x)==S::too_large);++denials;
+    return denials;
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -60,6 +102,7 @@ int main(){
     const auto r=m.finish(1,token);CHECK(r.malformed_lines==1&&r.has_reset_code&&r.last_reset_code==0xffffffffu&&r.unknown_lines==2&&r.boot_markers==0&&r.panic_markers==0);
     CHECK(m.feed(1,bytes(log),token)==d::InputStatus::complete&&m.summary().lines==4);}
     CHECK(d::inspect_crash_dump({})==d::DumpStatus::empty&&d::inspect_crash_dump(bytes("ELF"))==d::DumpStatus::unsupported);
+    const auto dump_denials=dump_checks();
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);
@@ -76,5 +119,5 @@ int main(){
     const auto offline=b::compare_images(*x,*q,token);CHECK(offline&&offline->changed_bytes==3&&offline->changed_sectors==2&&offline->first_difference==4096&&offline->left!=offline->right);
     auto short_image=c::OwnedBytes::copy_of(std::span(changed).first(4096),b::geometry);CHECK(short_image&&!b::fingerprint(*short_image,token)&&!b::compare_images(*x,*short_image,token));
     CHECK(cs->request_cancel());CHECK(!b::fingerprint(*x,token));d::LogMonitor m(1);CHECK(m.feed(1,bytes(log),token)==d::InputStatus::cancelled);
-    std::cout<<"P05_01_READ_ONLY_PASS log_split_cases="<<log.size()+1<<" sample_comparison=1 no_raw_text=1 dump_unsupported=1\n";
+    std::cout<<"P05_01_READ_ONLY_PASS log_split_cases="<<log.size()+1<<" sample_comparison=1 no_raw_text=1 dump_unsupported=1 dump_structure_positive=1 dump_structure_denials="<<dump_denials<<"\n";
 }
