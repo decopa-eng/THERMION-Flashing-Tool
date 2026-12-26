@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "0bd099eb19af64e7b9606795f986fbca943a4c81",
+  "reviewedHead": "814302434d69aca239bb11b42968af0a3bc5a013",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -235,7 +235,7 @@
     {
       "id": "RIGHTS",
       "status": "OPEN",
-      "reason": "Static CRT/toolchain/SDK entitlement, project licensing, manufacturer/brand and unadmitted stub rights remain unresolved"
+      "reason": "Official 2022 sources reviewed and evidence checklist prepared; installed-edition entitlement, linked-object terms and servicing status, project/vendor/brand and unadmitted stub rights remain unresolved."
     },
     {
       "id": "P07-P09",
@@ -245,5 +245,22 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_CHECKS_ONLY",
-  "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission."
+  "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission.",
+  "rightsReview": {
+    "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
+    "status": "OPEN",
+    "profileBlob": "ac01e568139ac16b63771039bde5897b8807e480",
+    "checklist": "docs/development/TOOLCHAIN-RIGHTS-SERVICING.md",
+    "sourcesReviewed": [
+      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution",
+      "https://visualstudio.microsoft.com/license-terms/",
+      "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170",
+      "https://learn.microsoft.com/en-us/cpp/windows/choosing-a-deployment-method?view=msvc-170",
+      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/servicing-vs2022",
+      "https://learn.microsoft.com/en-us/lifecycle/products/visual-studio-2022"
+    ],
+    "entitlementVerified": false,
+    "distributionRightsVerified": false,
+    "securityServicingStatusVerified": false
+  }
 }
