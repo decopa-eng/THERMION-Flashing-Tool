@@ -4718,5 +4718,25 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded archive SHA256/CRC, three trial and executable identities, six 21-sample windows, per-window private maxima/CPU ratios and aggregate idle/peak/startup maxima verified; all five deterministic synthetic bodies regenerated and hashes/combined resource length/hash matched. Large review maximum read from CI summary. No clean-client or physical acceptance."
+  },
+  "blockerReconciliation": {
+    "scope": "Current blocker text only; no formal evidence receipt or state transition",
+    "previousCommit": "9c178f5cf2f1d0993261015bad9777d12b9cb1c2",
+    "previousDesignRun": 51918658478,
+    "updatedTasks": [
+      "P05-06",
+      "P06-01"
+    ],
+    "historicalBlockers": {
+      "P0506": [
+        "Exact prior owner-approved logo source bytes and approved palette token values not available for identity verification; no substitute permitted.",
+        "Rights/provenance and exact native visual review not established; preserve neutral host preview until exact source is available. See docs/development/BRAND-ASSET-STATUS.md."
+      ],
+      "P0601": [
+        "Clean supported Windows 11 x64 offline run of the exact prior preview remains unavailable. New verified qualification kit contains the original EXE and client observation harness; no actual client run. Independently document fresh baseline, support, standard account, offline/device isolation and driver caveat. No substitute Server/ARM or paid/self-hosted runner. See docs/development/CLIENT-QUALIFICATION-RESULT.json."
+      ]
+    },
+    "preserved": "All other parsed ledger fields identical; historical receipts, status, taskNext, features, gates, release unchanged.",
+    "formalAdmission": false
   }
 }

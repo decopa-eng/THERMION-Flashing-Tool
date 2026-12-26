@@ -1039,8 +1039,8 @@
       "status": "BLOCKED",
       "receipts": [],
       "blockers": [
-        "Exact prior owner-approved logo source bytes and approved palette token values not available for identity verification; no substitute permitted.",
-        "Rights/provenance and exact native visual review not established; preserve neutral host preview until exact source is available. See docs/development/BRAND-ASSET-STATUS.md."
+        "Exact original source identity and native icon/logo integration technically verified; sampled palette values are not historical numeric approval. See docs/development/BRAND-ASSET-STATUS.md and hostedVisualEvidenceValidation in docs/development/CANDIDATE-HARDENING-PREP-RESULT.json.",
+        "Owner visual acceptance and applicable asset/derivative usage and redistribution rights remain unconfirmed. Hosted visual evidence and same-agent review are preparation only; no P05-06 PASS receipt or dependent P06-04 admission."
       ]
     },
     {
@@ -1125,7 +1125,7 @@
         }
       ],
       "blockers": [
-        "Clean supported Windows 11 x64 offline run of the exact prior preview remains unavailable. New verified qualification kit contains the original EXE and client observation harness; no actual client run. Independently document fresh baseline, support, standard account, offline/device isolation and driver caveat. No substitute Server/ARM or paid/self-hosted runner. See docs/development/CLIENT-QUALIFICATION-RESULT.json."
+        "Owner deferred clean supported Windows 11 x64 offline qualification and local runner setup; no eligible clean-client run for the eventual admitted exact candidate. Historical partial receipts and temporary kit remain scoped to their original EXE identities, not the later branded candidate. Require fresh exact candidate receipt with independently documented clean baseline, support, standard account, offline/device isolation and driver caveat; no Server/ARM substitution, paid or personal-host runner. See docs/development/CLIENT-QUALIFICATION-RESULT.json."
       ]
     },
     {
