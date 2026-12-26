@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact PE loader policy self-tests and actual normal/canonical/synthetic images on triggered CI; preserve previous exact evidence and external gates.",
+  "nextAction": "Static PE loader policy preparation complete. Continue only material new defects or external evidence; no repeated unchanged builds. P06-01, owner visual/rights, F021/F044 actual qualification, full security and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,10 +418,10 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
+    "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "fullBrandAndPackagingRevalidation",
+    "reference": "peLoaderPolicyRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "3a2dfa83b4ebf18a46c5137bd1b1fab8d269b238",
-    "reference": "linkedIdentityHardeningRevalidation",
-    "workflowsPassed": 2,
-    "workflowsTotal": 2,
-    "productionSourceDelta": "none (synthetic packaging test tooling only)"
+    "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
+    "reference": "peLoaderPolicyRevalidation",
+    "workflowsPassed": 5,
+    "workflowsTotal": 5,
+    "productionSourceDelta": "none (static PE test tooling only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -4739,7 +4739,7 @@
     "preserved": "All other parsed ledger fields identical; historical receipts, status, taskNext, features, gates, release unchanged.",
     "formalAdmission": false
   },
-  "pendingPeLoaderPolicyHardening": {
+  "peLoaderPolicyRevalidation": {
     "scope": "Static bounded unsigned offline preview audit, test tooling only",
     "priorLocalPreview": {
       "artifact": 17898904527,
@@ -4760,6 +4760,123 @@
     "plannedNewDenials": 9,
     "expectedTotalSelfTestDenials": 47,
     "limits": "Not a general PE loader, runtime W^X/CFG enforcement proof, comprehensive security scan or physical acceptance. Product binary/source unchanged.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_STATIC_PE_LOADER_POLICY",
+    "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
+    "runs": [
+      {
+        "id": 51919323536,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51919323483,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51919323466,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      },
+      {
+        "id": 51919323489,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51919323531,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      }
+    ],
+    "actualAuditJobs": [
+      {
+        "id": 160522575212,
+        "profile": "normal Windows",
+        "invocations": 1
+      },
+      {
+        "id": 160522575250,
+        "profile": "canonical A",
+        "invocations": 1
+      },
+      {
+        "id": 160522575488,
+        "profile": "canonical B",
+        "invocations": 1
+      },
+      {
+        "id": 160522575467,
+        "profile": "benchmark canonical",
+        "invocations": 1
+      },
+      {
+        "id": 160522575494,
+        "profile": "packaging canonical and two linked images",
+        "invocations": 3
+      }
+    ],
+    "negativeExecutions": 329,
+    "newNegativeExecutions": 63,
+    "positiveExecutions": 28,
+    "host": {
+      "jobs": [
+        160522575212,
+        160522575452,
+        160522575429
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "visualClassification": 6,
+      "visualCapture": 2
+    },
+    "normal": {
+      "bytes": 344576,
+      "sha256": "c55f7153b55354a96817dc3b6d38c6b30e155dff26e6719ebb2273045efa101f"
+    },
+    "canonical": {
+      "bytes": 344576,
+      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+      "compareJob": 160522929601,
+      "inputs": 66,
+      "tools": 7
+    },
+    "linked": {
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2",
+      "identical": 2,
+      "resourceRoles": 5,
+      "resourceBytes": 1371804
+    },
+    "performance": {
+      "artifact": 17901142001,
+      "archiveSha256": "52d099203fa506cea24cc1514b0ac7301067601fa977111fa61e6b506db3480f",
+      "bytes": 3167,
+      "samples": 126,
+      "maxIdlePrivateBytes": 17719296,
+      "peakPrivateBytes": 21868544,
+      "startupMaxMs": 159.464,
+      "largeReviewMaxMs": 124.474,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17899834613,
+      "archiveSha256": "b839e140f4bee97ebabf3b24106a8bc1ce5556a52d6084212ab820b482672283",
+      "bytes": 4499,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18440192,
+      "peakPrivateBytes": 21307392,
+      "startupMaxMs": 175.324,
+      "largeReviewMaxMs": 127.285,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Both downloaded archives independently SHA256/CRC verified in container, trial identities, six windows per archive with 21 samples each, per-window private maxima and CPU ratio, all summary maxima including last large review, all three recorded budget booleans, linked receipt size/hash and five role/payload/resource totals checked. 252 total samples. No new independent screenshot-pixel or resource-body regeneration claim."
   }
 }
