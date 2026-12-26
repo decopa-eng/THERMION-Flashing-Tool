@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Only continue F021 notice provenance or generated-header review on new material evidence; exact header origin/terms need further upstream evidence or maintainer clarification. No redundant identical CI, no stub enablement. Visual/rights, full security, clean Windows 11 and physical acceptance remain open.",
+  "nextAction": "Miniz historical comparison materially strengthens source/license lead but exact derivation and applicable notice closure require maintainer/rights evidence or new exact source. Do not repeat unchanged reference acquisition; keep F021 disabled. Other external gates unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4338,6 +4338,73 @@
       "inActualC3DependencyInventory": false
     },
     "limits": "No upstream origin or express license grant for the exact header established by introduction commit; policy exclusion is not a license or evidence of infringement. Header's referred Unlicense text absent; companion terms cannot automatically be assigned to header. Preserve notice provenance OPEN.",
+    "formalAdmission": false
+  },
+  "stubMinizUpstreamComparison": {
+    "scope": "Reference-only comparison of public historical candidates and license packaging; no product source copy, import or redistribution approval",
+    "status": "UPSTREAM_LICENSE_AND_AMALGAMATION_PATTERN_IDENTIFIED_EXACT_LINEAGE_OPEN",
+    "targetBlob": "23cc466f1a8ae8e1a281b327bd4250900f5357a8",
+    "legacy": {
+      "repo": "espressif/esptool-legacy-flasher-stub",
+      "commit": "10767a36ba238564aa485b668511545dbb693368",
+      "path": "flasher_stub/include/miniz.h",
+      "blob": "bf1554a06ec1ebd2870d382e56093f9b3ce8b6a3",
+      "bytes": 67666,
+      "lines": 1343,
+      "targetLines": 1361,
+      "targetLineOccurrencesInLegacySet": 1242,
+      "sameReferencedUnlicenseTextAbsent": true,
+      "exactMatch": false
+    },
+    "upstream": {
+      "repo": "richgel999/miniz",
+      "tag": "2.1.0",
+      "commit": "a4264837ae37384b1d7a205a6732db322f0f3769",
+      "licenseBlob": "1982f4bb8f4afa3dcbe803887fb4af7573430e51",
+      "licenseDescription": "MIT-style permission with copyright and permission notice preservation; named rights holders RAD Game Tools, Valve Software, Rich Geldreich and Tenacious Software LLC",
+      "generatorBlob": "eea63d40049261ea1c41f6f3f829b7deccca593d",
+      "generatorPackaging": "Concatenates five headers, strips component includes, copies LICENSE separately into amalgamation and includes it in archive.",
+      "comparisons": [
+        {
+          "path": "miniz.h",
+          "blob": "90e48601a746c7a92b170a01313b732f52071bf1",
+          "nonblank": 391,
+          "occurrences": 368
+        },
+        {
+          "path": "miniz_common.h",
+          "blob": "a10dae8abf407e225a98c40f96f9afa66b944b41",
+          "nonblank": 76,
+          "occurrences": 73
+        },
+        {
+          "path": "miniz_tdef.h",
+          "blob": "afa535cec7300120f311dbb8dc231a36d5c28525",
+          "nonblank": 169,
+          "occurrences": 146
+        },
+        {
+          "path": "miniz_tinfl.h",
+          "blob": "be4ec9c7875a570bcb28ae7d30db8a460ad391cd",
+          "nonblank": 121,
+          "occurrences": 107
+        },
+        {
+          "path": "miniz_zip.h",
+          "blob": "9314361ec5a931ff7826f4fd6924925eb913a085",
+          "nonblank": 342,
+          "occurrences": 291
+        }
+      ],
+      "totalNonblank": 1099,
+      "totalOccurrences": 985
+    },
+    "method": "Exact line membership in target/legacy sets, including duplicate occurrences; upstream nonblank lines only, no normalization beyond exclusion of blank lines. Not ordered edit distance, exact hash, authorship or derivative-work determination.",
+    "limits": [
+      "Both Espressif headers differ; original tag files also differ. Shared lines are a provenance lead only.",
+      "Upstream license and separate LICENSE packaging provide plausible context, not proof the exact Espressif header inherits all applicable terms.",
+      "Need exact derivation history or rights-holder/maintainer clarification; preserve separate notices and do not distribute stub yet."
+    ],
     "formalAdmission": false
   }
 }
