@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify redesigned explicit profile selector and all six actual hosted process outcomes; review layout, exact packaging identities and regressions. No formal acceptance before evidence.",
+  "nextAction": "Keep exact F044 host preparation evidence and test-only cancellation result separate from final acceptance. Next materially useful work: scoped source/security and rights review or a deterministic actual M20 worker integration fixture without production test hooks; no repetitive unchanged CI, no formal advancement until clean Windows 11 x64 offline evidence and other gates are satisfied.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6527,6 +6527,54 @@
       "actualClientRuns": 0
     },
     "limits": "Same-agent local ZIP SHA256/CRC, exact role records, regenerated deterministic resource digest/length, per-window maxima/CPU ratios, summary, isolation flags, and final review timing checked; actual linked PE bytes not included in ZIP, no local PE mapping/readback or new visual acceptance. Hosted CI resource readback and launches are not private package or clean client acceptance. Native dialog cancel is not deterministic active worker cancellation. No device, actual producer, final release or formal gate admission.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
+  },
+  "crashCancellationFixtureRevalidation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "e3ddb72c5dc8872849973c7181948468baa312e5",
+    "designRun": 51976766484,
+    "hostRun": 51976766407,
+    "conclusion": "success",
+    "jobs": {
+      "windows": 160703816899,
+      "linux": 160703817255,
+      "sanitizer": 160703817129
+    },
+    "ctest": {
+      "windows": "24/24",
+      "linux": "22/22",
+      "sanitizer": "22/22"
+    },
+    "observedMarker": "F044_CANCEL_TOKEN_FIXTURE_PASS joined_worker=1 idle_denials=2 stale_denial=1 fresh_success=1 no_authority=1",
+    "hostedProcess": {
+      "positive": 3,
+      "denials": 3,
+      "dialogCancel": 1,
+      "inputHashes": 5,
+      "noPackageAuthority": true,
+      "normalExeBytes": 365056,
+      "normalExeSha256": "5e9c2d2de826415c5836086c934f97a85dd0660337abad421b7e3002b0935211"
+    },
+    "artifact": {
+      "id": 17922829771,
+      "bytes": 304314,
+      "archiveSha256": "d05a77309b0bf325deaec10ff62588e50e70063ab0b3fe541560c8b70217d271",
+      "source": "GitHub artifact metadata only; not downloaded or locally recomputed in this review"
+    },
+    "sourceReview": {
+      "paths": [
+        "src/composition/main.cpp",
+        "src/platform/intake_win.cpp",
+        "src/diagnostics/read_only.cpp"
+      ],
+      "observations": [
+        "M20 worker joins before publication; final token check overrides result with cancellation.",
+        "M02 reads twice with bounded chunks and cooperative token checks; synchronous native disk operations may delay cancellation.",
+        "M15 ELF/CRC/SHA summary paths check token and discard summary on cancellation."
+      ],
+      "limits": "Same-agent scoped source review, not comprehensive security scan or measured end-to-end native worker cancellation. The deterministic fixture uses a test-only Requests sink and joined thread, not M20 production execution. No new source delta or canonical rebuild required by this test-only commit."
+    },
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
   }
