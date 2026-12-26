@@ -6376,5 +6376,97 @@
       "limits": "New layout and native execution pending; application-owned selector is a deliberate UI design change; no real producer, active-worker cancellation or formal qualification.",
       "formalAdmission": false
     }
+  },
+  "crashExplicitProfileArtifactReview": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "2b0d6ebd107889db41c51f541443c71bea4a1f31",
+    "repinCommit": "18c859ccd8645efcda271f81dad0ecf04a25a335",
+    "host": {
+      "run": 51965471607,
+      "windowsJob": 160668107915,
+      "linuxJob": 160668107960,
+      "sanitizerJob": 160668107677,
+      "ctest": [
+        24,
+        22,
+        22
+      ],
+      "process": {
+        "positive": 3,
+        "denials": 3,
+        "dialogCancel": 1,
+        "inputHashes": 5,
+        "noPackageAuthority": true
+      }
+    },
+    "design": {
+      "run": 51975479108,
+      "conclusion": "success"
+    },
+    "reproducibility": {
+      "run": 51965471637,
+      "artifacts": [
+        {
+          "id": 17919081331,
+          "sha256": "b22fc908a84b773ab4f523b30680adeab080c15032794642c12fa411504eb511"
+        },
+        {
+          "id": 17917609967,
+          "sha256": "b9a74201a796c34a2b2abbd22d6f32b24b402fae1d81b5c75246b66fb655cb13"
+        }
+      ],
+      "zipCrcVerified": true,
+      "allReceiptFieldsEqualExceptSlot": true,
+      "inputs": 66,
+      "tools": 7,
+      "exeBytes": 365056,
+      "exeSha256": "200ad98bb017f5130abdbbf2c057896f7df13479dfbd81a849e2273aa4eebd6e",
+      "actualCanonicalExeBytesNotInArtifacts": true
+    },
+    "performance": {
+      "run": 51965471769,
+      "artifact": 17919280754,
+      "artifactSha256": "fbe55600eb54118ef177e16fdd31c81ea2378f1525503cfe22f7d5e9d27fff07",
+      "zipCrcVerified": true,
+      "trials": 3,
+      "windows": 6,
+      "samples": 126,
+      "privateMax": 18333696,
+      "cpuMaxPercent": 0,
+      "peakPrivateCommit": 21942272,
+      "startupMaxMs": 162.152,
+      "largeReviewMaxMs": 108.793,
+      "allThreeBudgetFlagsRecomputed": true,
+      "actualClientRuns": 0
+    },
+    "visual": {
+      "artifact": 17918014047,
+      "artifactSha256": "ec7c01e55ac15af4e86767bccc983fbf3b61ce9e1d159c2bda40b302067f0a8a",
+      "zipCrcVerified": true,
+      "exeSha256": "d9def3e9d05b5f3d9b27b51525b29e12573c38fc866ce6159d48579946df6f8d",
+      "screenshots": [
+        {
+          "language": "en",
+          "sha256": "a6cb2a707fafd0908a95624433beedfefe59d25c928f46a6efce47f159daeee7"
+        },
+        {
+          "language": "tr",
+          "sha256": "8f23bd14297bac3ecbc9378ba35523e652b805a60c63928e731c5c737a7d0e20"
+        }
+      ],
+      "width": 776,
+      "height": 589,
+      "review": "Both actual initial screenshots opened; six buttons and separate unselected format selector visible, no apparent clipped control label. Same-agent inspection only; no interactive screenshot, expanded-list, DPI, keyboard accessibility or owner visual acceptance."
+    },
+    "packaging": {
+      "run": 51975479116,
+      "job": 160699767959,
+      "canonicalBuildAndSmoke": "success",
+      "linkedBuildReadback": "in_progress",
+      "conclusion": "not yet available"
+    },
+    "limitations": "Records compare receipts; canonical executable bytes not in the A/B record ZIPs. Actual normal preview EXE hash and PNG hashes computed from its own ZIP; distinct normal and canonical profiles must not be conflated. Hosted 20 s windows not formal 60 s client protocol. No actual producer, active-worker cancellation, private package, device, release or formal acceptance. Same-agent review.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
