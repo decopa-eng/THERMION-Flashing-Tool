@@ -1,4 +1,4 @@
-# Architecture v1.2 — THERMION Flashing Tool
+# Architecture v1.3 — THERMION Flashing Tool
 2026-12-25 | Design only | Windows 11 x64 | C++23 (compiler support to be qualified)
 
 ## Scope and decisions
@@ -26,7 +26,7 @@
 - **M19 win32_ui** (production): Win32/Direct2D/DirectWrite, OLE file drop, native accessibility and bounded UI event queue. Depends on: M01, M02, M18.
 - **M20 composition** (production): Static wiring through capability factories; release self-test; no raw transport, permit construction or flash/reset calls. Depends on: M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19.
 - **T01 simulation** (test-only): Host fake serial/device, flash model, clock and failures; test-only. Depends on: M01, M04, M07, M08.
-- **T02 verification_harness** (test-only): Contract, mutation, scenario, integration and resource benchmark tests; test-only. Depends on: M01, M05, M06, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, T01.
+- **T02 verification_harness** (test-only): Contract, mutation, scenario, integration and resource benchmark tests; test-only. Depends on: M01, M05, M06, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20, T01.
 Dependencies are directed consumer → provider, acyclic; public typed contracts versioned (v1 initial), private state hidden. Compatible private changes require no unrelated module source edits. Composition root is the only wiring location; it cannot issue raw commands. Build target/include/link checks enforce declared graph; no global mutable device state, shared writable buffers, service locator or dynamic plugins. Test-only modules excluded from release. One UI thread and one serialized operation worker; bounded I/O completion/event queues, coalesced progress, cancellable reads, no background scanning that opens ports or toggles reset lines. Diagnostics has no writer. Transport cannot be obtained from UI or package modules. M07 exports separate read-only, session-control and mutation capabilities; only M14 receives mutation capability, M08 owns session-control, M11/M12/M15 receive read-only session views. Dependency does not grant authority. Capability construction private to composition; privileged provider entry requires non-forgeable operation token bound to immutable plan hash, device lease/generation and approved sector set. M14 revalidates token per destructive operation; no reusable raw write/erase interface, memory/register/eFuse command escape hatch, shell invocation, arbitrary offset entry or expert override. M08 reset permit is separate and single-use. No direct output-control interface exists.
 
 ## Contract inventory (v1)
@@ -71,3 +71,6 @@ Public contracts rechecked 2026-12-25: [serial protocol](https://docs.espressif.
 
 ## Revision 1.2 — test-only native UI dependency
 P05-04 requires native UI tests but T02 lacked M19. Add only T02 → M19 (98 total module edges); no production dependency, authority, scope, feature/gate or physical admission change. Prior Rev 1.1 receipts remain historical and valid within their original scope. Same-agent review.
+
+## Revision 1.3 — test-only composition dependency (2026-12-26)
+Add only T02 → M20 (99 total module edges) so an isolated Windows console fixture may compile the exact private offline composition translation unit to verify actual joined-worker publication, cancellation and discard. This is an explicit test-only source dependency, not a new public interface, production test hook, production edge, capability holder or device authority. The test-disabled target must exclude the fixture. Existing task/feature/gate routes and formal acceptance criteria remain unchanged. Same-agent review.
