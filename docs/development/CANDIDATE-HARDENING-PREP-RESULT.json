@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact packaging repin, collect completed benchmark evidence and inspect new layout; hosted end-to-end diagnostic worker and interactive dialog remain open. Preserve all initial failures and formal gates.",
+  "nextAction": "Add actual hosted synthetic F044 end-to-end diagnostic worker and dialog selection coverage to existing smoke harness without CLI, automation backdoor or device authority. Review idle intake status wording and result presentation. Real producer/device compatibility, owner visual acceptance, F021 rights/provider, full source scan and formal gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,10 +418,13 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "3b9f90044cd2dcfdd5901c21d4378652920cf79c",
-    "workflowsPassed": 5,
+    "testedCommit": "d841ac88e9a9e69134b99a69f57c02469fb40613",
+    "workflowsPassed": 4,
     "workflowsTotal": 5,
-    "reference": "crashDialogAdmissionRevalidation",
+    "packagingCorrectionCommit": "be4b8c1716d25e3927e2eb62f2bc2fb4991c32be",
+    "correctionWorkflowsPassed": 2,
+    "correctionWorkflowsTotal": 2,
+    "reference": "crashWorkerIntegrationRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -732,11 +735,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "3b9f90044cd2dcfdd5901c21d4378652920cf79c",
-    "reference": "crashDialogAdmissionRevalidation",
-    "workflowsPassed": 5,
-    "workflowsTotal": 5,
-    "productionSourceDelta": "M19 private diagnostic dialog and bounded output admission; canonical binary unchanged"
+    "testedCommit": "be4b8c1716d25e3927e2eb62f2bc2fb4991c32be",
+    "reference": "crashWorkerIntegrationRevalidation",
+    "workflowsPassed": 2,
+    "workflowsTotal": 2,
+    "productionSourceDelta": "none in repin; preceding F044 native window and joined worker wiring, explicit build dependency fix"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -6030,7 +6033,7 @@
     },
     "localReview": "Actual downloaded ZIPs independently verified locally with hashlib and zipfile.testzip. Six trial IDs and commit/EXE identities, exit/sidecar/client/physical/embedded flags, 12 ordered windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and recorded budget flags checked. Packaging receipt exact base/linked identities, five role byte totals, resource size arithmetic and non-admission flags checked. Synthetic body regeneration, local executable resource mapping, and pixel comparison were not performed in this review."
   },
-  "pendingCrashWorkerIntegration": {
+  "crashWorkerIntegrationRevalidation": {
     "scope": "M19/M20 offline public diagnostic control and joined worker",
     "priorDesignRun": 51960176283,
     "change": "Separate diagnostic button and explicit picker, same exclusive mailbox, typed local completion rendered separately from external frames; M20 local capture, selected parser and M17 projection; cooperative cancellation and joined thread, close settlement; clear previous result on failed selection",
@@ -6102,6 +6105,136 @@
         "correction": "Repin exact observed canonical and synthetic linked identities; retain all denials and require fresh complete packaging validation."
       },
       "formalAdmission": false
-    }
+    },
+    "status": "PASS_SCOPED_F044_NATIVE_WINDOW_AND_JOINED_WORKER_SOURCE_INTEGRATION",
+    "productionCommit": "f2827fc768e1e32e8d3e4b4bc8e9943da4b592a1",
+    "buildTestedCommit": "d841ac88e9a9e69134b99a69f57c02469fb40613",
+    "packagingTestedCommit": "be4b8c1716d25e3927e2eb62f2bc2fb4991c32be",
+    "productionRuns": [
+      {
+        "id": 51960835190,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51960835310,
+        "name": "Host foundation and recovery",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51960835325,
+        "name": "Reproducible preview preparation",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51960835214,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51960835211,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "failure"
+      }
+    ],
+    "buildRuns": [
+      {
+        "id": 51961246930,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51961246953,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51961246867,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51961246905,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      },
+      {
+        "id": 51961246964,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      }
+    ],
+    "packagingRuns": [
+      {
+        "id": 51961661019,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51961661037,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "jobs": [
+        160654798101,
+        160654798776,
+        160654798372
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "nativeWindowLanguages": 2,
+      "wrongCompletionDenials": 2,
+      "closeCancel": 1
+    },
+    "canonical": {
+      "bytes": 361984,
+      "sha256": "e732575611ce2691d8d68d8b39ea1d9bd2cd30c4977d688a3ad0a6659c2eba99",
+      "compareJob": 160655143819
+    },
+    "linked": {
+      "bytes": 1734144,
+      "sha256": "acc1e776a0d1599110fb89e5c1be15fe11737cdcdf15320f8e0040934d2da64e",
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "negativeCases": 24,
+      "identical": 2
+    },
+    "visual": {
+      "artifact": 17917615627,
+      "archiveSha256": "59cafd444555130fc2a185b500ab24c33c01a92d9ad879b2ad144e239bcb0118",
+      "bytes": 300595,
+      "localReview": "Both actual 776x589 PNGs opened and visually reviewed by same agent: six controls visible, no apparent text clipping in initial EN/TR state; logo visible. EXE and PNG byte sizes and SHA256 match receipts. Not owner approval, diagnostic result screenshot, interactive picker, DPI-wide pixel acceptance or independent review."
+    },
+    "performance": {
+      "artifact": 17916903600,
+      "archiveSha256": "c2dae37605adf39a98aa829017348333aaf508e76f74e17c9611bae26ac5ec12",
+      "bytes": 3180,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18079744,
+      "peakPrivateBytes": 21483520,
+      "startupMaxMs": 175.034,
+      "largeReviewMaxMs": 115.586,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17917223688,
+      "archiveSha256": "cf5e17700aa9baf3f23cc58b6dcdbf026fdbfffb76c825ec88a7f886168178cd",
+      "bytes": 4495,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18026496,
+      "peakPrivateBytes": 21774336,
+      "startupMaxMs": 168.867,
+      "largeReviewMaxMs": 124.68,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Actual three ZIPs hashed and CRC checked. Host EXE and both PNG identities verified, actual screenshots viewed. Both performance receipts checked six trial identities, exit/sidecar/client/physical/embedded flags, 12 windows of 21 samples, per-window private maxima/CPU ratios and aggregate idle/peak/startup/last-review maxima. Packaging receipt base/linked identities, five role totals, resource size arithmetic and non-admission flags checked. Budget passes from CI logs. No fresh synthetic body regeneration, local resource extraction or actual diagnostic worker execution."
   }
 }
