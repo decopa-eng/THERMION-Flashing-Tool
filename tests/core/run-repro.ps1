@@ -70,6 +70,7 @@ for($i=0;$i -lt $count;++$i){
   Write-Output "REPRO_SECTION $name bytes=$size sha256=$hash"
 }
 Write-Output "REPRO_PE timestamp=$([BitConverter]::ToUInt32($raw,$pe+8)) checksum=$([BitConverter]::ToUInt32($raw,$pe+24+64))"
+Invoke-Checked python.exe @('tests/core/audit_preview_pe.py',$exe)
 & ./tests/core/portable-smoke.ps1 -Exe $exe
 if(-not $? -or (Hash $exe) -cne $before){throw 'Smoke failed or changed binary'}
 $record=[ordered]@{

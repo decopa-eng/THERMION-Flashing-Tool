@@ -1,0 +1,196 @@
+"""Bounded static PE import audit for the unsigned offline preview only.
+
+Never load or execute an input. Not a general PE loader, SBOM, dynamic
+dependency analysis, or proof of absence of hardware/network behavior.
+"""
+import hashlib
+import pathlib
+import re
+import struct
+import sys
+
+CAP = 8 * 1024 * 1024
+DLLS = frozenset(("comdlg32.dll", "d2d1.dll", "dwrite.dll", "gdi32.dll",
+                  "kernel32.dll", "ntdll.dll", "ole32.dll", "user32.dll"))
+FORBIDDEN = re.compile(
+    r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
+    r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"
+    r"SetComm|GetComm|ClearComm|PurgeComm|EscapeComm|TransmitComm|WaitComm|"
+    r"DeviceIoControl|NtDeviceIoControlFile|CreateProcess|ShellExecute)"
+    , re.I)
+
+
+class Invalid(ValueError):
+    pass
+
+
+def require(ok, reason):
+    if not ok:
+        raise Invalid(reason)
+
+
+def inspect(data, expected=DLLS):
+    def read(fmt, at):
+        size = struct.calcsize(fmt)
+        require(0 <= at <= len(data) - size, "field bounds")
+        return struct.unpack_from(fmt, data, at)[0]
+
+    require(64 <= len(data) <= CAP and data[:2] == b"MZ", "DOS/size")
+    pe = read("<I", 60)
+    require(pe >= 64 and data[pe:pe + 4] == b"PE\0\0", "PE signature")
+    count, opt_size = read("<H", pe + 6), read("<H", pe + 20)
+    opt = pe + 24
+    require(read("<H", pe + 4) == 0x8664 and 1 <= count <= 96
+            and opt_size >= 240 and opt + opt_size + count * 40 <= len(data),
+            "x64 section/optional header")
+    require(read("<H", opt) == 0x20B and read("<H", opt + 68) == 2
+            and read("<H", opt + 70) & 0x4160 == 0x4160, "GUI mitigations")
+    require(read("<I", opt + 108) == 16, "data-directory count")
+    hdr = read("<I", opt + 60)
+    require(opt + opt_size + count * 40 <= hdr <= len(data), "header span")
+    sections = []
+    for i in range(count):
+        off = opt + opt_size + i * 40
+        vs, va, rs, rp = (read("<I", off + k) for k in (8, 12, 16, 20))
+        extent = max(vs, rs)
+        require(extent > 0 and va >= hdr and va + extent <= 2**32, "virtual section")
+        require(not rs or (rp >= hdr and rp + rs <= len(data)), "raw section")
+        for v, e, p, n in sections:
+            require(va + extent <= v or v + e <= va, "overlapping RVA sections")
+            if rs and n:
+                require(rp + rs <= p or p + n <= rp, "overlapping raw sections")
+        sections.append((va, extent, rp, rs))
+
+    def locate(rva, length):
+        for va, _, rp, rs in sections:
+            if va <= rva and rva - va + length <= rs:
+                return rp + rva - va, rs - (rva - va)
+        raise Invalid("unmapped file-backed RVA")
+
+    def name(rva):
+        off, remain = locate(rva, 1)
+        end = data.find(b"\0", off, off + min(remain, 256))
+        require(end > off, "invalid import string")
+        raw = data[off:end]
+        require(all(0x21 <= b <= 0x7e for b in raw), "non-ASCII import string")
+        return raw.decode("ascii")
+
+    def directory(index):
+        return read("<I", opt + 112 + index * 8), read("<I", opt + 116 + index * 8)
+
+    # No signed, bound, or delay-loaded preview images are admitted here.
+    for index in (4, 11, 13):
+        require(directory(index) == (0, 0), "unexpected certificate/bound/delay directory")
+    rva, size = directory(1)
+    require(rva and 40 <= size <= 65536, "import directory size")
+    off, _ = locate(rva, size)
+    found = {}
+    terminated = False
+    for pos in range(off, off + size - 19, 20):
+        lookup, stamp, forward, n, iat = struct.unpack_from("<IIIII", data, pos)
+        if not any((lookup, stamp, forward, n, iat)):
+            terminated = True
+            break
+        require(lookup and n and iat and stamp == 0 and forward == 0,
+                "unexpected import descriptor")
+        dll = name(n).lower()
+        require(dll in expected and dll not in found, "unreviewed or duplicate DLL")
+        symbols = []
+        for idx in range(4096):
+            lo, _ = locate(lookup + 8 * idx, 8)
+            io, _ = locate(iat + 8 * idx, 8)
+            thunk = read("<Q", lo)
+            require(read("<Q", io) == thunk, "IAT/lookup mismatch")
+            if not thunk:
+                break
+            require(thunk <= 0xFFFFFFFD, "ordinal or invalid thunk")
+            locate(thunk, 2)
+            sym = name(thunk + 2)
+            require(not FORBIDDEN.match(sym), "forbidden direct capability import: " + sym)
+            symbols.append(sym)
+        else:
+            raise Invalid("unterminated thunk table")
+        require(symbols, "empty import descriptor")
+        found[dll] = symbols
+    require(terminated and set(found) == expected, "missing terminator or DLL inventory mismatch")
+    return found
+
+
+def fixture():
+    # Minimal non-executable byte fixture. Exactly one synthetic named import.
+    data = bytearray(0x600)
+    pe, opt = 0x80, 0x98
+    data[:2] = b"MZ"
+    data[pe:pe + 4] = b"PE\0\0"
+    def put(fmt, off, val):
+        struct.pack_into(fmt, data, off, val)
+    for fmt, off, val in [
+        ("<I", 60, pe), ("<H", pe+4, 0x8664), ("<H", pe+6, 1),
+        ("<H", pe+20, 240), ("<H", opt, 0x20b), ("<I", opt+60, 0x200),
+        ("<H", opt+68, 2), ("<H", opt+70, 0x4160), ("<I", opt+108, 16),
+        ("<I", opt+120, 0x1000), ("<I", opt+124, 40),
+        ("<I", opt+240+8, 0x400), ("<I", opt+240+12, 0x1000),
+        ("<I", opt+240+16, 0x400), ("<I", opt+240+20, 0x200),
+        ("<I", 0x200, 0x1100), ("<I", 0x20c, 0x1080), ("<I", 0x210, 0x1120),
+        ("<Q", 0x300, 0x1180), ("<Q", 0x320, 0x1180)
+    ]:
+        put(fmt, off, val)
+    data[0x280:0x28d] = b"kernel32.dll\0"
+    data[0x382:0x38e] = b"GetLastError"
+    return data
+
+
+def self_test():
+    good = fixture()
+    expected = frozenset(("kernel32.dll",))
+    require(inspect(good, expected) == {"kernel32.dll": ["GetLastError"]}, "fixture")
+    denied = 0
+    def reject(data):
+        nonlocal denied
+        try:
+            inspect(data, expected)
+        except Invalid:
+            denied += 1
+        else:
+            raise RuntimeError("negative PE fixture survived")
+    for fmt, off, val in [
+        ("<I", 60, 0xffffffff), ("<H", 0x84, 0x14c), ("<H", 0x86, 97),
+        ("<H", 0x94, 72), ("<H", 0x98+70, 0), ("<I", 0x98+108, 15),
+        ("<I", 0x98+112+4*8, 0x1000), ("<I", 0x98+112+11*8, 1),
+        ("<I", 0x98+112+13*8+4, 1), ("<I", 0x98+120, 0xffffffff),
+        ("<I", 0x98+124, 20), ("<I", 0x98+240+20, 0x5ff),
+        ("<I", 0x204, 1), ("<I", 0x20c, 0x1400), ("<I", 0x200, 0),
+        ("<Q", 0x300, 0x8000000000000001), ("<Q", 0x320, 0x1182),
+        ("<Q", 0x300, 0x1400), ("<I", 0x214, 1)
+    ]:
+        mutant = good[:]
+        struct.pack_into(fmt, mutant, off, val)
+        reject(mutant)
+    for offset, value in ((0x280, b"unknownx.dll\0"), (0x382, b"SetCommState\0"),
+                          (0x382, b"DeviceIoControl\0"), (0x382, b"WinHttpOpen\0"),
+                          (0x280, b"X"*256)):
+        mutant = good[:]
+        mutant[offset:offset+len(value)] = value
+        reject(mutant)
+    for end in (0, 63, 0x97, 0x180, 0x200, 0x300, 0x5ff):
+        reject(good[:end])
+    print(f"PE_IMPORT_SELF_TEST_PASS positive=1 denials={denied}")
+    return denied
+
+
+def main():
+    self_test()
+    if len(sys.argv) == 2 and sys.argv[1] == "--self-test":
+        return
+    require(len(sys.argv) == 2, "expected preview path or --self-test")
+    with pathlib.Path(sys.argv[1]).open("rb") as src:
+        data = src.read(CAP + 1)
+    found = inspect(data)
+    print("PE_IMPORT_AUDIT_PASS "
+          f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
+          f"dlls={len(found)} named_imports={sum(map(len, found.values()))} "
+          "delay=0 bound=0 certificate=0 ordinal=0")
+
+
+if __name__ == "__main__":
+    main()
