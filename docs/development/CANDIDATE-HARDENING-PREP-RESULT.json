@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "2bbddb2f505f896ca33523492ce9b245c9eb4021",
+  "reviewedHead": "9987a27a0cc444d8881382b7e31a597f4a839427",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,8 +244,8 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "JOURNAL_HOST_PASS_REPRO_COLLECTION_FIX_PENDING",
-  "nextAction": "Do not rerun unchanged passing tests without a material defect or new acceptance condition. Resolve open external evidence and revalidate the exact eventual admitted candidate.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_REVALIDATED",
+  "nextAction": "No repeated unchanged hosted checks; resolve external clean-client, original brand, security and rights conditions before formal admission. Investigate timeout only if recurring or additional evidence available.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,14 +418,14 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
+    "testedCommit": "9987a27a0cc444d8881382b7e31a597f4a839427",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "modelFixRevalidation",
-    "productionSourceDelta": "M11 only",
+    "reference": "journalFixRevalidation + reproCollectionFixRevalidation",
+    "productionSourceDelta": "M13 only since M11 baseline; subsequent CI-only fix",
     "formalAdmission": false
   },
-  "pendingJournalFix": {
+  "journalFixRevalidation": {
     "module": "M13",
     "finding": "Read adapter can skip a reserved zero byte while claiming full count, defeating zero-initialized exact readback and hash verification.",
     "scope": "Trusted serialized synthetic journal model, not native storage",
@@ -433,14 +433,26 @@
     "productionSourceChanged": true,
     "recordFormatChanged": false,
     "publicApiChanged": false,
-    "allFiveWorkflowsRevalidationRequired": true,
+    "allFiveWorkflowsRevalidationRequired": false,
     "hostRevalidation": {
-      "run": 51900900713,
-      "windows": 24,
-      "linux": 22,
-      "sanitizer": 22,
-      "falseAckDenialsPerEnvironment": 10,
-      "failed": 0
+      "run": 51901524268,
+      "windows": {
+        "job": 160465868845,
+        "passed": 24
+      },
+      "linux": {
+        "job": 160465868835,
+        "passed": 22
+      },
+      "sanitizer": {
+        "job": 160465868671,
+        "passed": 22
+      },
+      "failed": 0,
+      "journalFalseAckDenialsPerEnvironment": 10,
+      "backupFalseAckDenialsPerEnvironment": 8,
+      "hygieneAssertions": 47,
+      "normalPreviewSha256": "338be676fcc0c425a45739f4ac493c1df8639eed604caf7aa88454873d5c4ee5"
     },
     "reproFailure": {
       "run": 51900900757,
@@ -451,13 +463,142 @@
       "compareJob": 160464636187,
       "compareFailure": "attempt 2 pattern excluded successful A attempt 1",
       "binarySha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789"
-    }
+    },
+    "status": "PASS_SCOPED_SYNTHETIC_HOST_REGRESSION",
+    "productionFixCommit": "2bbddb2f505f896ca33523492ce9b245c9eb4021",
+    "testedCommit": "9987a27a0cc444d8881382b7e31a597f4a839427",
+    "oldPairReceiptReview": {
+      "run": 51900900757,
+      "artifacts": [
+        {
+          "id": 17893194004,
+          "sha256": "544cbd6d315abd672cdb60913334e4ee9f4736af51a8dfab87743f5da35a88c5"
+        },
+        {
+          "id": 17894051179,
+          "sha256": "4e43e2546a48840bbfb56c5a4bc765363a214201114babee529eca21dbfecc48"
+        }
+      ],
+      "zipCrcVerified": true,
+      "comparisonFieldsMatched": 13,
+      "inputs": 63,
+      "tools": 7,
+      "sections": 7,
+      "legacyReceiptRunAttemptFromArtifactMetadata": true,
+      "originalCiConclusion": "failure"
+    },
+    "workflows": [
+      {
+        "name": "Reproducible preview preparation",
+        "run": 51901524227,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Host foundation and recovery",
+        "run": 51901524268,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preview resource benchmark preparation",
+        "run": 51901524223,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Synthetic local packaging preparation",
+        "run": 51901524175,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51901524180,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "performanceRevalidation": {
+      "run": 51901524223,
+      "job": 160465868345,
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+      "launches": 3,
+      "windows": 6,
+      "samples": 126,
+      "idlePrivateMaxBytes": 18169856,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21225472,
+      "startupMaxMs": 177.536,
+      "largeReviewMaxMs": 115.837,
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17893987823,
+        "sha256": "4314892faeb32927750cdb988d30c062fde4bc713bb25d357e8ce3adf589cd32",
+        "zipCrcVerified": true,
+        "rawSamplesRecomputed": 126,
+        "summaryMatched": true
+      }
+    },
+    "packagingRevalidation": {
+      "run": 51901524175,
+      "job": 160465868146,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "sameHostCleanBuilds": 2,
+      "linkedOutputImportAudits": 2,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "denials": 20,
+      "launches": 3,
+      "windows": 6,
+      "samples": 126,
+      "idlePrivateMaxBytes": 18120704,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21286912,
+      "startupMaxMs": 173.202,
+      "largeReviewMaxMs": 124.605,
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17893679358,
+        "sha256": "5f8576090c4d4cbd76da7f27a7610c35ff23b6536b022c8f73f552c3dac59fe2",
+        "zipCrcVerified": true,
+        "rawSamplesRecomputed": 126,
+        "summaryMatched": true,
+        "roleGeometryMatched": true
+      }
+    },
+    "rawSamplesRecomputedTotal": 252,
+    "limits": "Synthetic model and preview only; no native storage, actual client, physical operation or independent security review."
   },
-  "pendingReproCollectionFix": {
+  "reproCollectionFixRevalidation": {
     "scope": "CI only",
     "selectionPositivePlanned": 2,
     "selectionDenialsPlanned": 6,
     "pairDenialsPlanned": 12,
-    "exactRevalidationRequired": true
+    "exactRevalidationRequired": false,
+    "status": "PASS_SCOPED_CI",
+    "testedCommit": "9987a27a0cc444d8881382b7e31a597f4a839427",
+    "run": 51901524227,
+    "buildJobs": [
+      160465868650,
+      160465868228
+    ],
+    "compareJob": 160466183679,
+    "actualAttemptPair": [
+      1,
+      1
+    ],
+    "selectionPositiveVerified": 2,
+    "selectionDenialsVerified": 6,
+    "pairDenialsVerified": 12,
+    "bytes": 258560,
+    "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+    "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+    "inputs": 63,
+    "tools": 7,
+    "limits": "Mixed attempt selection fixture verified, not a full mixed-attempt live rerun on the fixed commit. Original status timeout cause remains unresolved."
   }
 }
