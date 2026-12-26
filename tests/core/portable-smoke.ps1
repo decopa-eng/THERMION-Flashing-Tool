@@ -114,15 +114,26 @@ public static class PreviewProbe {
    },IntPtr.Zero);
    return count==1?found:IntPtr.Zero;
  }
- public static bool ChooseDumpType(IntPtr dialog,IntPtr combo,int index){
-   if(index<1||index>3||FileTypeCombo(dialog)!=combo||GetParent(combo)!=dialog)return false;
+ public static bool DumpTypeIs(IntPtr dialog,IntPtr combo,int index){
+   if(index<0||index>3||combo==IntPtr.Zero||FileTypeCombo(dialog)!=combo||GetParent(combo)!=dialog)return false;
    UIntPtr result;
-   if(Message(combo,0x146,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=4)return false;
-   if(Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=0)return false;
-   if(Message(combo,0x14e,new UIntPtr((uint)index),IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=(ulong)index)return false;
-   // CB_SETCURSEL does not itself send CBN_SELCHANGE.
-   if(Message(dialog,0x111,new UIntPtr(0x10470u),combo,2,3000,out result)==IntPtr.Zero)return false;
-   return Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==(ulong)index;
+   return Message(combo,0x146,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==4
+       && Message(combo,0x157,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==0
+       && Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==(ulong)index;
+ }
+ public static bool ChooseDumpType(IntPtr dialog,IntPtr combo,int index){
+   if(index<1||index>3||!DumpTypeIs(dialog,combo,0))return false;
+   // Drive the native closed combo's arrow-key handling. CB_SETCURSEL
+   // changes the selection without the control's own notification, and
+   // a manually synthesized parent WM_COMMAND did not commit the filter
+   // in the hosted common dialog. No global input or app test hook.
+   for(int step=1;step<=index;++step){
+     UIntPtr result;
+     if(Message(combo,0x100,new UIntPtr(0x28u),new IntPtr(0x01500001),2,3000,out result)==IntPtr.Zero)return false;
+     if(Message(combo,0x101,new UIntPtr(0x28u),new IntPtr(unchecked((int)0xc1500001u)),2,3000,out result)==IntPtr.Zero)return false;
+     if(!DumpTypeIs(dialog,combo,step))return false;
+   }
+   return true;
  }
  [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Text(IntPtr h,uint msg,UIntPtr w,StringBuilder l,uint flags,uint timeout,out UIntPtr result);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Message(IntPtr h,uint msg,UIntPtr w,IntPtr l,uint flags,uint timeout,out UIntPtr result);
@@ -244,12 +255,16 @@ function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[st
  Assert-CrashIdle $h
  $dialog=Open-CrashDialog $h
  $combo=[PreviewProbe]::FileTypeCombo($dialog)
- if(-not [PreviewProbe]::ChooseDumpType($dialog,$combo,$index)){throw 'Explicit diagnostic type selection failed'}
+ if(-not [PreviewProbe]::ChooseDumpType($dialog,$combo,$index)){throw "Native diagnostic keyboard selection failed case=$case"}
+ Write-Output "F044_PROCESS_FILTER_SELECTED case=$case index=$index"
  $edit=[PreviewProbe]::FileNameEdit($dialog)
  if($edit -eq [IntPtr]::Zero){throw 'Diagnostic filename control missing after filter change'}
  $res=[UIntPtr]::Zero;$name=New-Object Text.StringBuilder 1024
  [void]$name.Append($file)
  if([PreviewProbe]::Text($edit,12,[UIntPtr]::Zero,$name,2,3000,[ref]$res) -eq [IntPtr]::Zero -or $res -eq [UIntPtr]::Zero){throw 'Diagnostic filename edit failed'}
+ # A filename edit can reconfigure the native dialog. Recheck the same
+ # explicit selection immediately before OK; no implicit extension fallback.
+ if(-not [PreviewProbe]::DumpTypeIs($dialog,$combo,$index)){throw "Diagnostic filter changed before confirmation case=$case"}
  $ok=[PreviewProbe]::GetDlgItem($dialog,1)
  if($ok -eq [IntPtr]::Zero -or -not [PreviewProbe]::Post($dialog,0x111,[UIntPtr]1,$ok)){throw 'Diagnostic dialog OK failed'}
  $clock=[Diagnostics.Stopwatch]::StartNew();$accepted=$false

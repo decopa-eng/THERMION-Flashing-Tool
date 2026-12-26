@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Inspect actual fixed reason from fresh hosted native runs; correct proven remaining defect; complete exact package identity requalification only from observed builds.",
+  "nextAction": "Verify exact hosted keyboard selection, native returned profile and all six diagnostic outcomes; if native profile still rejected, isolate explicit parser choice from duplicate file filter semantics instead of repeated speculative retries. Requalify exact package identities after observed builds.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6319,6 +6319,46 @@
       ],
       "observed": "All five first raw cases selection_rejected. Native adapter tests passed but actual selection failure persists.",
       "correction": "Add bounded bilingual diagnostic selection rejection reason to mailbox and UI, including profile, shape, offsets, path, native dialog error and unavailable. Fixed label only; stale epoch does not modify reason; reset on accepted request and generic selection. Extend existing fixtures with reason assertions and classifier to 13 cases. No acceptance relaxation or test timeout change.",
+      "formalAdmission": false
+    },
+    "profileRejectionEvidence": {
+      "commit": "eaaa75cd0ec233b95fa9332791436650053183fb",
+      "designRun": 51964438767,
+      "hostRun": 51964438771,
+      "hostJobs": [
+        {
+          "id": 160664832681,
+          "name": "sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 160664832997,
+          "name": "windows",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 160664833020,
+          "name": "linux",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "failedHostedJobs": [
+        160664832997,
+        160664832603,
+        160664832817,
+        160664832504,
+        160664832516
+      ],
+      "observation": "All five actual Windows hosted invocations: classifier 13 PASS; raw filter=1 (zero-based intended selection); selection_profile. Windows CTest 24/24 and native adapter 2/9 PASS. The application correctly rejects a native returned filter outside 2..4. Exact returned number was not recorded.",
+      "diagnosis": "The smoke harness used CB_SETCURSEL and fabricated CBN_SELCHANGE via parent WM_COMMAND. Microsoft documents that CB_SETCURSEL does not generate the user-selection notification; the combination failed to commit a valid native filter in these runs. Whether real user interaction is affected remains unverified.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/win32/controls/cbn-selchange",
+        "https://learn.microsoft.com/en-us/windows/win32/controls/combo-box-features"
+      ],
+      "correction": "Test-only: send bounded native combo VK_DOWN key-down/up messages one step at a time from closed index zero, verify four items, closed state, exact index after each step and before OK, emit fixed case/index marker. No synthesized parent selection notification, global input, application hook, fallback or admission relaxation. Expected results and timeouts unchanged.",
       "formalAdmission": false
     }
   }
