@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "d83252f9222364fd52bb67edae1ce7ad9a22d3e7",
+  "reviewedHead": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -269,6 +269,64 @@
     "scope": "Serialized synthetic backup model; no native device/storage provider",
     "testDenialsPlanned": 8,
     "productionSourceChanged": true,
-    "canonicalPreviewIdentityRevalidationRequired": true
+    "canonicalPreviewIdentityRevalidationRequired": false,
+    "testedCommit": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
+    "workflows": [
+      {
+        "name": "Host foundation and recovery",
+        "run": 51900130156,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Synthetic local packaging preparation",
+        "run": 51900130278,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Preview resource benchmark preparation",
+        "run": 51900130138,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51900130247,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reproducible preview preparation",
+        "run": 51900130305,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "canonicalRevalidation": {
+      "run": 51900130305,
+      "buildJobs": [
+        160461416686,
+        160461416907
+      ],
+      "comparisonJob": 160461791927,
+      "independentBuilds": 2,
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+      "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "inputFiles": 63,
+      "tools": 7,
+      "comparisonDenials": 10,
+      "conclusion": "success",
+      "previewIdentityUnchanged": true
+    },
+    "hostAndPackagedRevalidationRequired": true,
+    "scopeReview": {
+      "changedProductionModules": [
+        "M11"
+      ],
+      "formalLedgerBlobUnchanged": true,
+      "publicPreviewBinaryUnchanged": true
+    }
   }
 }
