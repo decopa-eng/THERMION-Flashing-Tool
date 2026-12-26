@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'CMakeLists.txt'
+      - 'tools/check_candidate_hygiene.cjs'
       - 'tools/check_core.cjs'
       - 'tools/check_inspector.cjs'
       - 'tools/check_planner.cjs'
@@ -35,6 +36,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'CMakeLists.txt'
+      - 'tools/check_candidate_hygiene.cjs'
       - 'tools/check_core.cjs'
       - 'tools/check_inspector.cjs'
       - 'tools/check_planner.cjs'
@@ -72,6 +74,7 @@ jobs:
           persist-credentials: false
       - run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tools/check_candidate_hygiene.cjs
           node tools/check_core.cjs
           node tools/check_inspector.cjs
           node tools/check_planner.cjs

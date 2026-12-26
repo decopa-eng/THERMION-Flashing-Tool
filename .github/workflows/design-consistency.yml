@@ -24,8 +24,5 @@ jobs:
         run: node tools/check_architecture.cjs
       - name: Workflow model
         run: node tools/check_workflow.cjs
-      - name: Public artifact boundary
-        run: |
-          if git ls-files | grep -Ei '\.(bin|elf|hex|zip|7z|rar|exe|dll|dmp|log|pfx|pem|key)$|^(local|private|backups|dist|out)/'; then
-            echo "Disallowed tracked artifact path"; exit 1
-          fi
+      - name: Public artifact and pinned action boundary
+        run: node tools/check_candidate_hygiene.cjs
