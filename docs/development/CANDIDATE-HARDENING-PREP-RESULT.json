@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact relocation policy and reason-specific fixtures in triggered workflows; formal gates unchanged.",
+  "nextAction": "Scoped AMD64 relocation policy preparation complete. No repetitive unchanged builds; continue only material new defects or external evidence. P06-01, owner visual/rights, full security and physical acceptance remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,10 +418,10 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
+    "testedCommit": "d722e67a61e0cfa8dcd119983da696514e0b468a",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "peCfgPolicyRevalidation",
+    "reference": "peRelocationPolicyRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
-    "reference": "peCfgPolicyRevalidation",
+    "testedCommit": "d722e67a61e0cfa8dcd119983da696514e0b468a",
+    "reference": "peRelocationPolicyRevalidation",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "productionSourceDelta": "none (static CFG test tooling only)"
+    "productionSourceDelta": "none (static relocation test tooling only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -5022,7 +5022,7 @@
     },
     "localReview": "Both downloaded archives SHA256 and CRC independently verified in container. Six trial identities, exit and isolation flags, 12 windows of 21 samples each, per-window private maxima and CPU ratios, summary idle/peak/startup maxima and three recorded budget flags, linked identity and five role/payload/resource byte totals checked. Large-review maxima from CI logs and summaries, not independently recomputed. No new screenshot pixel comparison or synthetic body regeneration."
   },
-  "pendingPeRelocationPolicy": {
+  "peRelocationPolicyRevalidation": {
     "scope": "Static AMD64 unsigned offline preview relocation consistency; test tooling only",
     "priorLocalPreview": {
       "artifact": 17901271624,
@@ -5052,6 +5052,123 @@
     "plannedNewDenials": 14,
     "expectedTotalDenials": 75,
     "limits": "Scoped current profile, not generic PE loader, relocation application, runtime ASLR/CFG proof or comprehensive source scan. No production change.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_STATIC_AMD64_RELOCATION_POLICY",
+    "testedCommit": "d722e67a61e0cfa8dcd119983da696514e0b468a",
+    "runs": [
+      {
+        "id": 51921270137,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51921270092,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51921270143,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      },
+      {
+        "id": 51921270185,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51921270105,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      }
+    ],
+    "actualAuditJobs": [
+      {
+        "id": 160528813995,
+        "profile": "normal Windows",
+        "invocations": 1
+      },
+      {
+        "id": 160528813344,
+        "profile": "canonical A",
+        "invocations": 1
+      },
+      {
+        "id": 160528813707,
+        "profile": "canonical B",
+        "invocations": 1
+      },
+      {
+        "id": 160528813599,
+        "profile": "benchmark canonical",
+        "invocations": 1
+      },
+      {
+        "id": 160528813256,
+        "profile": "packaging canonical and two linked images",
+        "invocations": 3
+      }
+    ],
+    "newNegativeExecutions": 98,
+    "totalNegativeExecutions": 525,
+    "positiveExecutions": 28,
+    "host": {
+      "jobs": [
+        160528813995,
+        160528813768,
+        160528813999
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "visualClassification": 6,
+      "visualCapture": 2
+    },
+    "normal": {
+      "bytes": 344576,
+      "sha256": "8bc420b67181b22ec87150ae169b9fce5db05ef8593515640b605dc6cd08ce1b"
+    },
+    "canonical": {
+      "bytes": 344576,
+      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+      "compareJob": 160529133562,
+      "inputs": 66,
+      "tools": 7
+    },
+    "linked": {
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2",
+      "identical": 2,
+      "resourceRoles": 5,
+      "resourceBytes": 1371804
+    },
+    "performance": {
+      "artifact": 17901677294,
+      "archiveSha256": "9e496804d6931cfeeaf3f2306189214280148cb0114ed7c70ab5f7f58059d8c3",
+      "bytes": 3181,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18157568,
+      "peakPrivateBytes": 21475328,
+      "startupMaxMs": 232.408,
+      "largeReviewMaxMs": 122.241,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17902115436,
+      "archiveSha256": "868e980adb3e110232d705d210177dcb4da018199892be967452a19813acebe6",
+      "bytes": 4494,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18309120,
+      "peakPrivateBytes": 21979136,
+      "startupMaxMs": 169.709,
+      "largeReviewMaxMs": 124.514,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Actual downloaded archives verified using Python hashlib and zipfile.testzip. Six trial IDs/commit/EXE identities and exit/isolation flags, 12 ordered idle windows each with 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, recorded window budget flags, linked receipt identity, five role byte totals and no final/physical/vendor/brand admission checked. CI logs confirm all three budgets per profile. No new independent image pixel or resource-body regeneration claim."
   }
 }
