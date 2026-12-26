@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "P06-04",
+  "scope": "SYNTHETIC_PREPARATION_ONLY_HOST_BUDGETS_MET_FORMAL_TASK_NOT_ADMITTED",
+  "testedCommit": "6151d0c5f8d7ed5682574912cc99b863e91a7862",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "basePreview": {
+    "bytes": 258560,
+    "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+    "unchanged": true
+  },
+  "synthetic": {
+    "format": "THMSYN01",
+    "resourceId": 31000,
+    "resourceType": "RCDATA",
+    "resourceBytes": 1371804,
+    "payloadBytes": 1371568,
+    "roles": 5,
+    "exeBytes": 1630720,
+    "exeSha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+    "linkTimeResource": true,
+    "cleanBuildsSameHost": 2,
+    "wholeFileEqual": true,
+    "actualReadback": true,
+    "independentHosts": false,
+    "runtimePackageAdmission": false
+  },
+  "negativeCases": {
+    "format": 14,
+    "integration": 3,
+    "configuration": 3,
+    "total": 20
+  },
+  "performance": {
+    "launches": 3,
+    "idleWindows": 6,
+    "samples": 126,
+    "idleWindowSeconds": 20,
+    "maxStartupPrivateBytes": 8486912,
+    "maxIdlePrivateBytes": 18382848,
+    "maxIdleCpuOneCorePercent": 0,
+    "maxPeakPrivateCommitBytes": 21299200,
+    "maxPeakWorkingSetBytes": 54427648,
+    "maxStartupMs": 177.464,
+    "maxLargeReviewMs": 109.967,
+    "actualFileReviews": 12,
+    "allPreviewBudgetsMet": true,
+    "finalVendorExeVerified": false
+  },
+  "ci": {
+    "packagingRun": 51872843959,
+    "packagingJob": 160373866430,
+    "hostRun": 51872843928,
+    "windows": "24/24",
+    "linux": "22/22",
+    "sanitizer": "22/22",
+    "baselinePerformanceRun": 51872844083,
+    "baselineIdlePrivateMax": 18161664,
+    "baselineIdleCpuMax": 0,
+    "reproRun": 51872843995,
+    "baseIndependentBuilds": 2,
+    "baseComparisonDenials": 10,
+    "designRun": 51872843974,
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 17882742250,
+    "bytes": 4500,
+    "digest": "sha256:1743c7161137cbf74b4b7c15b7daf232ec968c9fc83e71e56b25f7d7b30c0efa",
+    "scope": "JSON receipts only"
+  },
+  "history": [
+    {
+      "commit": "b242ec7ed97d60bab23c7d80f1390823710fc215",
+      "run": 51871854135,
+      "conclusion": "failure",
+      "reason": "post-link resource editing changed non-resource PE section identities; rejected"
+    },
+    {
+      "commit": "fa7715c95e468c375e773c96570d0ad4a8a8f078",
+      "run": 51872394705,
+      "conclusion": "success",
+      "reason": "link-time resource; superseded by explicit configure guards and packaged performance tests"
+    }
+  ],
+  "publicTreeExtensionScan": {
+    "trackedBinExeDllPayloadResZip7zDmpOrPrivateDirectories": 0,
+    "scope": "filename screen only"
+  },
+  "limitations": "Synthetic data only; no native runtime firmware reader or provenance/brand acceptance. Actual resource readback is external, datafile mapping, no device commands. Packaged resource measurements do not exercise actual firmware extraction, validation, backup or flash operation. Two clean builds on the same canonical host path, not independent-host packaged reproducibility. Base preview independent hosted builds match. Hosted Server 2022, not clean supported Windows 11. No private packaged binary, actual vendor payload, release or formal task/gate/feature PASS. Same-agent review. Revalidate after formal admission.",
+  "formalTaskNext": "P06-01",
+  "nextPreparation": "P06-05"
+}
