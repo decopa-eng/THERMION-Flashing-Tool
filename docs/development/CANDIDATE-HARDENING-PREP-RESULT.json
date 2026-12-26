@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Miniz historical comparison materially strengthens source/license lead but exact derivation and applicable notice closure require maintainer/rights evidence or new exact source. Do not repeat unchanged reference acquisition; keep F021 disabled. Other external gates unchanged.",
+  "nextAction": "Validate exact max-envelope test-only candidate in triggered host/design CI; no repeated unchanged tests or formal feature admission. Other external gates unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4405,6 +4405,19 @@
       "Upstream license and separate LICENSE packaging provide plausible context, not proof the exact Espressif header inherits all applicable terms.",
       "Need exact derivation history or rights-holder/maintainer clarification; preserve separate notices and do not distribute stub yet."
     ],
+    "formalAdmission": false
+  },
+  "pendingMaxDumpEnvelopeFixtures": {
+    "scope": "Test-only exact maximum aligned ESP-IDF C3 CRC32 and SHA256 declared flash envelopes, independent Python zlib/hashlib oracle",
+    "crcDeclaredBytes": 4194276,
+    "shaDeclaredBytes": 4194304,
+    "coveredBytes": 4194272,
+    "crcOracle": "4f23637b",
+    "shaOracle": "2241a41a092cc933a197cf0823012384926cbf4bdbaea837ec569a6089e491e8",
+    "plannedPositive": 4,
+    "plannedDenials": 6,
+    "cases": "Both exact maxima, truncated checksum, last loaded byte corruption, oversized input; CRC partition tail at 4 MiB and modified tail ignored",
+    "limits": "Synthetic structure/checksum only; no actual device producer identity or runtime admission, production unchanged",
     "formalAdmission": false
   }
 }

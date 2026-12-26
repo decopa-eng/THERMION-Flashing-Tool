@@ -249,6 +249,50 @@ void dump_sha256_checks(const c::CancellationToken& token){
     const auto stopped=b::fingerprint_sample(bytes("abc"),cancellation->token());CHECK(!stopped&&stopped.error()==b::Error::cancelled);
     std::cout<<"F044_ESP_IDF_SHA256_PASS positive="<<positives<<" denials="<<denials<<" sample_contract=4\n";
 }
+// Largest aligned declared images for each explicit flash envelope.
+// Independent Python zlib.crc32/hashlib.sha256 oracles over synthetic bytes.
+void dump_max_envelope_checks(const c::CancellationToken& token){
+    using S=d::DumpStatus;
+    constexpr auto covered=b::geometry-32u;
+    constexpr auto body=covered-24u,note=body-20u;
+    unsigned positive=0,denials=0;
+    for(const bool sha:{false,true}){
+        const auto trailer=sha?32u:4u;
+        const auto total=covered+trailer;
+        std::vector<std::byte> image(total);
+        fixture_put(image,0,total);fixture_put(image,4,sha?0x00050103u:0x00050102u);
+        fixture_put(image,20,101);
+        const auto elf=core_fixture();
+        std::copy_n(elf.begin(),116,image.begin()+24);
+        fixture_put(image,24+68,note-116u);fixture_put(image,24+72,note-116u);
+        fixture_put(image,24+88,note);
+        std::copy_n(elf.begin()+120,20,image.begin()+24+note);
+        image[24+116]=std::byte{0xa5};image[24+note-1]=std::byte{0x5a};
+        if(sha){
+            const auto hash=digest_fixture("2241a41a092cc933a197cf0823012384926cbf4bdbaea837ec569a6089e491e8");
+            std::copy(hash.begin(),hash.end(),image.begin()+covered);
+        }else fixture_put(image,covered,0x4f23637bu);
+        const auto inspect=[&](std::span<const std::byte> x){
+            return sha?d::inspect_esp_idf_v535_sha256_dump(x,token):d::inspect_esp_idf_v535_crc32_dump(x,token);
+        };
+        const auto expected=sha?S::esp_idf_sha256_structure_only:S::esp_idf_crc32_structure_only;
+        CHECK(inspect(image)==expected);++positive;
+        CHECK(inspect(std::span(image).first(total-1))==S::malformed);++denials;
+        image[24+note-1]^=std::byte{1};
+        CHECK(inspect(image)==S::checksum_mismatch);++denials;
+        image[24+note-1]^=std::byte{1};
+        if(!sha){
+            image.resize(b::geometry,std::byte{0xff});
+            CHECK(inspect(image)==expected);++positive;
+            image.back()=std::byte{0x55};
+            CHECK(inspect(image)==expected);++positive;
+        }
+        image.resize(b::geometry+1);
+        CHECK(inspect(image)==S::too_large);++denials;
+    }
+    CHECK(positive==4&&denials==6);
+    std::cout<<"F044_MAX_ENVELOPE_PASS positive="<<positive<<" denials="<<denials<<"\n";
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -277,6 +321,7 @@ int main(){
     dump_boundary_checks();
     dump_envelope_checks(token);
     dump_sha256_checks(token);
+    dump_max_envelope_checks(token);
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);
