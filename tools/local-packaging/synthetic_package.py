@@ -14,14 +14,14 @@ import stat
 import struct
 
 # Reviewed exact two-builder canonical source identity, not a caller-provided hash.
-# 8e0bd15fe42d6f4035f6da7045308fa537ed0529, run 51953440492, A/B actual build logs and compare.
-BASE_HASH = "f530cf703c54a14323ccaf825a4671fee9c99e638c8751e7151986a55d6e1a34"
-BASE_SIZE = 348672
-# Exact linked identities from two clean static-audited builds in run 51953440520.
+# fe759175dd60a0d1d07e622d8b16decd2583608c, run 51955207291, A/B actual build logs and compare.
+BASE_HASH = "90e5101ee4decf4510befc2507eb9b77526bd421d0a2ef08d81e604566ed9be5"
+BASE_SIZE = 347648
+# Exact linked identities from two clean static-audited builds in run 51955207254.
 # Resource readback and execution were blocked by the superseded base pin;
 # fresh complete packaging verification required. No caller pin or auto-admission.
-LINKED_HASH = "5aa77697739d60d45fa47f8abc9056d6fa9d939357470c5d6fce283e69cd79ae"
-LINKED_SIZE = 1720832
+LINKED_HASH = "1575d7810c367f385d6a564acf5a7c2d475f5161c05266e0e84114702e4c42ab"
+LINKED_SIZE = 1719808
 MAGIC = b"THMSYN01"
 RESOURCE_ID = 31000
 RESOURCE_TYPE = 10  # RT_RCDATA

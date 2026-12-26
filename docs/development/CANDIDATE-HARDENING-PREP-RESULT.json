@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify M02 capture refactor and F044 local capture fixtures on exact candidate, requalify packaging pins if product identity changes; formal gates unchanged.",
+  "nextAction": "Revalidate explicit local capture packaging repin and review actual benchmark; preserve first failure. No public crash intake or formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5627,6 +5627,40 @@
       "denials": 10
     },
     "limits": "Synthetic hosted Windows files only, no hostile kernel guarantee, no secure memory erase claim, no actual producer qualification or public UI enablement. No device/firmware authority.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "firstCandidate": {
+      "commit": "fe759175dd60a0d1d07e622d8b16decd2583608c",
+      "hostRun": 51955207311,
+      "hostJobs": [
+        160635857815,
+        160635857828,
+        160635857493
+      ],
+      "hostPassed": [
+        24,
+        22,
+        22
+      ],
+      "localCapturePositive": 4,
+      "localCaptureDenials": 10,
+      "packageRegressionPassed": true,
+      "reproRun": 51955207291,
+      "compareJob": 160636245923,
+      "canonical": {
+        "bytes": 347648,
+        "sha256": "90e5101ee4decf4510befc2507eb9b77526bd421d0a2ef08d81e604566ed9be5"
+      },
+      "packagingFailure": {
+        "run": 51955207254,
+        "job": 160635857252,
+        "reason": "Old exact canonical size/hash rejected changed preview before resource mapping, linked launch or readback",
+        "linkedStaticBuilds": 2,
+        "bytes": 1719808,
+        "sha256": "1575d7810c367f385d6a564acf5a7c2d475f5161c05266e0e84114702e4c42ab",
+        "directImportInventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+        "correction": "Update exact pins using matching independent canonical builds and two static-audited clean linked builds; preserve all denials and require complete fresh packaging verification",
+        "formalAdmission": false
+      }
+    }
   }
 }
