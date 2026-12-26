@@ -31,11 +31,11 @@ const reviewedWorkflows=new Map([
   ],
   [
     ".github/workflows/preview-performance.yml",
-    "7ac087d2c75ce560978c7294ffdfc9ab9cb40947"
+    "f1753ce917863b1123b0c051d097af7f1b7b2e7d"
   ],
   [
     ".github/workflows/reproducible-preview.yml",
-    "522409b5a77507daa43867c37041c37158600387"
+    "7a9acb7d6b641810c9f6bade6c72038657aef82a"
   ],
   [
     ".github/workflows/stub-reference.yml",
@@ -43,7 +43,7 @@ const reviewedWorkflows=new Map([
   ],
   [
     ".github/workflows/synthetic-packaging.yml",
-    "858af0797e2f1788dbf1d149f248c108d906c9bb"
+    "cda721a1d1594f6623fa43e2b485934c665b3dc6"
   ],
   [
     ".github/workflows/toolchain-probe.yml",

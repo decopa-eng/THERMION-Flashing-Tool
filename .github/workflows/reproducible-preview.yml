@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tests/core/audit_preview_pe.py'
       - 'CMakeLists.txt'
       - 'src/**'
       - 'tests/core/portable-smoke.ps1'

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tests/core/audit_preview_pe.py'
+      - 'tests/core/run-repro.*'
       - 'tests/core/portable-smoke.ps1'
       - 'tests/core/aggregate-performance.ps1'
       - '.github/workflows/preview-performance.yml'

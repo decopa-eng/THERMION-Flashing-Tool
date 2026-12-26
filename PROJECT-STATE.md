@@ -94,3 +94,5 @@ P06-05 second candidate review update: exact commit be01aac63b6a902c3a63deabf2c9
 P06-05 third review: added bounded actual-PE import/IAT/directory audit with synthetic negatives to normal and reproducible Windows preview test lanes. Existing smoke and historical client kit untouched; no new runtime dependency. Fresh actual-binary validation pending. Formal P06-01/33 PASS unchanged; no physical or release admission.
 
 P06-05 third review refinement: prior host run 51897731883 verified complete 68/68 and Windows hygiene 47/47. PE parser rereview corrected overbroad serial symbol prefix that would also reject GetCommandLineW; added positive CRT fixture. New exact CI required; formal ledger unchanged.
+
+P06-05 third review trigger closure: added new PE audit and indirect reproducible-build dependencies to three hosted workflow path filters; exact workflow pins updated atomically. CI pending, no change to formal task status or safety boundaries.
