@@ -38,7 +38,7 @@ const reviewedWorkflows=new Map([
   ],
   [
     ".github/workflows/host-foundation.yml",
-    "767892fc9d53286ec3ea9fc44f92b7c57ee4c86f"
+    "23d7bd26fd0e7e8d0234b2d8b230b745d69b38d1"
   ],
   [
     ".github/workflows/local-runner-check.yml",

@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Maximum aligned CRC32/SHA256 synthetic test gap closed. No repeated unchanged CI; continue only concrete in-scope defects or new rights/producer evidence. F021 remains disabled; P06-01, visual and rights, full security and physical acceptance remain open.",
+  "nextAction": "Verify hosted window visual capture status and exact image identities; owner visual acceptance remains separate. No repeated unchanged build or F021 admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4465,5 +4465,13 @@
       "iconImages": 4,
       "fullBrandBytes": 65536
     }
+  },
+  "pendingHostedVisualEvidence": {
+    "scope": "Hosted Windows synthetic offline preview window capture, not user desktop or owner acceptance",
+    "method": "Exact receipt/commit/hash verified; own process HWND only via PrintWindow; EN/TR startup status; bounded dimensions and nonblank brand sample; PNG identities; no screenshot if unavailable. Main branch non-PR only.",
+    "workflowBlob": "23d7bd26fd0e7e8d0234b2d8b230b745d69b38d1",
+    "expectedImages": 2,
+    "productionSourceDelta": "none",
+    "formalAdmission": false
   }
 }

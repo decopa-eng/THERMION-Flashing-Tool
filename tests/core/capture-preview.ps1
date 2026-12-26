@@ -1,0 +1,131 @@
+# Hosted, synthetic, application-window-only visual evidence. No desktop capture.
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or
+   $env:GITHUB_REPOSITORY -ne 'decopa-eng/THERMION-Flashing-Tool' -or
+   $env:GITHUB_REF -ne 'refs/heads/main' -or $env:GITHUB_EVENT_NAME -eq 'pull_request' -or
+   $env:GITHUB_SHA -notmatch '^[a-f0-9]{40}$'){throw 'Hosted main-branch visual evidence only'}
+$artifact=Join-Path $env:RUNNER_TEMP 'thermion-preview-ci-artifact'
+$source=Join-Path $artifact 'THERMION-Offline-Preview.exe'
+$receipt=Get-Content -Raw -LiteralPath (Join-Path $artifact 'preview-identity.json')|ConvertFrom-Json
+$hash=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
+if($receipt.commit -ne $env:GITHUB_SHA -or $receipt.sha256 -ne $hash -or
+   $receipt.scope -ne 'CI_OFFLINE_DEVELOPMENT_PREVIEW_NOT_RELEASE' -or
+   $receipt.physicalAccess -ne $false -or $receipt.embeddedFactoryData -ne $false -or
+   $receipt.bytes -ne (Get-Item -LiteralPath $source).Length){throw 'Preview receipt mismatch'}
+$names=@('preview-en.png','preview-tr.png','visual-identity.json')
+foreach($name in $names){if(Test-Path -LiteralPath (Join-Path $artifact $name)){throw 'Existing visual output'}}
+$dir=Join-Path $env:RUNNER_TEMP ('thermion-visual-'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir|Out-Null
+$proc=$null
+$result=[ordered]@{schema=1;scope='HOSTED_WINDOW_VISUAL_PREPARATION_ONLY';commit=$env:GITHUB_SHA;exeSha256=$hash;status='UNAVAILABLE';capture='PrintWindow owned application HWND only';ownerVisualAccepted=$false;cleanWindows11Verified=$false;physicalAccess=$false;images=@()}
+try{
+ Add-Type -AssemblyName System.Drawing
+ Add-Type -ReferencedAssemblies 'System.Drawing' -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class ThermionVisual {
+ [StructLayout(LayoutKind.Sequential)] struct Rect {public int L,T,R,B;}
+ [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+ [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")]
+ static extern IntPtr ReadText(IntPtr h,uint msg,UIntPtr w,StringBuilder b,uint flags,uint ms,out UIntPtr result);
+ [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")]
+ static extern IntPtr Message(IntPtr h,uint msg,UIntPtr w,IntPtr l,uint flags,uint ms,out UIntPtr result);
+ static void Owned(IntPtr h,uint pid) {
+   uint actual;
+   if(h==IntPtr.Zero||GetWindowThreadProcessId(h,out actual)==0||actual!=pid||
+      !IsWindowVisible(h)||IsIconic(h))throw new InvalidOperationException("Window identity or state");
+ }
+ public static string Text(IntPtr parent,uint pid,int id) {
+   Owned(parent,pid);
+   var child=GetDlgItem(parent,id);uint actual;
+   if(child==IntPtr.Zero||GetWindowThreadProcessId(child,out actual)==0||actual!=pid)throw new InvalidOperationException("Child identity");
+   var b=new StringBuilder(8192);UIntPtr result;
+   if(ReadText(child,13,(UIntPtr)8192,b,2,3000,out result)==IntPtr.Zero)throw new InvalidOperationException("Child text timeout");
+   return b.ToString();
+ }
+ public static void Language(IntPtr h,uint pid) {
+   Owned(h,pid);var child=GetDlgItem(h,102);uint actual;UIntPtr result;
+   if(child==IntPtr.Zero||GetWindowThreadProcessId(child,out actual)==0||actual!=pid||
+      Message(h,0x111,(UIntPtr)102,child,2,3000,out result)==IntPtr.Zero)throw new InvalidOperationException("Language notification");
+ }
+ public static int[] Capture(IntPtr h,uint pid,string path) {
+   Owned(h,pid);Rect r;
+   if(!GetWindowRect(h,out r))throw new InvalidOperationException("Window bounds");
+   int w=r.R-r.L, ht=r.B-r.T;
+   if(w<400||ht<300||w>2000||ht>1600)throw new InvalidOperationException("Capture dimensions");
+   using(var bmp=new Bitmap(w,ht,PixelFormat.Format32bppRgb)){
+     using(var g=Graphics.FromImage(bmp)){
+       g.Clear(Color.Black);
+       var dc=g.GetHdc();bool ok;
+       try{ok=PrintWindow(h,dc,2);}finally{g.ReleaseHdc(dc);}
+       if(!ok)throw new InvalidOperationException("Application PrintWindow unavailable");
+     }
+     int cyan=0,amber=0;var colors=new System.Collections.Generic.HashSet<int>();
+     // Bounded nonblank/brand signal only; not pixel-perfect visual acceptance.
+     for(int y=0;y<ht;y+=2)for(int x=0;x<w;x+=2){
+       var c=bmp.GetPixel(x,y);
+       colors.Add((c.R>>4)*256+(c.G>>4)*16+(c.B>>4));
+       if(c.R<100&&c.G>120&&c.B>120)cyan++;
+       if(c.R>160&&c.G>65&&c.G<220&&c.B<110)amber++;
+     }
+     if(colors.Count<24||cyan<12||amber<12)throw new InvalidOperationException("Blank or incomplete branded capture");
+     bmp.Save(path,ImageFormat.Png);
+     return new int[]{w,ht,colors.Count,cyan,amber};
+   }
+ }
+}
+'@
+ $copy=Join-Path $dir 'THERMION-Offline-Preview.exe'
+ Copy-Item -LiteralPath $source -Destination $copy
+ if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Copy identity'}
+ $proc=Start-Process -FilePath $copy -WorkingDirectory $dir -PassThru
+ $watch=[Diagnostics.Stopwatch]::StartNew();$window=[IntPtr]::Zero
+ while($watch.ElapsedMilliseconds -lt 20000){
+   $proc.Refresh();if($proc.HasExited){throw 'Preview exited'}
+   $window=$proc.MainWindowHandle
+   if($window -ne [IntPtr]::Zero -and $proc.MainWindowTitle -like '*Offline Preview*'){break}
+   Start-Sleep -Milliseconds 100
+ }
+ if($window -eq [IntPtr]::Zero -or $proc.MainWindowTitle -notlike '*Offline Preview*'){throw 'Window readiness'}
+ if([ThermionVisual]::Text($window,[uint32]$proc.Id,105) -notlike '*OFFLINE PREVIEW*startup self-test passed*no device access*'){throw 'Unexpected English startup status'}
+ foreach($lang in @('en','tr')){
+   if($lang -eq 'tr'){
+     [ThermionVisual]::Language($window,[uint32]$proc.Id)
+     $expected=[regex]::Unescape('ba\u015flang\u0131\u00e7 testi ba\u015far\u0131l\u0131')
+     if([ThermionVisual]::Text($window,[uint32]$proc.Id,105) -notlike "*$expected*"){throw 'Unexpected Turkish startup status'}
+   }
+   Start-Sleep -Milliseconds 300
+   $name="preview-$lang.png";$path=Join-Path $dir $name
+   $m=[ThermionVisual]::Capture($window,[uint32]$proc.Id,$path)
+   $bytes=(Get-Item -LiteralPath $path).Length
+   if($bytes -lt 1024 -or $bytes -gt 8MB){throw 'PNG size'}
+   $result.images+= [ordered]@{name=$name;language=$lang;width=$m[0];height=$m[1];quantizedColors=$m[2];cyanSamples=$m[3];amberSamples=$m[4];bytes=$bytes;sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()}
+ }
+ if($result.images[0].sha256 -eq $result.images[1].sha256){throw 'Language screenshots identical'}
+ foreach($image in $result.images){Copy-Item -LiteralPath (Join-Path $dir $image.name) -Destination (Join-Path $artifact $image.name)}
+ $result.status='CAPTURED_NOT_OWNER_ACCEPTED'
+ Write-Output "BRAND_VISUAL_CAPTURE_PASS images=2 exe_sha256=$hash"
+}catch{
+ # Hosted composition/PrintWindow can be unsupported. Keep that explicit; do not
+ # publish incomplete images or confuse capture availability with host regression.
+ foreach($name in @('preview-en.png','preview-tr.png')){
+   $path=Join-Path $artifact $name
+   if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -Force}
+ }
+ $result.images=@()
+ $result.status='UNAVAILABLE'
+ $result.reason=$_.Exception.GetType().Name
+ Write-Output "BRAND_VISUAL_CAPTURE_UNAVAILABLE reason=$($result.reason)"
+}finally{
+ if($null -ne $proc){if(-not $proc.HasExited){$proc.Kill();$proc.WaitForExit()};$proc.Dispose()}
+ Remove-Item -LiteralPath $dir -Recurse -Force
+}
+$result|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $artifact 'visual-identity.json') -Encoding utf8
