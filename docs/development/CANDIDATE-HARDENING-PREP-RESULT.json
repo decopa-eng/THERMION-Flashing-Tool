@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Validate exact F044 dialog admission candidate, repin if identity changes; then connect public diagnostic control and joined worker with typed completion, cancellation and close handling.",
+  "nextAction": "F044 dialog output admission verified. Next source preparation: wire explicit diagnostic control and joined worker, including cancellation and close handling, with typed results and package/device boundary preserved. Interactive dialog and actual producer/device compatibility remain unverified. F021 rights/provider, full source scan and formal gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,13 +418,10 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "5db18f7e184904f1b2dd0d2546c971215af49cf2",
-    "workflowsPassed": 3,
+    "testedCommit": "3b9f90044cd2dcfdd5901c21d4378652920cf79c",
+    "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "correctionCommit": "a0a95c200b153773806aebf91add5247496ddc8d",
-    "correctionWorkflowsPassed": 3,
-    "correctionWorkflowsTotal": 3,
-    "reference": "crashRequestLaneRevalidation",
+    "reference": "crashDialogAdmissionRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -735,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "a0a95c200b153773806aebf91add5247496ddc8d",
-    "reference": "crashRequestLaneRevalidation",
-    "workflowsPassed": 3,
-    "workflowsTotal": 3,
-    "productionSourceDelta": "none in correction; preceding M02 lexical validation/M19 typed mailbox lane"
+    "testedCommit": "3b9f90044cd2dcfdd5901c21d4378652920cf79c",
+    "reference": "crashDialogAdmissionRevalidation",
+    "workflowsPassed": 5,
+    "workflowsTotal": 5,
+    "productionSourceDelta": "M19 private diagnostic dialog and bounded output admission; canonical binary unchanged"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -5923,7 +5920,7 @@
     },
     "localReview": "Both actual downloaded ZIPs verified locally using Python SHA256 and zipfile.testzip. Six trial IDs, commit/EXE identity, exit/sidecar/client/physical/embedded flags, 12 idle windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and all recorded budget flags checked. Reconstructed five deterministic synthetic bodies and complete 1371804-byte resource SHA256 9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416 against receipt. No local EXE mapping or screenshot pixel review."
   },
-  "pendingCrashDialogAdmission": {
+  "crashDialogAdmissionRevalidation": {
     "scope": "M19 private native dialog and bounded output admission; public button and joined worker not yet wired",
     "priorDesignRun": 51958350866,
     "change": "Separate bilingual single-file common dialog; initial unselected format filter; explicit filter index mapped to three profiles; reject missing NUL, multi-string, oversized, invalid path, stale/occupied/retired queue; no package browse change.",
@@ -5932,6 +5929,105 @@
       "denials": 13
     },
     "limits": "Fixtures exercise dialog output admission, not interactive native dialog. Shell browsing itself is not a guarantee of no network namespace enumeration; subsequent M02 capture remains local NTFS only. No worker/file read, device access, formal acceptance or public UI enablement.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_F044_DIALOG_OUTPUT_ADMISSION",
+    "testedCommit": "3b9f90044cd2dcfdd5901c21d4378652920cf79c",
+    "runs": [
+      {
+        "id": 51959031186,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51959031153,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51959031208,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      },
+      {
+        "id": 51959031215,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51959031218,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "jobs": [
+        160647829681,
+        160647829262,
+        160647829634
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "dialogPositive": 3,
+      "dialogDenials": 13,
+      "requestPositive": 5,
+      "requestDenials": 11,
+      "localCapturePositive": 4,
+      "localCaptureDenials": 10
+    },
+    "normal": {
+      "bytes": 347648,
+      "sha256": "60f8a05e3b4dd93471fb15597e2bf533613c51d743614d542678ad33f73349a8",
+      "runtimeFlags": {
+        "dep": 3,
+        "permanent": 1,
+        "aslr": 5,
+        "cfg": 1
+      },
+      "visualCaptures": 2
+    },
+    "canonical": {
+      "bytes": 347648,
+      "sha256": "cebaae442793d389f71943bf4186e401b322a0b720fc5fbcdf58e397052d4bb4",
+      "compareJob": 160648183143,
+      "inputs": 66,
+      "tools": 7
+    },
+    "linked": {
+      "bytes": 1719808,
+      "sha256": "01acbe3d26f17d50d732bc422615a9f5cfb467eb46cad59dd0c5bf7f925c6b68",
+      "identical": 2,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "negativeCases": 24
+    },
+    "performance": {
+      "artifact": 17916611761,
+      "archiveSha256": "bc534bd9ded6da3ce593ec2b7e87e39390da55359dbe5a95f0a4b07c781420e6",
+      "bytes": 3201,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18378752,
+      "peakPrivateBytes": 21450752,
+      "startupMaxMs": 172.922,
+      "largeReviewMaxMs": 113.796,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17915544031,
+      "archiveSha256": "6e742b232d501bd2e911e99fba2d28d73b5e1154a6938ed87ff5a0d1a32b2853",
+      "bytes": 4509,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18194432,
+      "peakPrivateBytes": 21626880,
+      "startupMaxMs": 168.049,
+      "largeReviewMaxMs": 124.284,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Actual downloaded ZIPs independently verified locally with hashlib and zipfile.testzip. Six trial IDs and commit/EXE identities, exit/sidecar/client/physical/embedded flags, 12 ordered windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and recorded budget flags checked. Packaging receipt exact base/linked identities, five role byte totals, resource size arithmetic and non-admission flags checked. Synthetic body regeneration, local executable resource mapping, and pixel comparison were not performed in this review."
   }
 }
