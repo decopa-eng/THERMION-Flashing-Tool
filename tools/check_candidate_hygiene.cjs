@@ -47,7 +47,7 @@ const reviewedWorkflows=new Map([
   ],
   [
     ".github/workflows/stub-reference.yml",
-    "5f9275a982e17c1630a06a5fbf3e3cc804b7d2c1"
+    "f433c07f488fe2a9cf46eebca6b208933adc90fa"
   ],
   [
     ".github/workflows/synthetic-packaging.yml",

@@ -1,6 +1,11 @@
 name: Targeted stub reference integrity
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stub-reference.yml'
+      - 'research-fixtures/stub_rebuild_reference.py'
 permissions:
   contents: read
 jobs:
@@ -12,3 +17,12 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 research-fixtures/stub_reference_probe.py
+  reference_rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Rebuild only pinned public ESP32-C3 reference and report static evidence
+        run: python3 research-fixtures/stub_rebuild_reference.py
