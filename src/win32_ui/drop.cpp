@@ -193,22 +193,24 @@ bool submit_native_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,
     if(!submit_crash_browse(q,epoch,filter,buffer.first(length+1)))return deny(I::unavailable);
     return true;
 }
-void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
+void browse_crash(HWND hwnd,Mailbox& q,bool turkish,CrashProfile profile)noexcept{
     if(!q.ready())return;
     const auto epoch=q.epoch();
+    if(profile>CrashProfile::esp_idf_v535_sha256){q.reject_crash(epoch,CrashSelectionIssue::profile);return;}
+    const auto explicit_profile=static_cast<DWORD>(profile)+2u;
     std::array<wchar_t,intake::path_cap+1> buffer{};
-    // The initial filter intentionally has no usable format. A typed filename
-    // under that filter is also rejected. The selected profile is never guessed.
-    constexpr wchar_t en[]=L"Choose a dump format\0*.no-format-selected\0ELF32 RISC-V\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 CRC32\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 SHA-256\0*.elf;*.dump;*.bin\0";
-    constexpr wchar_t tr[]=L"Çökme kaydı biçimini seçin\0*.no-format-selected\0ELF32 RISC-V\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 CRC32\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 SHA-256\0*.elf;*.dump;*.bin\0";
+    // One file filter only. The explicitly selected main-window profile is
+    // snapshotted before the modal call, never derived from nFilterIndex.
+    constexpr wchar_t en[]=L"Crash dump files\0*.elf;*.dump;*.bin\0";
+    constexpr wchar_t tr[]=L"Çökme kaydı dosyaları\0*.elf;*.dump;*.bin\0";
     OPENFILENAMEW f{};f.lStructSize=static_cast<DWORD>(sizeof(f));f.hwndOwner=hwnd;
-    f.lpstrTitle=turkish?L"Yerel çökme kaydı — biçimi seçin":L"Local crash dump — choose format";
+    f.lpstrTitle=turkish?L"Yerel çökme kaydı — dosya seçin":L"Local crash dump — select file";
     f.lpstrFilter=turkish?tr:en;f.nFilterIndex=1;
     f.lpstrFile=buffer.data();f.nMaxFile=static_cast<DWORD>(buffer.size());
     f.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
     if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject_crash(epoch,CrashSelectionIssue::dialog);return;}
     if(!q.ready()||epoch!=q.epoch())return;
-    (void)submit_native_crash_browse(q,epoch,f.nFilterIndex,buffer,f.nFileOffset,f.nFileExtension,(f.Flags&OFN_ALLOWMULTISELECT)==0);
+    (void)submit_native_crash_browse(q,epoch,explicit_profile,buffer,f.nFileOffset,f.nFileExtension,(f.Flags&OFN_ALLOWMULTISELECT)==0);
 }
 bool submit_browse(Mailbox& q,std::uint64_t epoch,std::span<const wchar_t> buffer)noexcept{
     if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>max_chars)return false;

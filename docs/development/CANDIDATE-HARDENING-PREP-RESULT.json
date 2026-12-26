@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact hosted keyboard selection, native returned profile and all six diagnostic outcomes; if native profile still rejected, isolate explicit parser choice from duplicate file filter semantics instead of repeated speculative retries. Requalify exact package identities after observed builds.",
+  "nextAction": "Verify redesigned explicit profile selector and all six actual hosted process outcomes; review layout, exact packaging identities and regressions. No formal acceptance before evidence.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6359,6 +6359,21 @@
         "https://learn.microsoft.com/en-us/windows/win32/controls/combo-box-features"
       ],
       "correction": "Test-only: send bounded native combo VK_DOWN key-down/up messages one step at a time from closed index zero, verify four items, closed state, exact index after each step and before OK, emit fixed case/index marker. No synthesized parent selection notification, global input, application hook, fallback or admission relaxation. Expected results and timeouts unchanged.",
+      "formalAdmission": false
+    },
+    "explicitProfileRedesign": {
+      "previousCommit": "cc9ca373f6f7ec7b023098ec9bf0d08ab1f73421",
+      "designRun": 51964971534,
+      "failedHostedJobs": [
+        160666510327,
+        160666510646,
+        160666510602,
+        160666510630
+      ],
+      "observation": "Four actual hosted jobs failed first raw case during native combo keyboard selection, before file confirmation. Previous five profile rejections retained.",
+      "decision": "Separate parser selection from common dialog filter; one application-owned bilingual read-only dropdown (unselected initially and reset on language change), selected index read only at explicit crash button invocation; snapshot profile before modal picker. Single native file filter is not parser authority. Preserve native offset, lexical path, epoch, single-file and NTFS read checks. Disabled profile control while busy. No production test hook.",
+      "fixtures": "Existing Windows native tests extended for unselected click denial, four choices, language reset and busy disabled. Existing hosted cases now select application-owned dropdown and actual picker; expected outcomes unchanged.",
+      "limits": "New layout and native execution pending; application-owned selector is a deliberate UI design change; no real producer, active-worker cancellation or formal qualification.",
       "formalAdmission": false
     }
   }

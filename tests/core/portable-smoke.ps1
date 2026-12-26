@@ -105,35 +105,15 @@ public static class PreviewProbe {
    },IntPtr.Zero);
    return count==1?found:IntPtr.Zero;
  }
- // Native common-dialog file-type control (cmb1); reject ambiguity.
- public static IntPtr FileTypeCombo(IntPtr dialog){
-   IntPtr found=IntPtr.Zero;int count=0;
-   EnumChildWindows(dialog,(h,l)=>{
-     if(GetDlgCtrlID(h)==0x470 && ClassName(h)=="ComboBox" && IsWindowVisible(h) && IsWindowEnabled(h)){found=h;++count;}
-     return true;
-   },IntPtr.Zero);
-   return count==1?found:IntPtr.Zero;
- }
- public static bool DumpTypeIs(IntPtr dialog,IntPtr combo,int index){
-   if(index<0||index>3||combo==IntPtr.Zero||FileTypeCombo(dialog)!=combo||GetParent(combo)!=dialog)return false;
+ // Application-owned explicit format control. The product reads its
+ // selection on the subsequent real button command, not CBN notifications.
+ public static bool ChooseDumpType(IntPtr owner,int index){
+   IntPtr combo=GetDlgItem(owner,109);
+   if(index<0||index>3||combo==IntPtr.Zero||GetParent(combo)!=owner||ClassName(combo)!="ComboBox"||!IsWindowVisible(combo)||!IsWindowEnabled(combo))return false;
    UIntPtr result;
-   return Message(combo,0x146,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==4
-       && Message(combo,0x157,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==0
-       && Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==(ulong)index;
- }
- public static bool ChooseDumpType(IntPtr dialog,IntPtr combo,int index){
-   if(index<1||index>3||!DumpTypeIs(dialog,combo,0))return false;
-   // Drive the native closed combo's arrow-key handling. CB_SETCURSEL
-   // changes the selection without the control's own notification, and
-   // a manually synthesized parent WM_COMMAND did not commit the filter
-   // in the hosted common dialog. No global input or app test hook.
-   for(int step=1;step<=index;++step){
-     UIntPtr result;
-     if(Message(combo,0x100,new UIntPtr(0x28u),new IntPtr(0x01500001),2,3000,out result)==IntPtr.Zero)return false;
-     if(Message(combo,0x101,new UIntPtr(0x28u),new IntPtr(unchecked((int)0xc1500001u)),2,3000,out result)==IntPtr.Zero)return false;
-     if(!DumpTypeIs(dialog,combo,step))return false;
-   }
-   return true;
+   if(Message(combo,0x146,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=4)return false;
+   if(Message(combo,0x14e,new UIntPtr((uint)index),IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=(ulong)index)return false;
+   return Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==(ulong)index;
  }
  [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Text(IntPtr h,uint msg,UIntPtr w,StringBuilder l,uint flags,uint timeout,out UIntPtr result);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Message(IntPtr h,uint msg,UIntPtr w,IntPtr l,uint flags,uint timeout,out UIntPtr result);
@@ -195,7 +175,7 @@ function Open-CrashDialog([IntPtr]$h){
  while($clock.ElapsedMilliseconds -lt 15000){
    if($proc.HasExited){throw 'Preview exited during diagnostic selection'}
    $dialog=[PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id)
-   if($dialog -ne [IntPtr]::Zero -and [PreviewProbe]::FileNameEdit($dialog) -ne [IntPtr]::Zero -and [PreviewProbe]::FileTypeCombo($dialog) -ne [IntPtr]::Zero){return $dialog}
+   if($dialog -ne [IntPtr]::Zero -and [PreviewProbe]::FileNameEdit($dialog) -ne [IntPtr]::Zero){return $dialog}
    Start-Sleep -Milliseconds 100
  }
  throw 'Diagnostic native dialog controls not found'
@@ -253,18 +233,14 @@ function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[st
  $prior=Crash-Observation (Status $h)
  if((Status $h).Contains($expected)){throw 'Stale diagnostic outcome would make review ambiguous'}
  Assert-CrashIdle $h
- $dialog=Open-CrashDialog $h
- $combo=[PreviewProbe]::FileTypeCombo($dialog)
- if(-not [PreviewProbe]::ChooseDumpType($dialog,$combo,$index)){throw "Native diagnostic keyboard selection failed case=$case"}
+ if(-not [PreviewProbe]::ChooseDumpType($h,$index)){throw "Explicit diagnostic profile selection failed case=$case"}
  Write-Output "F044_PROCESS_FILTER_SELECTED case=$case index=$index"
+ $dialog=Open-CrashDialog $h
  $edit=[PreviewProbe]::FileNameEdit($dialog)
  if($edit -eq [IntPtr]::Zero){throw 'Diagnostic filename control missing after filter change'}
  $res=[UIntPtr]::Zero;$name=New-Object Text.StringBuilder 1024
  [void]$name.Append($file)
  if([PreviewProbe]::Text($edit,12,[UIntPtr]::Zero,$name,2,3000,[ref]$res) -eq [IntPtr]::Zero -or $res -eq [UIntPtr]::Zero){throw 'Diagnostic filename edit failed'}
- # A filename edit can reconfigure the native dialog. Recheck the same
- # explicit selection immediately before OK; no implicit extension fallback.
- if(-not [PreviewProbe]::DumpTypeIs($dialog,$combo,$index)){throw "Diagnostic filter changed before confirmation case=$case"}
  $ok=[PreviewProbe]::GetDlgItem($dialog,1)
  if($ok -eq [IntPtr]::Zero -or -not [PreviewProbe]::Post($dialog,0x111,[UIntPtr]1,$ok)){throw 'Diagnostic dialog OK failed'}
  $clock=[Diagnostics.Stopwatch]::StartNew();$accepted=$false

@@ -24,7 +24,8 @@ struct Buffer {
 };
 }
 struct Window::State {
-    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},crash_button{},status_label{},status{};
+    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},crash_button{},profile_label{},profile_combo{},status_label{},status{};
+    std::optional<bool> profile_language;
     HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;bool offline_only{};
     std::size_t last_timeline_size{};std::uint64_t last_timeline_generation{},last_timeline_sequence{};
     p::Model model;p::View last{};Renderer renderer;
@@ -53,15 +54,18 @@ struct Window::State {
         cancel=child(L"BUTTON",L"Request cancel",WS_TABSTOP|BS_PUSHBUTTON,cancel_id);
         browse_button=child(L"BUTTON",L"Browse files",WS_TABSTOP|BS_PUSHBUTTON,browse_id);
         crash_button=child(L"BUTTON",L"Crash dump",WS_TABSTOP|BS_PUSHBUTTON,crash_id);
+        profile_label=child(L"STATIC",L"Dump format",SS_LEFT,110);
+        profile_combo=child(L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,crash_profile_id);
+        if(!offline_only){ShowWindow(profile_label,SW_HIDE);ShowWindow(profile_combo,SW_HIDE);}
         status_label=child(L"STATIC",L"Status and details",SS_LEFT,106);
         status=child(L"EDIT",L"",WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,status_id,WS_EX_CLIENTEDGE);
-        return mode&&language&&review&&cancel&&browse_button&&crash_button&&status_label&&status;
+        return mode&&language&&review&&cancel&&browse_button&&crash_button&&profile_label&&profile_combo&&status_label&&status;
     }
     void set_font()noexcept{
         HFONT fresh=CreateFontW(-scale(15,dpi),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_DONTCARE,L"Segoe UI");
         if(!fresh)return;
-        for(auto child_hwnd:{mode,language,review,cancel,browse_button,crash_button,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
+        for(auto child_hwnd:{mode,language,review,cancel,browse_button,crash_button,profile_label,profile_combo,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
         if(font)DeleteObject(font);
         font=fresh;
     }
@@ -75,10 +79,33 @@ struct Window::State {
         for(auto h:{mode,language,review,cancel,browse_button,crash_button}){
             MoveWindow(h,margin+static_cast<int>(i)*(button_w+gap),top,button_w,button_h,TRUE);++i;
         }
-        const int y=top+button_h+gap,label_h=scale(24,dpi);
+        int y=top+button_h+gap;const int label_h=scale(24,dpi);
+        if(offline_only){
+            const int label_w=std::min(scale(164,dpi),width/3);
+            MoveWindow(profile_label,margin,y,label_w,scale(28,dpi),TRUE);
+            MoveWindow(profile_combo,margin+label_w+gap,y,std::max(1,width-label_w-gap),scale(160,dpi),TRUE);
+            y+=scale(32,dpi)+gap;
+        }
         MoveWindow(status_label,margin,y,width,label_h,TRUE);
         MoveWindow(status,margin,y+label_h,width,std::max(1,static_cast<int>(b.bottom)-y-label_h-margin),TRUE);
         renderer.resize(static_cast<UINT>(b.right),static_cast<UINT>(b.bottom),dpi);
+    }
+    void profile_text(bool tr)noexcept{
+        if(profile_language&&*profile_language==tr)return;
+        SetWindowTextW(profile_label,tr?L"Çökme kaydı biçimi":L"Dump format");
+        SendMessageW(profile_combo,CB_RESETCONTENT,0,0);
+        const std::array<const wchar_t*,4> labels{
+            tr?L"Biçimi açıkça seçin":L"Select format explicitly",
+            L"ELF32 RISC-V",L"ESP-IDF 5.3.5 CRC32",L"ESP-IDF 5.3.5 SHA-256"};
+        for(const auto* label:labels){
+            if(SendMessageW(profile_combo,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label))<0){
+                SendMessageW(profile_combo,CB_RESETCONTENT,0,0);profile_language.reset();return;
+            }
+        }
+        if(SendMessageW(profile_combo,CB_SETCURSEL,0,0)!=0){
+            SendMessageW(profile_combo,CB_RESETCONTENT,0,0);profile_language.reset();return;
+        }
+        profile_language=tr;
     }
     void refresh(bool force=false)noexcept{
         const auto v=model.view();const auto timeline=model.timeline();
@@ -97,6 +124,8 @@ struct Window::State {
         SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
         SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
         SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,intake_ready);
+        profile_text(tr);
+        EnableWindow(profile_combo,offline_only&&intake_ready&&profile_language.has_value());
         SetWindowTextW(crash_button,tr?L"Çökme kaydı":L"Crash dump");EnableWindow(crash_button,offline_only&&intake_ready);
         SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
         EnableWindow(review,!offline_only&&v.review_request);EnableWindow(cancel,(!offline_only&&v.cancel_request)||intake_working);
@@ -247,7 +276,13 @@ struct Window::State {
             }else if(LOWORD(w)==browse_id&&reinterpret_cast<HWND>(l)==s->browse_button&&s->mailbox->ready()){
                 auto q=s->mailbox;browse(h,*q);if(s->hwnd)s->refresh(true);
             }else if(LOWORD(w)==crash_id&&reinterpret_cast<HWND>(l)==s->crash_button&&s->offline_only&&s->mailbox->ready()){
-                auto q=s->mailbox;browse_crash(h,*q,s->last.language==p::Language::tr);if(s->hwnd)s->refresh(true);
+                auto q=s->mailbox;
+                const auto selected=SendMessageW(s->profile_combo,CB_GETCURSEL,0,0);
+                const auto count=SendMessageW(s->profile_combo,CB_GETCOUNT,0,0);
+                if(!s->profile_language||count!=4||selected<1||selected>3)
+                    q->reject_crash(q->epoch(),CrashSelectionIssue::profile);
+                else browse_crash(h,*q,s->last.language==p::Language::tr,static_cast<CrashProfile>(selected-1));
+                if(s->hwnd)s->refresh(true);
             }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&!s->offline_only&&s->last.review_request)s->requests.request(Request::review);
             else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&((!s->offline_only&&s->last.cancel_request)||s->mailbox->working()))s->requests.request(Request::cancel);
             return 0;

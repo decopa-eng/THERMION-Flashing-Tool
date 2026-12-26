@@ -66,11 +66,11 @@ public:
 // Only bounded path selection. No file reads or package parsing here.
 [[nodiscard]] bool submit_browse(Mailbox&,std::uint64_t,std::span<const wchar_t>)noexcept;
 void browse(HWND,Mailbox&)noexcept;
-// Diagnostic picker: explicit format filter, one path, same epoch admission.
-// Filter 1 is deliberately unselected; no extension-based profile inference.
+// Diagnostic admission uses explicit profile IDs 2..4, never extension inference.
+// ID 1 remains deliberately unselected; native file filters have no parser authority.
 [[nodiscard]] bool submit_crash_browse(Mailbox&,std::uint64_t,DWORD,std::span<const wchar_t>)noexcept;
 // Only for a successful native single-selection result, with Win32 offsets.
 // The generic strict buffer admission above remains unchanged.
 [[nodiscard]] bool submit_native_crash_browse(Mailbox&,std::uint64_t,DWORD,std::span<const wchar_t>,WORD,WORD,bool single_selection)noexcept;
-void browse_crash(HWND,Mailbox&,bool turkish)noexcept;
+void browse_crash(HWND,Mailbox&,bool turkish,CrashProfile)noexcept;
 }

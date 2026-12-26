@@ -27,7 +27,7 @@ public:
 struct RenderStats {
     unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{},brand_frames{};
 };
-inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107,crash_id=108;
+inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107,crash_id=108,crash_profile_id=109;
 class Window final {
     struct State;
     std::unique_ptr<State> state_;

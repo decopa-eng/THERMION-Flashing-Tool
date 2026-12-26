@@ -124,11 +124,17 @@ int main(){
     const d::CrashSummary diagnostic{Crash::elf,1,1,1,4,140,0,140};
     CHECK(IsWindowEnabled(GetDlgItem(offline_hwnd,ui::crash_id)));
     name(GetDlgItem(offline_hwnd,ui::crash_id),L"Crash dump");
+    const HWND profile_control=GetDlgItem(offline_hwnd,ui::crash_profile_id);
+    CHECK(profile_control&&IsWindowEnabled(profile_control));
+    CHECK(SendMessageW(profile_control,CB_GETCOUNT,0,0)==4&&SendMessageW(profile_control,CB_GETCURSEL,0,0)==0);
+    click(offline_hwnd,ui::crash_id);
+    CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"choose a diagnostic format")!=std::wstring::npos&&!offline->take_crash());
+    CHECK(SendMessageW(profile_control,CB_SETCURSEL,2,0)==2);
     CHECK(!offline->submit_crash(static_cast<Profile>(255),L"C:\\safe\\dump.elf"));
     CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
     CHECK(!offline->take_import());
     auto diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
-    CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::crash_id))&&!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::browse_id)));
+    CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::crash_id))&&!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::browse_id))&&!IsWindowEnabled(profile_control));
     CHECK(!offline->finish_import(diagnostic_job->ticket,ui::IntakeOutcome::content_match));
     CHECK(!offline->finish_crash(diagnostic_job->ticket+1,diagnostic));
     CHECK(offline->finish_crash(diagnostic_job->ticket,diagnostic));
@@ -136,6 +142,9 @@ int main(){
     CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::review_id)));
     click(offline_hwnd,ui::language_id);
     CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"Yerel çökme kaydı: ELF32")!=std::wstring::npos);
+    CHECK(SendMessageW(profile_control,CB_GETCOUNT,0,0)==4&&SendMessageW(profile_control,CB_GETCURSEL,0,0)==0);
+    CHECK(IsWindowEnabled(profile_control));
+    std::cout<<"F044_EXPLICIT_PROFILE_CONTROL_PASS unselected_denial=1 language_reset=1 busy_disabled=1\n";
     CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
     diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
     const auto cancellations=requests.cancels;
