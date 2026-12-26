@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact static CFG policy and reason-specific fixtures in five triggered CI workflows; no formal admission.",
+  "nextAction": "Scoped CFG metadata preparation complete. Continue only concrete material defects or new external evidence; no repetitive unchanged CI. P06-01, visual/rights, full security and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,10 +418,10 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
+    "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "peLoaderPolicyRevalidation",
+    "reference": "peCfgPolicyRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "5ff7c29f5212869eb5aeef54ed0aefa9ccc36578",
-    "reference": "peLoaderPolicyRevalidation",
+    "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
+    "reference": "peCfgPolicyRevalidation",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "productionSourceDelta": "none (static PE test tooling only)"
+    "productionSourceDelta": "none (static CFG test tooling only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -4879,7 +4879,7 @@
     },
     "localReview": "Both downloaded archives independently SHA256/CRC verified in container, trial identities, six windows per archive with 21 samples each, per-window private maxima and CPU ratio, all summary maxima including last large review, all three recorded budget booleans, linked receipt size/hash and five role/payload/resource totals checked. 252 total samples. No new independent screenshot-pixel or resource-body regeneration claim."
   },
-  "pendingPeCfgPolicy": {
+  "peCfgPolicyRevalidation": {
     "scope": "Static unsigned x64 preview CFG load-config consistency; test-only",
     "sources": [
       "https://learn.microsoft.com/en-us/windows/desktop/debug/pe-format",
@@ -4903,6 +4903,123 @@
     "plannedNewDenials": 14,
     "expectedTotalDenials": 61,
     "limits": "Exact current preview profile, not generic Windows loader or runtime CFG enforcement; does not validate all optional guard metadata, pointer contents or OS policy. No production changes or formal acceptance.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_STATIC_CFG_METADATA",
+    "testedCommit": "4b3e86135cb6fd28bda7abef3cab81bffdbc6695",
+    "runs": [
+      {
+        "id": 51920296841,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51920296844,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51920296839,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      },
+      {
+        "id": 51920296861,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51920296851,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      }
+    ],
+    "actualAuditJobs": [
+      {
+        "id": 160525718163,
+        "profile": "normal Windows",
+        "invocations": 1
+      },
+      {
+        "id": 160525718079,
+        "profile": "canonical A",
+        "invocations": 1
+      },
+      {
+        "id": 160525718431,
+        "profile": "canonical B",
+        "invocations": 1
+      },
+      {
+        "id": 160525717874,
+        "profile": "benchmark canonical",
+        "invocations": 1
+      },
+      {
+        "id": 160525717914,
+        "profile": "packaging canonical and two linked images",
+        "invocations": 3
+      }
+    ],
+    "newNegativeExecutions": 98,
+    "totalNegativeExecutions": 427,
+    "positiveExecutions": 28,
+    "host": {
+      "jobs": [
+        160525718163,
+        160525718505,
+        160525717900
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "visualClassification": 6,
+      "visualCapture": 2
+    },
+    "normal": {
+      "bytes": 344576,
+      "sha256": "0724cd07d3514d45f3bed0232c30231e0d5c2c9853be21ceb3b2e25dcbe2b741"
+    },
+    "canonical": {
+      "bytes": 344576,
+      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+      "compareJob": 160526023108,
+      "inputs": 66,
+      "tools": 7
+    },
+    "linked": {
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2",
+      "identical": 2,
+      "resourceRoles": 5,
+      "resourceBytes": 1371804
+    },
+    "performance": {
+      "artifact": 17901745956,
+      "archiveSha256": "3e4eb489ba90406bd49549b3de671f03b7cbb9a056fcefa2c084445effb5206a",
+      "bytes": 3189,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18309120,
+      "peakPrivateBytes": 21524480,
+      "startupMaxMs": 186.166,
+      "largeReviewMaxMs": 126.364,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17901531931,
+      "archiveSha256": "09933c56232faf230ae994a7fa207570d0c0355176a319c7ccd60e0ca1b6ac1f",
+      "bytes": 4506,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18141184,
+      "peakPrivateBytes": 21995520,
+      "startupMaxMs": 157.706,
+      "largeReviewMaxMs": 124.594,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Both downloaded archives SHA256 and CRC independently verified in container. Six trial identities, exit and isolation flags, 12 windows of 21 samples each, per-window private maxima and CPU ratios, summary idle/peak/startup maxima and three recorded budget flags, linked identity and five role/payload/resource byte totals checked. Large-review maxima from CI logs and summaries, not independently recomputed. No new screenshot pixel comparison or synthetic body regeneration."
   }
 }
