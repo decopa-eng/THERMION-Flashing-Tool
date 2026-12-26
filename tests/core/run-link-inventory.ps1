@@ -5,7 +5,7 @@ function Hash([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256)
 if($env:REPRO_SLOT -cne 'a' -or $env:GITHUB_SHA -cnotmatch '^[a-f0-9]{40}$'){throw 'Inventory build scope'}
 if((git rev-parse HEAD) -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0){throw 'Checkout mismatch'}
 if(@(git status --porcelain).Count -ne 0 -or $LASTEXITCODE -ne 0){throw 'Checkout not clean'}
-foreach($name in @('CL','_CL_','LINK','_LINK_','CXXFLAGS','LDFLAGS','CMAKE_TOOLCHAIN_FILE')){
+foreach($name in @('CL','_CL_','LINK','_LINK_','CXXFLAGS','LDFLAGS','CMAKE_TOOLCHAIN_FILE','VERBOSE')){
     if([Environment]::GetEnvironmentVariable($name)){throw 'Unexpected environment flag'}
 }
 $b=Join-Path $env:RUNNER_TEMP 'thermion-repro-build'
@@ -28,16 +28,21 @@ try{
     # Preserve the original executable while Ninja performs a new link.
     Move-Item -LiteralPath $exe -Destination (Join-Path $work 'baseline.exe')
     try{
+        # CMake's vs_link_exe wrapper buffers successful child output unless
+        # its own VERBOSE environment variable is present. The Ninja -v
+        # command echo alone does not enable this wrapper output.
+        $env:VERBOSE='1'
         $env:_LINK_='/VERBOSE:LIB'
         $cmake=(Get-Command cmake.exe).Source
         $process=Start-Process -FilePath $cmake -ArgumentList @('--build',('"'+$b+'"'),'--target','thermion_preview','--verbose','--parallel','2') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -NoNewWindow -Wait -PassThru
         if($process.ExitCode -ne 0){throw 'Diagnostic relink failed'}
-    }finally{Remove-Item Env:_LINK_ -ErrorAction SilentlyContinue}
+    }finally{Remove-Item Env:_LINK_,Env:VERBOSE -ErrorAction SilentlyContinue}
     if((Hash $exe) -cne $before -or (Get-Item -LiteralPath $exe).Length -ne $r.exe.bytes){throw 'Diagnostic relink changed executable'}
     if((Get-Item -LiteralPath $stderr).Length -ne 0){throw 'Unexpected diagnostic stderr'}
     $inventory=& node.exe tests/core/link-inventory.cjs $stdout
     if($LASTEXITCODE -ne 0){throw 'Link inventory parser failed'}
     $selected=$inventory|ConvertFrom-Json
+    if($selected.schema -ne 1 -or $selected.loadedEvents -lt 1 -or $selected.uniquePairs -lt 1){throw 'Inventory evidence missing'}
     $receipt=[ordered]@{schema=1;scope='R02_HOST_PREPARATION_ONLY';commit=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT;slot='a';toolset=$r.toolset;sdk=$r.sdk;ucrt=$r.ucrt;baseline=$r.exe;relink=$r.exe;byteIdentityVerified=$true;selection=$selected;finalRetainedBytesVerified=$false;rightsVerified=$false;formalAdmission=$false}
     $json=$receipt|ConvertTo-Json -Depth 8
     if([Text.Encoding]::UTF8.GetByteCount($json) -gt 524288){throw 'Inventory receipt cap'}

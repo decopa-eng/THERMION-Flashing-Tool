@@ -21,7 +21,7 @@ function parseTrace(raw){
         const key=library+"|"+member;
         pairs.set(key,{library,member,events:(pairs.get(key)?.events||0)+1});
     }
-    if(!searched||!loaded||!pairs.size)throw Error("Missing linker selection evidence");
+    if(!searched||!loaded||!pairs.size)throw Error(`Missing linker selection evidence: searches=${searched} loads=${loaded} chars=${raw.length}`);
     const members=[...pairs.values()].sort((a,b)=>a.library===b.library?(a.member<b.member?-1:a.member>b.member?1:0):(a.library<b.library?-1:1));
     const archives=[...new Set(members.map(x=>x.library))];
     if(!archives.includes("thermion_win32_ui.lib")||!archives.includes("libcmt.lib"))throw Error("Expected project and static CRT selection absent");
