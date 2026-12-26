@@ -14,14 +14,14 @@ import stat
 import struct
 
 # Reviewed exact two-builder canonical source identity, not a caller-provided hash.
-# 71938af776576edc2251c101da5a22fb8874e827, run 51913183496, A/B actual build logs.
-BASE_HASH = "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2"
-BASE_SIZE = 344576
-# Exact synthetic linked result from the reviewed two-build receipt.
-# 1822404f6f1ca2c86f363dc197ac3b2f8a02bf59, run 51913412199.
-# Source/toolchain changes require explicit requalification, never a caller pin.
-LINKED_HASH = "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2"
-LINKED_SIZE = 1716736
+# 8e0bd15fe42d6f4035f6da7045308fa537ed0529, run 51953440492, A/B actual build logs and compare.
+BASE_HASH = "f530cf703c54a14323ccaf825a4671fee9c99e638c8751e7151986a55d6e1a34"
+BASE_SIZE = 348672
+# Exact linked identities from two clean static-audited builds in run 51953440520.
+# Resource readback and execution were blocked by the superseded base pin;
+# fresh complete packaging verification required. No caller pin or auto-admission.
+LINKED_HASH = "5aa77697739d60d45fa47f8abc9056d6fa9d939357470c5d6fce283e69cd79ae"
+LINKED_SIZE = 1720832
 MAGIC = b"THMSYN01"
 RESOURCE_ID = 31000
 RESOURCE_TYPE = 10  # RT_RCDATA

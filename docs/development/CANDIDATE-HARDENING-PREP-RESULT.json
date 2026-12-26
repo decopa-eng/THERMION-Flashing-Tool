@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact F044 model projection and native text fixtures plus candidate regression; no public intake widening, actual device or rights acceptance.",
+  "nextAction": "Revalidate explicit synthetic packaging repin; preserve first failure. F044 model only; full resource readback/launch/budgets still required.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5469,6 +5469,41 @@
       "offlineOnlyDenial": 1
     },
     "limits": "No actual crash file selection or native provider, no raw bytes/addresses, no cause/symbol/producer authentication, no physical or formal acceptance. Public preview still factory catalog only.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "firstCandidate": {
+      "commit": "8e0bd15fe42d6f4035f6da7045308fa537ed0529",
+      "hostRun": 51953440493,
+      "hostJobs": [
+        160630243573,
+        160630243522,
+        160630243225
+      ],
+      "hostPassed": [
+        24,
+        22,
+        22
+      ],
+      "projectionExecutions": 21,
+      "presentationExecutions": 51,
+      "nativeLanguages": 2,
+      "nativeRetirement": 1,
+      "reproRun": 51953440492,
+      "compareJob": 160630601571,
+      "canonical": {
+        "bytes": 348672,
+        "sha256": "f530cf703c54a14323ccaf825a4671fee9c99e638c8751e7151986a55d6e1a34"
+      },
+      "packagingFailure": {
+        "run": 51953440520,
+        "job": 160630243332,
+        "reason": "old exact BASE_SIZE cap rejected changed canonical preview before data-only mapping, linked launches or readback",
+        "linkedStaticBuilds": 2,
+        "bytes": 1720832,
+        "sha256": "5aa77697739d60d45fa47f8abc9056d6fa9d939357470c5d6fce283e69cd79ae",
+        "directImportInventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+        "correction": "Explicitly repin both sizes and SHA256s based on matching independent canonical builders and two static-audited clean linked builds; retain all identity denials, require full new packaging verification",
+        "formalAdmission": false
+      }
+    }
   }
 }
