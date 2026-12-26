@@ -189,6 +189,66 @@ void dump_envelope_checks(const c::CancellationToken& token){
     CHECK(positives==3&&denials==209);
     std::cout<<"F044_ESP_IDF_CRC32_PASS positive="<<positives<<" denials="<<denials<<"\n";
 }
+// Fixed independent Python hashlib.sha256 oracles; never self-sign using the
+// implementation under test. Synthetic data only; no vendor dump bytes.
+std::array<std::byte,32> digest_fixture(std::string_view s){
+    CHECK(s.size()==64);
+    const auto nibble=[](char ch)->unsigned{
+        CHECK((ch>='0'&&ch<='9')||(ch>='a'&&ch<='f'));
+        return static_cast<unsigned>(ch<='9'?ch-'0':ch-'a'+10);
+    };
+    std::array<std::byte,32> out{};
+    for(std::size_t i=0;i<out.size();++i)out[i]=static_cast<std::byte>((nibble(s[2*i])<<4)|nibble(s[2*i+1]));
+    return out;
+}
+void dump_sha256_checks(const c::CancellationToken& token){
+    using S=d::DumpStatus;
+    const auto set_digest=[](std::vector<std::byte>& x,std::string_view hex){
+        const auto value=digest_fixture(hex);
+        std::copy(value.begin(),value.end(),x.begin()+192);
+    };
+    std::vector<std::byte> good(224);
+    fixture_put(good,0,224);fixture_put(good,4,0x00050103u);fixture_put(good,20,101);
+    const auto elf=core_fixture();
+    std::copy(elf.begin(),elf.end(),good.begin()+24);
+    set_digest(good,"b50dfba2b24937e25ba84b228bf193c91d5a56cf14a67087364dec5c7b2cb122");
+    unsigned positives=0,denials=0;
+    const auto accept=[&](const std::vector<std::byte>& x){
+        CHECK(d::inspect_esp_idf_v535_sha256_dump(x,token)==S::esp_idf_sha256_structure_only);++positives;
+    };
+    const auto reject=[&](std::span<const std::byte> x,S expected){
+        CHECK(d::inspect_esp_idf_v535_sha256_dump(x,token)==expected);++denials;
+    };
+    accept(good);
+    auto partition=good;partition.resize(4096,std::byte{0xff});accept(partition);
+    partition[250]=std::byte{0x55};accept(partition);
+    reject({},S::empty);
+    for(std::size_t n=1;n<good.size();++n)reject(std::span(good).first(n),S::malformed);
+    auto corrupt=good;corrupt[160]^=std::byte{1};reject(corrupt,S::checksum_mismatch);
+    for(std::size_t i=192;i<224;++i){
+        corrupt=good;corrupt[i]^=std::byte{1};reject(corrupt,S::checksum_mismatch);
+    }
+    corrupt=good;fixture_put(corrupt,4,0x00050102u);reject(corrupt,S::unsupported);
+    corrupt=good;fixture_put(corrupt,4,0x00000103u);reject(corrupt,S::unsupported);
+    corrupt=good;fixture_put(corrupt,0,223);reject(corrupt,S::malformed);
+    corrupt=good;fixture_put(corrupt,0,0xffffffffu);reject(corrupt,S::malformed);
+    corrupt=good;corrupt[191]=std::byte{1};set_digest(corrupt,"f5b6a647de3600024c1ce852e373276b82fad0e6a23920c94eb41ee8acdd454a");reject(corrupt,S::malformed);
+    corrupt=good;corrupt[42]=std::byte{94};set_digest(corrupt,"b49821b187eda9ab5b603446b5a75578287b5ab4a5f5f4134f949cd179bf0e28");reject(corrupt,S::unsupported);
+    corrupt=good;corrupt[144]=std::byte{255};set_digest(corrupt,"1c8c12d65e7cc4106d3921b195e43c29892d6b392a51565297bd1fcfd766b915");reject(corrupt,S::malformed);
+    corrupt=good;corrupt[8]=std::byte{1};set_digest(corrupt,"0908fb282c0c2526fe9f87a3b394567706635828efbc7b324158e2f8ff2214b4");reject(corrupt,S::malformed);
+    corrupt=good;corrupt[24]=std::byte{};set_digest(corrupt,"e9a6339c12fe21b2a42df75abc3d446454cb8df52ea6ccaecbc7a0f70a097213");reject(corrupt,S::unsupported);
+    partition.resize(b::geometry+1);reject(partition,S::too_large);
+    auto cancellation=c::CancellationSource::create();CHECK(cancellation&&cancellation->request_cancel());
+    CHECK(d::inspect_esp_idf_v535_sha256_dump(good,cancellation->token())==S::cancelled);++denials;
+    CHECK(d::inspect_esp_idf_v535_crc32_dump(good,token)==S::unsupported);++denials;
+    CHECK(positives==3&&denials==269);
+    const auto sample=b::fingerprint_sample(bytes("abc"),token);
+    CHECK(sample&&*sample==digest_fixture("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    const auto empty=b::fingerprint_sample({},token);CHECK(!empty&&empty.error()==b::Error::invalid);
+    const auto large=b::fingerprint_sample(partition,token);CHECK(!large&&large.error()==b::Error::invalid);
+    const auto stopped=b::fingerprint_sample(bytes("abc"),cancellation->token());CHECK(!stopped&&stopped.error()==b::Error::cancelled);
+    std::cout<<"F044_ESP_IDF_SHA256_PASS positive="<<positives<<" denials="<<denials<<" sample_contract=4\n";
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -216,6 +276,7 @@ int main(){
     const auto dump_denials=dump_checks();
     dump_boundary_checks();
     dump_envelope_checks(token);
+    dump_sha256_checks(token);
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);

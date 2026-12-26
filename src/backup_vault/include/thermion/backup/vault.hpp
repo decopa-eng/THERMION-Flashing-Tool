@@ -65,6 +65,9 @@ struct Comparison {
     std::uint32_t changed_bytes{},changed_sectors{},first_difference{0xffffffffu};
 };
 [[nodiscard]] Result<platform::Sha256> fingerprint(const core::OwnedBytes&,const core::CancellationToken&)noexcept;
+// Bounded borrowed offline sample (1..geometry bytes); descriptive digest only.
+// The caller must keep the bytes stable during the call. No receipt or authority.
+[[nodiscard]] Result<platform::Sha256> fingerprint_sample(std::span<const std::byte>,const core::CancellationToken&)noexcept;
 [[nodiscard]] Result<Comparison> compare_images(const core::OwnedBytes&,const core::OwnedBytes&,const core::CancellationToken&)noexcept;
 [[nodiscard]] Result<Comparison> compare_full(const Receipt&,StoreModel&,const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;
 [[nodiscard]] Result<void> recheck(const Receipt&,StoreModel&,const core::CancellationToken&)noexcept;

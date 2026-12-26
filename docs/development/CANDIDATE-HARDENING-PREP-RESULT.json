@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Review remaining F021 header/generated/redistribution rights and physical provider acceptance; extend F044 separately to exact SHA256 profile if architecture-compatible; integrate exact approved logo in native preview and validate visual/EXE resources. Revalidate eventual admitted candidate; P06-01 formal gate unchanged.",
+  "nextAction": "Validate exact SHA256/CRC32 candidate and preserve original logo source; continue native branding and F021 rights evidence once exact CI known.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -2030,5 +2030,21 @@
     "dualLicensedSourceNotices": 44,
     "compilerRuntimeArchiveMentionsAbsent": true,
     "limits": "Independently reproduced JSON bytes from pinned upstream source in separate hosted job, not independent reviewer or attestation for original published ELF. Map mentions include discarded/LTO inputs; not complete final-object inventory. Header/generated/ROM/runtime/redistribution terms and physical capability still require qualification. No target payload or ELF committed, uploaded or executed."
+  },
+  "pendingCrashEnvelopeSha256": {
+    "scope": "Explicit v5.3.5 C3 ELF SHA-256 flash envelope. Additive M15 result, M11 bounded sample digest facade uses existing M02 provider. No new dependency edge, full fingerprint API unchanged.",
+    "profile": "version 0x00050103, same six-word LE header/zero unused fields and 32-byte cache padding, 32 raw SHA-256 bytes covering declared image excluding trailer",
+    "producerEvidence": {
+      "sourceRef": "esp-idf v5.3.5",
+      "sha256Producer": "fcd81ae978c533b356f5e710b1391b60f038955d",
+      "header": "79a92d59e4874215f674522cbede5eef3c088398",
+      "flash": "e72a23b46831d499a97859d092f04f59e3d237cc"
+    },
+    "oracle": "Independently computed actual Python hashlib.sha256 fixed fixture and five recomputed corrupt variants; no vendor data",
+    "plannedPositive": 3,
+    "plannedDenials": 269,
+    "plannedSampleContractChecks": 4,
+    "limits": "Digest not authenticity, actual installed producer unknown, no symbol interpretation or physical acceptance",
+    "formalAdmission": false
   }
 }

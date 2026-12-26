@@ -191,6 +191,14 @@ Result<platform::Sha256> fingerprint(const core::OwnedBytes& a,const core::Cance
     if(!h)return std::unexpected(t.cancelled()?Error::cancelled:Error::integrity);
     return *h;
 }
+Result<platform::Sha256> fingerprint_sample(std::span<const std::byte> data,const core::CancellationToken& t)noexcept{
+    if(t.cancelled())return std::unexpected(Error::cancelled);
+    if(data.empty()||data.size()>geometry)return std::unexpected(Error::invalid);
+    const auto h=platform::sha256(data,t);
+    if(t.cancelled())return std::unexpected(Error::cancelled);
+    if(!h)return std::unexpected(Error::integrity);
+    return *h;
+}
 Result<Comparison> compare_images(const core::OwnedBytes& a,const core::OwnedBytes& b,const core::CancellationToken& t)noexcept{
     const auto x=fingerprint(a,t);if(!x)return std::unexpected(x.error());
     const auto y=fingerprint(b,t);if(!y)return std::unexpected(y.error());

@@ -129,18 +129,27 @@ DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexce
 DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
     return inspect_elf(data,false);
 }
-DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
-    constexpr std::size_t header=24,crc_bytes=4,cache=32;
-    constexpr std::uint32_t version=0x00050102u;
+namespace {
+DumpStatus inspect_idf_dump(std::span<const std::byte> data,const core::CancellationToken& token,bool sha)noexcept{
+    constexpr std::size_t header=24,cache=32;
+    const std::size_t trailer=sha?32u:4u;
+    const std::uint32_t version=sha?0x00050103u:0x00050102u;
     if(data.empty())return DumpStatus::empty;
     if(data.size()>backup::geometry)return DumpStatus::too_large;
     if(token.cancelled())return DumpStatus::cancelled;
     if(data.size()<header)return DumpStatus::malformed;
     if(little(data,4,4)!=version)return DumpStatus::unsupported;
     const std::size_t total=little(data,0,4);
-    if(total<header+52+crc_bytes||total>data.size()||(total-crc_bytes)%cache!=0||
+    if(total<header+52+trailer||total>data.size()||(total-trailer)%cache!=0||
        little(data,8,4)!=0||little(data,12,4)!=0||little(data,16,4)!=0)return DumpStatus::malformed;
-    const auto covered=total-crc_bytes;
+    const auto covered=total-trailer;
+    if(sha){
+        const auto digest=backup::fingerprint_sample(data.first(covered),token);
+        if(token.cancelled())return DumpStatus::cancelled;
+        if(!digest)return digest.error()==backup::Error::cancelled?DumpStatus::cancelled:DumpStatus::malformed;
+        const auto stored=data.subspan(covered,trailer);
+        if(!std::equal(digest->begin(),digest->end(),stored.begin(),stored.end()))return DumpStatus::checksum_mismatch;
+    }else{
     // CRC-32/ISO-HDLC, reflected polynomial, init/final XOR all ones.
     // Bounded linear scan; no copy, external decoder or device access.
     std::uint32_t crc=0xffffffffu;
@@ -151,9 +160,18 @@ DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const
     }
     if(token.cancelled())return DumpStatus::cancelled;
     if((crc^0xffffffffu)!=little(data,covered,4))return DumpStatus::checksum_mismatch;
+    }
     const auto status=inspect_elf(data.subspan(header,covered-header),true);
     if(token.cancelled())return DumpStatus::cancelled;
-    return status==DumpStatus::elf32_riscv_structure_only?DumpStatus::esp_idf_crc32_structure_only:status;
+    if(status!=DumpStatus::elf32_riscv_structure_only)return status;
+    return sha?DumpStatus::esp_idf_sha256_structure_only:DumpStatus::esp_idf_crc32_structure_only;
+}
+}
+DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
+    return inspect_idf_dump(data,token,false);
+}
+DumpStatus inspect_esp_idf_v535_sha256_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
+    return inspect_idf_dump(data,token,true);
 }
 backup::Result<FlashReadReport> compare_read_samples(const backup::Receipt& a,backup::StoreModel& sa,
     const backup::Receipt& b,backup::StoreModel& sb,const core::CancellationToken& t)noexcept{
