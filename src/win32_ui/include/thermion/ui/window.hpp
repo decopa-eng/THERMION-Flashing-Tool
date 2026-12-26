@@ -17,7 +17,7 @@ enum class IntakeOutcome : std::uint8_t {not_reported,capture_rejected,catalog_r
 struct ImportJob {std::uint64_t ticket;intake::Selection selection;};
 // Explicit profile, never inferred from extension. No package Selection.
 enum class CrashProfile : std::uint8_t {elf32_riscv,esp_idf_v535_crc32,esp_idf_v535_sha256};
-struct CrashJob {std::uint64_t ticket;CrashProfile profile;std::wstring path;};;
+struct CrashJob {std::uint64_t ticket;CrashProfile profile;std::wstring path;};
 enum class Request : std::uint8_t {review,cancel};
 class Requests{
 public:
@@ -27,7 +27,7 @@ public:
 struct RenderStats {
     unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{},brand_frames{};
 };
-inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107;
+inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107,crash_id=108;
 class Window final {
     struct State;
     std::unique_ptr<State> state_;
@@ -48,6 +48,10 @@ public:
     // M06 validation. Completion reports only current ticket, never trust.
     [[nodiscard]] std::optional<ImportJob> take_import()noexcept;
     [[nodiscard]] bool finish_import(std::uint64_t,IntakeOutcome=IntakeOutcome::not_reported)noexcept;
+    // Only offline preview; explicit local path/profile, same mailbox admission.
+    [[nodiscard]] bool submit_crash(CrashProfile,std::wstring_view)noexcept;
+    [[nodiscard]] std::optional<CrashJob> take_crash()noexcept;
+    [[nodiscard]] bool finish_crash(std::uint64_t,const p::d::CrashSummary&)noexcept;
     [[nodiscard]] bool dialog_message(MSG&)noexcept;
 };
 }

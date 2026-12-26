@@ -24,12 +24,13 @@ struct Buffer {
 };
 }
 struct Window::State {
-    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},status_label{},status{};
+    Requests& requests;DWORD thread=GetCurrentThreadId();HWND hwnd{},mode{},language{},review{},cancel{},browse_button{},crash_button{},status_label{},status{};
     HFONT font{};UINT dpi=96;bool reduced=true,contrast=false;bool has_view=false,close_requested=false;bool offline_only{};
     std::size_t last_timeline_size{};std::uint64_t last_timeline_generation{},last_timeline_sequence{};
     p::Model model;p::View last{};Renderer renderer;
     std::shared_ptr<Mailbox> mailbox=std::make_shared<Mailbox>();DropRegistration drop;
     std::uint64_t import_operation{},import_generation{};
+    std::optional<p::d::CrashSummary> last_crash_result;
     IntakeStatus last_intake_status{IntakeStatus::idle};IntakeOutcome last_outcome{IntakeOutcome::not_reported};bool last_intake_ready{},last_intake_working{};
     explicit State(Requests& r,bool software,bool offline):requests(r),offline_only(offline),renderer(software){}
     ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);mailbox->retire();drop.close();if(font)DeleteObject(font);}
@@ -50,15 +51,16 @@ struct Window::State {
         review=child(L"BUTTON",L"Review only",WS_TABSTOP|BS_PUSHBUTTON,review_id);
         cancel=child(L"BUTTON",L"Request cancel",WS_TABSTOP|BS_PUSHBUTTON,cancel_id);
         browse_button=child(L"BUTTON",L"Browse files",WS_TABSTOP|BS_PUSHBUTTON,browse_id);
+        crash_button=child(L"BUTTON",L"Crash dump",WS_TABSTOP|BS_PUSHBUTTON,crash_id);
         status_label=child(L"STATIC",L"Status and details",SS_LEFT,106);
         status=child(L"EDIT",L"",WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,status_id,WS_EX_CLIENTEDGE);
-        return mode&&language&&review&&cancel&&browse_button&&status_label&&status;
+        return mode&&language&&review&&cancel&&browse_button&&crash_button&&status_label&&status;
     }
     void set_font()noexcept{
         HFONT fresh=CreateFontW(-scale(15,dpi),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH|FF_DONTCARE,L"Segoe UI");
         if(!fresh)return;
-        for(auto child_hwnd:{mode,language,review,cancel,browse_button,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
+        for(auto child_hwnd:{mode,language,review,cancel,browse_button,crash_button,status_label,status})if(child_hwnd)SendMessageW(child_hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(fresh),TRUE);
         if(font)DeleteObject(font);
         font=fresh;
     }
@@ -67,9 +69,9 @@ struct Window::State {
         RECT b{};if(!GetClientRect(hwnd,&b)||b.right<=0||b.bottom<=0)return;
         const int margin=scale(16,dpi),gap=scale(8,dpi),button_h=scale(36,dpi),top=scale(164,dpi);
         const int width=std::max(1,static_cast<int>(b.right)-2*margin);
-        const int button_w=std::max(1,(width-4*gap)/5);
+        const int button_w=std::max(1,(width-5*gap)/6);
         unsigned i=0;
-        for(auto h:{mode,language,review,cancel,browse_button}){
+        for(auto h:{mode,language,review,cancel,browse_button,crash_button}){
             MoveWindow(h,margin+static_cast<int>(i)*(button_w+gap),top,button_w,button_h,TRUE);++i;
         }
         const int y=top+button_h+gap,label_h=scale(24,dpi);
@@ -83,8 +85,9 @@ struct Window::State {
         const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
         mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle&&!v.report);
         const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready(),intake_working=mailbox->working();const auto outcome=mailbox->outcome();
-        if(has_view&&!force&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready&&last_intake_working==intake_working&&last_outcome==outcome)return;
-        last_intake_status=intake_status;last_intake_ready=intake_ready;last_intake_working=intake_working;last_outcome=outcome;
+        const auto crash_result=mailbox->crash_result();
+        if(has_view&&!force&&crash_result==last_crash_result&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready&&last_intake_working==intake_working&&last_outcome==outcome)return;
+        last_crash_result=crash_result;last_intake_status=intake_status;last_intake_ready=intake_ready;last_intake_working=intake_working;last_outcome=outcome;
         last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
         last=v;has_view=true;const bool tr=v.language==p::Language::tr;
         if(!v.cancel_request&&!intake_working)close_requested=false;
@@ -93,6 +96,7 @@ struct Window::State {
         SetWindowTextW(review,tr?L"Yalnız incele":L"Review only");
         SetWindowTextW(cancel,tr?L"İptal iste":L"Request cancel");
         SetWindowTextW(browse_button,tr?L"Dosya seç":L"Browse files");EnableWindow(browse_button,intake_ready);
+        SetWindowTextW(crash_button,tr?L"Çökme kaydı":L"Crash dump");EnableWindow(crash_button,offline_only&&intake_ready);
         SetWindowTextW(status_label,tr?L"Durum ve ayrıntılar":L"Status and details");
         EnableWindow(review,!offline_only&&v.review_request);EnableWindow(cancel,(!offline_only&&v.cancel_request)||intake_working);
         Buffer b;const auto unknown=p::fact(v.language,p::d::Fact::unknown).visible;
@@ -141,13 +145,15 @@ struct Window::State {
                 b.number(std::optional(a.panic_markers),unknown);b.add(L" / ");b.number(std::optional(a.malformed_lines),unknown);
             }b.add(L"\r\n");
         }
-        if(v.crash){
-            using C=p::d::CrashState;const auto& a=*v.crash;
-            b.add(tr?L"Çökme kaydı (model): ":L"Crash dump (model): ");
+        const auto shown_crash=offline_only?crash_result:v.crash;
+        if(shown_crash){
+            using C=p::d::CrashState;const auto& a=*shown_crash;
+            if(offline_only)b.add(tr?L"Yerel çökme kaydı: ":L"Local crash dump: ");
+            else b.add(tr?L"Çökme kaydı (model): ":L"Crash dump (model): ");
             switch(a.state){
             case C::empty:b.add(tr?L"Boş":L"Empty");break;
             case C::too_large:b.add(tr?L"Boyut sınırı":L"Size limit");break;
-            case C::unsupported:b.add(tr?L"Desteklenmiyor":L"Unsupported");break;
+            case C::unsupported:b.add(tr?L"Desteklenmiyor veya inceleme gerçekleştirilemedi":L"Unsupported or review unavailable");break;
             case C::malformed:b.add(tr?L"Bozuk yapı":L"Malformed structure");break;
             case C::checksum_mismatch:b.add(tr?L"Sağlama toplamı uyuşmuyor":L"Checksum mismatch");break;
             case C::cancelled:b.add(tr?L"İptal edildi":L"Cancelled");break;
@@ -228,6 +234,8 @@ struct Window::State {
                 (void)s->model.preferences(s->last.mode,s->last.language==p::Language::tr?p::Language::en:p::Language::tr);s->refresh(true);
             }else if(LOWORD(w)==browse_id&&reinterpret_cast<HWND>(l)==s->browse_button&&s->mailbox->ready()){
                 auto q=s->mailbox;browse(h,*q);if(s->hwnd)s->refresh(true);
+            }else if(LOWORD(w)==crash_id&&reinterpret_cast<HWND>(l)==s->crash_button&&s->offline_only&&s->mailbox->ready()){
+                auto q=s->mailbox;browse_crash(h,*q,s->last.language==p::Language::tr);if(s->hwnd)s->refresh(true);
             }else if(LOWORD(w)==review_id&&reinterpret_cast<HWND>(l)==s->review&&!s->offline_only&&s->last.review_request)s->requests.request(Request::review);
             else if(LOWORD(w)==cancel_id&&reinterpret_cast<HWND>(l)==s->cancel&&((!s->offline_only&&s->last.cancel_request)||s->mailbox->working()))s->requests.request(Request::cancel);
             return 0;
@@ -292,6 +300,24 @@ bool Window::finish_import(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
     const bool close=state_->close_requested;
     const auto result=state_->mailbox->finish(ticket,outcome);state_->refresh(true);
     if(result&&close&&state_->offline_only&&!state_->mailbox->working()&&!state_->last.cancel_request&&!state_->last.stream_error)DestroyWindow(state_->hwnd);
+    return result;
+}
+bool Window::submit_crash(CrashProfile profile,std::wstring_view path)noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd||!state_->offline_only)return false;
+    const bool accepted=state_->mailbox->submit_crash(state_->mailbox->epoch(),profile,path);
+    state_->refresh(true);return accepted;
+}
+std::optional<CrashJob> Window::take_crash()noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd||!state_->offline_only)return std::nullopt;
+    auto job=state_->mailbox->take_crash();if(job)state_->refresh(true);return job;
+}
+bool Window::finish_crash(std::uint64_t ticket,const p::d::CrashSummary& summary)noexcept{
+    if(GetCurrentThreadId()!=state_->thread||!state_->hwnd||!state_->offline_only)return false;
+    const bool close=state_->close_requested;
+    const bool was_working=state_->mailbox->working();
+    const auto result=state_->mailbox->finish_crash(ticket,summary);state_->refresh(true);
+    // A matching invalid/retired completion still settles the joined job.
+    if(close&&was_working&&!state_->mailbox->working()&&!state_->last.cancel_request&&!state_->last.stream_error)DestroyWindow(state_->hwnd);
     return result;
 }
 bool Window::dialog_message(MSG& m)noexcept{

@@ -1,6 +1,8 @@
 #include <thermion/ui/window.hpp>
 #include <thermion/package/intake.hpp>
 #include <thermion/platform/sha256.hpp>
+#include <thermion/diagnostics/read_only.hpp>
+#include <thermion/workflow/display_source.hpp>
 #include <thread>
 namespace {
 namespace ui=thermion::ui;
@@ -51,11 +53,32 @@ ui::IntakeOutcome inspect(const intake::Selection& selection,const core::Cancell
     // No retained payload, no package authority, no plan creation.
     return token.cancelled()?O::cancelled:O::content_match;
 }
+// Local capture and explicit profile only; publish aggregate, never raw bytes.
+d::CrashSummary inspect_crash(const ui::CrashJob& job,const core::CancellationToken& token)noexcept{
+    using P=thermion::diagnostics::DumpProfile;using C=d::CrashState;
+    if(token.cancelled())return {C::cancelled};
+    P profile;
+    switch(job.profile){
+    case ui::CrashProfile::elf32_riscv:profile=P::elf32_riscv;break;
+    case ui::CrashProfile::esp_idf_v535_crc32:profile=P::esp_idf_v535_crc32;break;
+    case ui::CrashProfile::esp_idf_v535_sha256:profile=P::esp_idf_v535_sha256;break;
+    default:return {C::unsupported};
+    }
+    auto bytes=intake::capture_crash_file(job.path,token);
+    if(!bytes){
+        if(token.cancelled()||bytes.error()==intake::Error::cancelled)return {C::cancelled};
+        if(bytes.error()==intake::Error::size)return {C::too_large};
+        return {C::unsupported};
+    }
+    const auto summary=thermion::diagnostics::summarize_crash_dump(*bytes,profile,token);
+    return token.cancelled()?d::CrashSummary{C::cancelled}:thermion::workflow::display_crash(summary);
+}
 class Worker final:public ui::Requests{
     std::optional<core::CancellationSource> source_;
     std::thread thread_;
     ui::IntakeOutcome result_{ui::IntakeOutcome::unavailable};
     std::uint64_t ticket_{};
+    bool crash_{};d::CrashSummary crash_result_{};
 public:
     Worker()=default;Worker(const Worker&)=delete;Worker& operator=(const Worker&)=delete;
     ~Worker(){cancel();if(thread_.joinable())thread_.join();}
@@ -67,19 +90,35 @@ public:
         if(active())return;
         auto source=core::CancellationSource::create();
         if(!source){(void)window.finish_import(job.ticket,ui::IntakeOutcome::unavailable);return;}
-        source_.emplace(std::move(*source));ticket_=job.ticket;
+        source_.emplace(std::move(*source));ticket_=job.ticket;crash_=false;
         try{
             thread_=std::thread([this,selection=std::move(job.selection),token=source_->token()]()noexcept{result_=inspect(selection,token);});
         }catch(...){
             source_.reset();(void)window.finish_import(ticket_,ui::IntakeOutcome::unavailable);ticket_=0;
         }
     }
+    void start(ui::Window& window,ui::CrashJob job)noexcept{
+        if(active())return;
+        auto source=core::CancellationSource::create();
+        if(!source){(void)window.finish_crash(job.ticket,{d::CrashState::unsupported});return;}
+        source_.emplace(std::move(*source));ticket_=job.ticket;crash_=true;
+        try{
+            thread_=std::thread([this,job=std::move(job),token=source_->token()]()noexcept{crash_result_=inspect_crash(job,token);});
+        }catch(...){
+            source_.reset();(void)window.finish_crash(ticket_,{d::CrashState::unsupported});ticket_=0;crash_=false;
+        }
+    }
     void complete(ui::Window& window)noexcept{
         if(!active())return;
         thread_.join(); // only after Windows reports the thread handle signalled
-        const auto outcome=source_->token().cancelled()?ui::IntakeOutcome::cancelled:result_;
-        source_.reset();const auto ticket=std::exchange(ticket_,0);
-        if(window.handle())(void)window.finish_import(ticket,outcome);
+        const bool cancelled=source_->token().cancelled();
+        const auto outcome=cancelled?ui::IntakeOutcome::cancelled:result_;
+        const auto summary=cancelled?d::CrashSummary{d::CrashState::cancelled}:crash_result_;
+        source_.reset();const auto ticket=std::exchange(ticket_,0);const bool crash=std::exchange(crash_,false);
+        if(window.handle()){
+            if(crash)(void)window.finish_crash(ticket,summary);
+            else (void)window.finish_import(ticket,outcome);
+        }
     }
 };
 int run(int show)noexcept{
@@ -104,7 +143,10 @@ int run(int show)noexcept{
         if(!window->handle()||quit)break;
         if(worker.active()&&WaitForSingleObject(worker.handle(),0)==WAIT_OBJECT_0)worker.complete(*window);
         if(!window->handle())break;
-        if(!worker.active())if(auto job=window->take_import())worker.start(*window,std::move(*job));
+        if(!worker.active()){
+            if(auto job=window->take_import())worker.start(*window,std::move(*job));
+            else if(auto diagnostic_job=window->take_crash())worker.start(*window,std::move(*diagnostic_job));
+        }
         if(!window->handle())break;
         const DWORD count=worker.active()?1u:0u;HANDLE handle=count?worker.handle():nullptr;
         const auto wait=MsgWaitForMultipleObjectsEx(count,count?&handle:nullptr,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);

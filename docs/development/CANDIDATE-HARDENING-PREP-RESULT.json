@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 dialog output admission verified. Next source preparation: wire explicit diagnostic control and joined worker, including cancellation and close handling, with typed results and package/device boundary preserved. Interactive dialog and actual producer/device compatibility remain unverified. F021 rights/provider, full source scan and formal gates remain open.",
+  "nextAction": "Verify exact public diagnostic integration in CI; review new control layout and add end-to-end hosted synthetic worker test, repin exact package identities if required.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6029,5 +6029,13 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded ZIPs independently verified locally with hashlib and zipfile.testzip. Six trial IDs and commit/EXE identities, exit/sidecar/client/physical/embedded flags, 12 ordered windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and recorded budget flags checked. Packaging receipt exact base/linked identities, five role byte totals, resource size arithmetic and non-admission flags checked. Synthetic body regeneration, local executable resource mapping, and pixel comparison were not performed in this review."
+  },
+  "pendingCrashWorkerIntegration": {
+    "scope": "M19/M20 offline public diagnostic control and joined worker",
+    "priorDesignRun": 51960176283,
+    "change": "Separate diagnostic button and explicit picker, same exclusive mailbox, typed local completion rendered separately from external frames; M20 local capture, selected parser and M17 projection; cooperative cancellation and joined thread, close settlement; clear previous result on failed selection",
+    "fixtures": "Native window request/completion/languages/close tests; existing host and parser regressions",
+    "limits": "No device authority or actual producer acceptance; native dialog interaction and actual process worker end-to-end synthetic test not yet verified. Capture errors other than size/cancel map to unsupported or review unavailable. Six-button layout requires visual review. Existing external frame rejection retained.",
+    "formalAdmission": false
   }
 }

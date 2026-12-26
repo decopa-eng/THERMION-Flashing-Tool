@@ -7,7 +7,7 @@
 #include <algorithm>
 namespace thermion::ui {
 void Mailbox::notify()noexcept{if(hwnd_&&!notification_pending_)notification_pending_=PostMessageW(hwnd_,intake_message,0,0)!=FALSE;}
-void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){status_=IntakeStatus::rejected;notify();}}
+void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();}}
 void Mailbox::allow(bool yes)noexcept{
     if(dead_||allowed_==yes)return;
     allowed_=yes;++epoch_;
@@ -18,7 +18,7 @@ void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();crash_que
 bool Mailbox::submit(std::uint64_t epoch,std::span<const std::wstring> paths)noexcept{
     if(!ready()||epoch!=epoch_)return false;
     auto s=intake::select(paths);
-    if(!s){status_=IntakeStatus::rejected;notify();return false;}
+    if(!s){status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return false;}
     if(next_==std::numeric_limits<std::uint64_t>::max())return false;
     crash_result_.reset();queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
 }

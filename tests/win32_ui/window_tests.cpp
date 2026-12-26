@@ -29,7 +29,7 @@ void name(HWND h,const wchar_t* expected){
 void next(ui::Window& window,d::Frame& f,d::Phase phase){++f.sequence;f.phase=phase;CHECK(window.ingest(f)==p::Update::accepted);}
 void layout(HWND h){
     RECT r{};CHECK(GetClientRect(h,&r));RECT previous{};
-    for(int id:{ui::mode_id,ui::language_id,ui::review_id,ui::cancel_id,ui::browse_id,ui::status_id}){
+    for(int id:{ui::mode_id,ui::language_id,ui::review_id,ui::cancel_id,ui::browse_id,ui::crash_id,ui::status_id}){
         RECT child{};HWND c=GetDlgItem(h,id);CHECK(c&&GetWindowRect(c,&child));
         MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&child),2);
         CHECK(child.left>=0&&child.top>=0&&child.right<=r.right&&child.bottom<=r.bottom&&child.right>child.left&&child.bottom>child.top);
@@ -61,6 +61,7 @@ int main(){
     click(h,ui::language_id);name(GetDlgItem(h,ui::mode_id),L"Uzman modu");
     click(h,ui::mode_id);CHECK(text(GetDlgItem(h,ui::mode_id))==L"Temel mod");
     d::Frame f{};f.operation=1;f.generation=1;f.sequence=1;CHECK(window->ingest(f)==p::Update::accepted);
+    CHECK(!IsWindowEnabled(GetDlgItem(h,ui::crash_id))&&!window->submit_crash(ui::CrashProfile::elf32_riscv,L"C:\\safe\\dump.elf"));
     CHECK(IsWindowEnabled(GetDlgItem(h,ui::browse_id)));name(GetDlgItem(h,ui::browse_id),L"Dosya seç");
     paint(h);const auto count=window->stats().paints;CHECK(window->ingest(f)==p::Update::stale&&!GetUpdateRect(h,nullptr,FALSE)&&window->stats().paints==count);
     // Cross-thread feed rejected, no UI/device operation.
@@ -117,6 +118,31 @@ int main(){
     initial.connected=d::Fact::no;initial.phase=d::Phase::passive;CHECK(offline->ingest(initial)==p::Update::rejected);
     initial.phase=d::Phase::idle;initial.crash=d::CrashSummary{d::CrashState::elf,1,1,1,4,140,0,140};
     CHECK(offline->ingest(initial)==p::Update::rejected);
+    // Typed local completion is separate from external model frames and package trust.
+    using Profile=ui::CrashProfile;using Crash=d::CrashState;
+    const auto offline_hwnd=offline->handle();
+    const d::CrashSummary diagnostic{Crash::elf,1,1,1,4,140,0,140};
+    CHECK(IsWindowEnabled(GetDlgItem(offline_hwnd,ui::crash_id)));
+    name(GetDlgItem(offline_hwnd,ui::crash_id),L"Crash dump");
+    CHECK(!offline->submit_crash(static_cast<Profile>(255),L"C:\\safe\\dump.elf"));
+    CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
+    CHECK(!offline->take_import());
+    auto diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
+    CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::crash_id))&&!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::browse_id)));
+    CHECK(!offline->finish_import(diagnostic_job->ticket,ui::IntakeOutcome::content_match));
+    CHECK(!offline->finish_crash(diagnostic_job->ticket+1,diagnostic));
+    CHECK(offline->finish_crash(diagnostic_job->ticket,diagnostic));
+    CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"Local crash dump: ELF32")!=std::wstring::npos);
+    CHECK(!IsWindowEnabled(GetDlgItem(offline_hwnd,ui::review_id)));
+    click(offline_hwnd,ui::language_id);
+    CHECK(text(GetDlgItem(offline_hwnd,ui::status_id)).find(L"Yerel çökme kaydı: ELF32")!=std::wstring::npos);
+    CHECK(offline->submit_crash(Profile::elf32_riscv,L"C:\\safe\\dump.elf"));
+    diagnostic_job=offline->take_crash();CHECK(diagnostic_job);
+    const auto cancellations=requests.cancels;
+    SendMessageW(offline_hwnd,WM_CLOSE,0,0);SendMessageW(offline_hwnd,WM_CLOSE,0,0);
+    CHECK(offline->handle()&&requests.cancels==cancellations+1);
+    CHECK(offline->finish_crash(diagnostic_job->ticket,{Crash::cancelled})&&!offline->handle());
+    std::cout<<"F044_WINDOW_LANE_PASS languages=2 wrong_completion_denials=2 close_cancel=1 no_authority=1\n";
     offline.reset();SetThreadDpiAwarenessContext(prior);CoUninitialize();
     std::cout<<"P06_01_OFFLINE_UI_PASS positive_device_denials=2\n";
 }
