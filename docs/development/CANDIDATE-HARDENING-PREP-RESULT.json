@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "a65b413fe543d875f7203303a8bb0c2f8fac587b",
+  "reviewedHead": "180d800c7131c89d4f7b13b478f8ccf4e5217178",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 structural-profile preparation verified. Actual producer/flash container and integrity contract still unqualified; no formal feature claim. Resolve remaining external acceptance conditions and investigate further only with material evidence.",
+  "nextAction": "F044 producer-specific envelope admission requires verified wire profile and local sample/configuration evidence; retain structure-only status. External clean-client, logo, security and rights conditions remain open; avoid repeated unchanged hosted runs.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -993,5 +993,37 @@
       "rolesAndScopeChecked": true
     },
     "finalFeatureAccepted": false
+  },
+  "crashEnvelopeResearch": {
+    "scope": "Public reference facts only; no producer qualification or source adaptation",
+    "references": [
+      {
+        "url": "https://docs.espressif.com/projects/esp-idf/en/v5.3.5/esp32c3/api-guides/core_dump_internals.html",
+        "fact": "ELF and legacy binary formats; layout may change with releases"
+      },
+      {
+        "url": "https://docs.espressif.com/projects/esp-idf/en/v5.3.5/esp32/api-guides/core_dump.html",
+        "fact": "Configuration selects CRC32 or SHA-256 (ELF only for SHA-256); partition sizing guidance is not a byte-level envelope schema"
+      },
+      {
+        "url": "https://github.com/espressif/esp-idf/blob/v5.3.5/components/espcoredump/include/esp_core_dump.h",
+        "fact": "Tagged public API documentation describes six 32-bit header fields including chip revision, total length including checksum, version, and trailing checksum; comments are not by themselves a verified wire profile"
+      }
+    ],
+    "requiredEvidence": [
+      "Exact producer build/version and dump configuration or a version-matched independently verified wire profile",
+      "Known checksum algorithm, coverage, storage encoding, and version discriminator",
+      "Actual qualified partition capacity and bounded sample, kept local; no public private dump",
+      "Positive and negative producer-compatible synthetic vectors, including truncation, corrupted header/payload/checksum, unsupported versions and trailing partition bytes"
+    ],
+    "decision": "Do not infer producer profile from ESP32-C3 chip or bootloader version; do not scan for ELF magic or guess checksum algorithm/offset. Existing standalone structural-only parser unchanged. No physical access or F044 admission.",
+    "status": "REFERENCE_FACTS_RECORDED_PRODUCER_PROFILE_UNQUALIFIED",
+    "archiveRecheck": {
+      "zipDigestsAndCrcPassed": 2,
+      "sampleCountsVerified": 252,
+      "privateCpuPeakAndStartupSummariesMatched": true,
+      "syntheticRolesVerified": 5,
+      "documentationDesignRun": 51908367081
+    }
   }
 }
