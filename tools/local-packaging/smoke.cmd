@@ -10,5 +10,5 @@ set /p VSROOT=<"%VSLIST%"
 if not defined VSROOT exit /b 2
 call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat"
 if errorlevel 1 exit /b 3
-pwsh -NoProfile -File "%~dp0..\..\tests\core\portable-smoke.ps1" -Exe "%RUNNER_TEMP%\thermion-synthetic-packaging\THERMION-Synthetic-Preview.exe"
+pwsh -NoProfile -File "%~dp0build-synthetic.ps1"
 exit /b %ERRORLEVEL%

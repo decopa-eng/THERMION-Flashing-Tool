@@ -24,16 +24,7 @@ jobs:
         shell: cmd
         working-directory: canonical-source
         run: call tests\core\run-repro.cmd
-      - name: Synthetic embedding and actual resource readback
-        shell: pwsh
-        working-directory: canonical-source
-        run: |
-          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
-          $out=Join-Path $env:RUNNER_TEMP 'thermion-synthetic-packaging'
-          New-Item -ItemType Directory -Path $out | Out-Null
-          python tools/local-packaging/test_synthetic_package.py (Join-Path $env:RUNNER_TEMP 'thermion-repro-build/THERMION-Offline-Preview.exe') $out
-          if ($LASTEXITCODE -ne 0) { throw 'Synthetic packaging failed' }
-      - name: Packaged preview native smoke
+      - name: Two clean synthetic link builds and readback
         shell: cmd
         working-directory: canonical-source
         run: call tools\local-packaging\smoke.cmd

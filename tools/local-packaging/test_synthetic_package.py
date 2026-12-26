@@ -39,55 +39,54 @@ class Contract(unittest.TestCase):
         print(f"P06_04_FORMAT_PASS negative_cases={len(variants)}")
 
 
-def integration(base: Path, root: Path):
+def integration(base: Path, first: Path, second: Path, root: Path):
+    ra, rb = p.inspect_linked(base, first), p.inspect_linked(base, second)
+    if ra != rb or first.read_bytes() != second.read_bytes():
+        raise AssertionError("packaging is not byte reproducible")
+    # The normal preview has no reserved resource; tampered base and
+    # non-packaged preview cannot serve as a synthetic linked result.
     with tempfile.TemporaryDirectory(prefix="thermion-synthetic-test-", dir=root) as temp:
         parent = Path(temp)
-        a, b = parent/"a", parent/"b"
-        a.mkdir(); b.mkdir()
-        name = "THERMION-Synthetic-Preview.exe"
-        out_a, out_b = a/name, b/name
-        ra, rb = p.package(base, out_a), p.package(base, out_b)
-        if ra != rb or out_a.read_bytes() != out_b.read_bytes():
-            raise AssertionError("packaging is not byte reproducible")
-        before = out_a.read_bytes()
-        try:
-            p.package(base, out_a)
-        except FileExistsError:
-            pass
-        else:
-            raise AssertionError("overwrite accepted")
-        if out_a.read_bytes() != before:
-            raise AssertionError("output changed")
         bad = parent/"bad.exe"
         raw = bytearray(base.read_bytes()); raw[100] ^= 1
         bad.write_bytes(raw)
         try:
-            p.package(bad, parent/name)
+            p.inspect_linked(bad, first)
         except ValueError:
             pass
         else:
             raise AssertionError("modified base accepted")
-        if (parent/name).exists():
-            raise AssertionError("bad output published")
-        if p.extract(out_a) != p.build_resource():
-            raise AssertionError("actual resource readback")
-        # Copy only the synthetic test EXE to a fresh runner temp folder
-        # for the existing native smoke test. Never publish the EXE.
-        target = root/name
-        with target.open("xb") as f:
-            f.write(before)
-        receipt = root/"packaging-result.json"
-        with receipt.open("x", encoding="ascii") as f:
-            json.dump(ra, f, sort_keys=True, indent=2)
-        print("P06_04_RESOURCE_PASS packages=2 roles=5 identical=1 overwrite_denied=1 modified_base_denied=1 "
-              f"exe_bytes={ra['exeBytes']} sha256={ra['exeSha256']} resource_bytes={ra['resourceBytes']}")
+        try:
+            p.inspect_linked(base, base)
+        except (OSError, ValueError):
+            pass
+        else:
+            raise AssertionError("missing resource accepted")
+        generated = parent/"generated"; generated.mkdir()
+        p.generate(generated); p.generate(generated)
+        payload = generated/"fixture.payload"
+        payload.write_bytes(b"modified")
+        try:
+            p.generate(generated)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("modified generated input accepted")
+        if payload.read_bytes() != b"modified":
+            raise AssertionError("modified input overwritten")
+    receipt = root/"packaging-result.json"
+    with receipt.open("x", encoding="ascii") as f:
+        json.dump(ra, f, sort_keys=True, indent=2)
+    print("P06_04_RESOURCE_PASS packages=2 roles=5 identical=1 modified_base_denied=1 "
+          "missing_resource_denied=1 generated_mutation_denied=1 "
+          f"exe_bytes={ra['exeBytes']} sha256={ra['exeSha256']} resource_bytes={ra['resourceBytes']}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("test_synthetic_package.py BASE_EXE TEMP_DIRECTORY")
-    base, root = map(Path, sys.argv[1:])
+    if len(sys.argv) != 5:
+        raise SystemExit("test_synthetic_package.py BASE FIRST SECOND TEMP_DIRECTORY")
+    base, first, second, root = map(Path, sys.argv[1:])
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contract))
     if not result.wasSuccessful():
         raise SystemExit(1)
-    integration(base, root)
+    integration(base, first, second, root)

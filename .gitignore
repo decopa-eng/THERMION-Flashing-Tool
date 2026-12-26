@@ -18,3 +18,8 @@
 /build/
 /dist/
 /out/
+
+# Generated synthetic resource build inputs/outputs
+*.payload
+*.res
+__pycache__/

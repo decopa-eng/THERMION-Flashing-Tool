@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import stat
 import struct
-import tempfile
 
 BASE_HASH = "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789"
 BASE_SIZE = 258560
@@ -128,9 +127,6 @@ def win_api():
         return f
     ptr = ctypes.c_void_p
     return (
-        bind("BeginUpdateResourceW", w.HANDLE, w.LPCWSTR, w.BOOL),
-        bind("UpdateResourceW", w.BOOL, w.HANDLE, ptr, ptr, w.WORD, ptr, w.DWORD),
-        bind("EndUpdateResourceW", w.BOOL, w.HANDLE, w.BOOL),
         bind("LoadLibraryExW", w.HMODULE, w.LPCWSTR, w.HANDLE, w.DWORD),
         bind("FindResourceExW", w.HRSRC, w.HMODULE, ptr, ptr, w.WORD),
         bind("SizeofResource", w.DWORD, w.HMODULE, w.HRSRC),
@@ -141,7 +137,7 @@ def win_api():
 
 
 def extract(path: Path, *, required: bool = True) -> bytes | None:
-    _, _, _, load, find, size, resource, lock, free = win_api()
+    load, find, size, resource, lock, free = win_api()
     # Datafile + image-resource only, no DLL initialization or code execution.
     h = load(str(path.resolve(strict=True)), None, 0x22)
     if not h:
@@ -166,70 +162,57 @@ def extract(path: Path, *, required: bool = True) -> bytes | None:
             raise ctypes.WinError(ctypes.get_last_error())
 
 
-def embed(path: Path, data: bytes) -> None:
-    verify_resource(data)
-    begin, update, end, *_ = win_api()
-    h = begin(str(path.resolve(strict=True)), False)
-    if not h:
-        raise ctypes.WinError(ctypes.get_last_error())
-    buffer = ctypes.create_string_buffer(data)
-    if not update(h, RESOURCE_TYPE, RESOURCE_ID, 0, buffer, len(data)):
-        err = ctypes.get_last_error()
-        end(h, True)
-        raise ctypes.WinError(err)
-    if not end(h, False):
-        raise ctypes.WinError(ctypes.get_last_error())
+def write_exact(path: Path, data: bytes) -> None:
+    if path.exists():
+        if regular_bytes(path, len(data)) != data:
+            raise ValueError("generated file identity differs; use fresh build directory")
+        return
+    with path.open("xb") as stream:
+        stream.write(data)
 
 
-def package(base: Path, destination: Path) -> dict:
+def generate(directory: Path) -> None:
+    root = directory.resolve(strict=True)
+    if any((p / ".git").exists() for p in (root, *root.parents)):
+        raise ValueError("generated resource must be outside repository")
+    payload = root / "fixture.payload"
+    path = payload.as_posix()
+    if any(c in path for c in ('"', '\r', '\n')):
+        raise ValueError("resource path")
+    write_exact(payload, build_resource())
+    # Neutral language; quote the exact generated path for the SDK compiler.
+    rc = f'LANGUAGE 0, 0\n{RESOURCE_ID} RCDATA "{path}"\n'.encode("utf-8")
+    write_exact(root / "fixture.rc", rc)
+
+
+def inspect_linked(base: Path, linked: Path) -> dict:
     original = regular_bytes(base, BASE_SIZE)
     if len(original) != BASE_SIZE or digest(original) != BASE_HASH:
         raise ValueError("exact previously tested canonical preview required")
-    before = pe_sections(original)
+    pe_sections(original)
     if extract(base, required=False) is not None:
         raise ValueError("base already has reserved resource")
-    # Caller must use a new trusted local folder outside any repository.
-    # Publish without overwriting. No upload or device/provider operation.
-    parent = destination.parent.resolve(strict=True)
-    if any((p / ".git").exists() for p in (parent, *parent.parents)):
-        raise ValueError("output inside repository")
-    if destination.name != "THERMION-Synthetic-Preview.exe":
-        raise ValueError("synthetic-only output name")
-    if destination.exists() or destination.is_symlink():
-        raise FileExistsError("output exists")
-    payload = build_resource()
-    with tempfile.TemporaryDirectory(prefix="thermion-synthetic-", dir=parent) as temp:
-        staged = Path(temp) / destination.name
-        staged.write_bytes(original)
-        embed(staged, payload)
-        output = regular_bytes(staged, EXE_CAP - 1)
-        after = pe_sections(output)
-        # Ensure the original code/data sections are unchanged, including RVA.
-        if {k:v for k,v in before.items() if k != ".rsrc"} != {k:v for k,v in after.items() if k != ".rsrc"}:
-            raise ValueError("non-resource PE sections changed")
-        recovered = extract(staged)
-        if recovered != payload:
-            raise ValueError("resource readback mismatch")
-        identities = verify_resource(recovered)
-        if regular_bytes(base, BASE_SIZE) != original:
-            raise ValueError("base changed")
-        # Windows rename fails if destination already exists. No replace.
-        os.rename(staged, destination)
+    output = regular_bytes(linked, EXE_CAP - 1)
+    sections = pe_sections(output)
+    recovered = extract(linked)
+    if recovered != build_resource():
+        raise ValueError("resource readback mismatch")
+    identities = verify_resource(recovered)
+    if regular_bytes(base, BASE_SIZE) != original:
+        raise ValueError("base changed")
     return dict(schema=1, scope="SYNTHETIC_PACKAGING_PREPARATION_ONLY",
                 baseSha256=BASE_HASH, exeSha256=digest(output), exeBytes=len(output),
-                resourceSha256=digest(payload), resourceBytes=len(payload),
-                payloadBytes=PAYLOAD_SIZE, roles=identities, nonResourceSectionsUnchanged=True,
-                vendorData=False, physicalAccess=False, runtimePackageAdmission=False,
-                brandVerified=False, finalRelease=False)
+                resourceSha256=digest(recovered), resourceBytes=len(recovered),
+                payloadBytes=PAYLOAD_SIZE, roles=identities, sections=sections,
+                linkTimeResource=True, vendorData=False, physicalAccess=False,
+                runtimePackageAdmission=False, brandVerified=False, finalRelease=False)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--generate", type=Path, required=True)
     args = parser.parse_args()
-    result = package(args.base, args.output)
-    print(json.dumps(result, sort_keys=True))
+    generate(args.generate)
 
 
 if __name__ == "__main__":

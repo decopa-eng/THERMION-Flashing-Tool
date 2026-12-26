@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.25)
 project(THERMIONFlashingTool LANGUAGES CXX)
 option(THERMION_REPRO_PREVIEW "Experimental reproducible unsigned preview build" OFF)
+option(THERMION_SYNTHETIC_RESOURCE_TEST "Test-only deterministic synthetic resource; never factory admission" OFF)
+if(THERMION_SYNTHETIC_RESOURCE_TEST AND (NOT WIN32 OR NOT MSVC OR BUILD_TESTING OR NOT THERMION_REPRO_PREVIEW))
+  message(FATAL_ERROR "Synthetic resource test requires Windows MSVC, test-disabled canonical preview")
+endif()
 # M01 is an isolated, header-only production contract target.
 # Native offline preview only; no admitted active device entry.
 add_library(thermion_core INTERFACE)
@@ -219,6 +223,23 @@ if(WIN32)
   target_compile_definitions(thermion_preview PRIVATE UNICODE _UNICODE WINVER=0x0A00 _WIN32_WINNT=0x0A00)
   set_target_properties(thermion_preview PROPERTIES CXX_EXTENSIONS OFF MSVC_RUNTIME_LIBRARY "MultiThreaded" OUTPUT_NAME "THERMION-Offline-Preview")
   target_compile_options(thermion_preview PRIVATE /W4 /WX /EHsc /utf-8)
+  if(THERMION_SYNTHETIC_RESOURCE_TEST)
+    # Compile generated, deterministic non-firmware resource with admitted SDK.
+    # No caller-provided payload path and no post-link mutation.
+    find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+    find_program(THERMION_RESOURCE_COMPILER NAMES rc.exe REQUIRED)
+    set(synthetic_dir "${CMAKE_CURRENT_BINARY_DIR}/synthetic-resource")
+    file(MAKE_DIRECTORY "${synthetic_dir}")
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/local-packaging/synthetic_package.py" --generate "${synthetic_dir}" COMMAND_ERROR_IS_FATAL ANY)
+    add_custom_command(OUTPUT "${synthetic_dir}/fixture.res"
+      COMMAND "${THERMION_RESOURCE_COMPILER}" /nologo /fo "${synthetic_dir}/fixture.res" "${synthetic_dir}/fixture.rc"
+      DEPENDS "${synthetic_dir}/fixture.rc" "${synthetic_dir}/fixture.payload"
+      VERBATIM)
+    set_source_files_properties("${synthetic_dir}/fixture.res" PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+    target_sources(thermion_preview PRIVATE "${synthetic_dir}/fixture.res")
+    set_target_properties(thermion_preview PROPERTIES OUTPUT_NAME "THERMION-Synthetic-Preview")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/local-packaging/synthetic_package.py")
+  endif()
   target_link_options(thermion_preview PRIVATE /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA /guard:cf)
   if(THERMION_REPRO_PREVIEW)
     # Scoped to the admitted MSVC linker; actual two-builder proof required.
