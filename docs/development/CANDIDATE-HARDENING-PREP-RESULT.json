@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Complete remaining exact header/notice provenance in bounded batches; owner visual review, clean client, physical and comprehensive security gates remain open. No repeated unchanged brand CI or stub admission.",
+  "nextAction": "Review exact generated header/linked-object and remaining notice evidence only if new evidence available. Owner visual review, comprehensive security, clean Windows 11 and physical gates remain open. No stub enablement or redundant unchanged CI.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -3942,6 +3942,323 @@
       "Exact installed-header-to-source byte matching not completed; batched connector limit encountered",
       "Generated header and linker provenance, complete per-file and linked object obligations remain open",
       "No product stub import, execution, release or legal clearance"
+    ],
+    "formalAdmission": false
+  },
+  "stubInstalledHeaderCorrelation": {
+    "scope": "Reference-only installed dependency SHA-256 correlation against selected public source refs. No product copy, execution or redistribution clearance.",
+    "status": "24_EXACT_MATCHES_2_GENERATED_TEMPLATE_ROUTES",
+    "priorDependencyRun": 51913630074,
+    "priorDependencyJob": 160504393059,
+    "method": "Fetched source text in bounded batches; computed SHA-256 with implementation checked against abc oracle; compared exact UTF-8 source bytes to archived toolchain inventory hash. Exact match supports file identity, not build attestation.",
+    "total": 26,
+    "exactMatches": 24,
+    "generatedUnreproduced": 2,
+    "rows": [
+      {
+        "installedPath": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stdbool.h",
+        "installedSha256": "85c7055c3c43090548b29d09a38cfd967ed1b4f23be98a7b52bde66b2122e653",
+        "sourceRepository": "espressif/gcc",
+        "sourceCommit": "6d6daccab0bf68cb3567e8fcb2ba63dca140cec7",
+        "sourcePath": "gcc/ginclude/stdbool.h",
+        "sourceBlob": "02ae68546144ab02a098a10f748338eaf9044ae2",
+        "sourceSha256": "85c7055c3c43090548b29d09a38cfd967ed1b4f23be98a7b52bde66b2122e653",
+        "byteMatch": true,
+        "noticeReview": "GPLv3-or-later with GCC Runtime Library Exception"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stddef.h",
+        "installedSha256": "472a84e536689fc48e861b2415b229742e133d09bbf1c8fd8e0fe89ab5712f04",
+        "sourceRepository": "espressif/gcc",
+        "sourceCommit": "6d6daccab0bf68cb3567e8fcb2ba63dca140cec7",
+        "sourcePath": "gcc/ginclude/stddef.h",
+        "sourceBlob": "bacf24d2425c5c956c3ae4b53d6385188b0c443a",
+        "sourceSha256": "472a84e536689fc48e861b2415b229742e133d09bbf1c8fd8e0fe89ab5712f04",
+        "byteMatch": true,
+        "noticeReview": "GPLv3-or-later with GCC Runtime Library Exception"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stdint.h",
+        "installedSha256": "64ab730bb09eba38f01a62174fb8371ef281778ac33f141a6fa4217a9b39466a",
+        "sourceRepository": "espressif/gcc",
+        "sourceCommit": "6d6daccab0bf68cb3567e8fcb2ba63dca140cec7",
+        "sourcePath": "gcc/ginclude/stdint-wrap.h",
+        "sourceBlob": "9d8eb5f786af4d61f1a04a07f9c21fd86f29f137",
+        "sourceSha256": "64ab730bb09eba38f01a62174fb8371ef281778ac33f141a6fa4217a9b39466a",
+        "byteMatch": true,
+        "noticeReview": "Wrapper: no exception declaration observed in file; do not infer standalone terms"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/_ansi.h",
+        "installedSha256": "5c6403b471ee897c9a6c12e00a58617247804eb3ee72d7baeb7c08616090dd1d",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/_ansi.h",
+        "sourceBlob": "6c7497efd949fba1d867fed9dc2be32187af48b7",
+        "sourceSha256": "5c6403b471ee897c9a6c12e00a58617247804eb3ee72d7baeb7c08616090dd1d",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/_newlib_version.h",
+        "installedSha256": "f4c14dfb59c9eb36181455ef077c4ec7a0571ed64f79947094ac1cd9a96d3fae",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/_newlib_version.hin",
+        "sourceBlob": "26c680c8fc33fac6615231a521a4bd19a82fc990",
+        "byteMatch": false,
+        "noticeReview": "Generated template identity and configuration route identified; exact generation not independently reproduced"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/alloca.h",
+        "installedSha256": "fdebd60de65105d933b55dcde1650f6c9b3cf6142c225397c5f956638208d4de",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/alloca.h",
+        "sourceBlob": "5d36318914282280b353aed457e1b1f64947b584",
+        "sourceSha256": "fdebd60de65105d933b55dcde1650f6c9b3cf6142c225397c5f956638208d4de",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/assert.h",
+        "installedSha256": "76d2c321e49e268077d5e6f14e3da71b8f1e28ced650fe3cd403261b3d09923f",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/assert.h",
+        "sourceBlob": "b9e5e9b4add36ff2cc44f3a699ba283bdd7153b1",
+        "sourceSha256": "76d2c321e49e268077d5e6f14e3da71b8f1e28ced650fe3cd403261b3d09923f",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/machine/_default_types.h",
+        "installedSha256": "5d8f9f7ead7927e4b8b7ed00172e84f2ae82ea7f5f6ba3240ff813a9236771b3",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/machine/_default_types.h",
+        "sourceBlob": "6137493be61879e470313d9588e720b1be4a3a31",
+        "sourceSha256": "5d8f9f7ead7927e4b8b7ed00172e84f2ae82ea7f5f6ba3240ff813a9236771b3",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/machine/_types.h",
+        "installedSha256": "44544ecbbc10c8aa58ca2da6d0617ffeee5af847af24515ab108c8218d6d92c8",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/machine/_types.h",
+        "sourceBlob": "17e6d51e3da29970b129f3dd61055cccf073e2f8",
+        "sourceSha256": "44544ecbbc10c8aa58ca2da6d0617ffeee5af847af24515ab108c8218d6d92c8",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/machine/ieeefp.h",
+        "installedSha256": "ec1e7f9f068ef40e2ec360681a4bbc7e2f3f1e3bb9e141a254a1f1ccdc4af195",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/machine/ieeefp.h",
+        "sourceBlob": "f99577bea1476f9a2a0abb3c6261559ed6c9d3fe",
+        "sourceSha256": "ec1e7f9f068ef40e2ec360681a4bbc7e2f3f1e3bb9e141a254a1f1ccdc4af195",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/machine/stdlib.h",
+        "installedSha256": "43552e520d412993325ba62cb496839cd03fd46b0df67149a5ccbe1b95c45fdd",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/machine/stdlib.h",
+        "sourceBlob": "fa3f3a1390da2dcef8b8722049ad3fef3857b736",
+        "sourceSha256": "43552e520d412993325ba62cb496839cd03fd46b0df67149a5ccbe1b95c45fdd",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/newlib.h",
+        "installedSha256": "c228e9a11111e074edee096c5ffd02590b4fccf1dc5bac9b6ff2bd4fcfa9e62e",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/newlib.hin",
+        "sourceBlob": "52cd500dbfe7a4e8a6d4e1f89dc90e8a1ea964d3",
+        "byteMatch": false,
+        "noticeReview": "Generated template identity and configuration route identified; exact generation not independently reproduced"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/stdint.h",
+        "installedSha256": "99fe201684856075ccd92704f63b702f6fa882b9dab61bd7a9bcce2588275861",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/stdint.h",
+        "sourceBlob": "4abdacb9f2f844159009a21c416838e2f75c7d4d",
+        "sourceSha256": "99fe201684856075ccd92704f63b702f6fa882b9dab61bd7a9bcce2588275861",
+        "byteMatch": true,
+        "noticeReview": "Ralf Corsepius: permission with notice preservation"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/stdlib.h",
+        "installedSha256": "0352eeb92f26fc71f80bb19f14cdd31d33a830b0b6d3e3c5ccb266312bf0c2b8",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/stdlib.h",
+        "sourceBlob": "0690a037737e974a843e379fc0776cb9cff88154",
+        "sourceSha256": "0352eeb92f26fc71f80bb19f14cdd31d33a830b0b6d3e3c5ccb266312bf0c2b8",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/string.h",
+        "installedSha256": "79722fe25a7d01447fee06a0b8efe7535c1b891568730ba154a139c59c068ffc",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/string.h",
+        "sourceBlob": "32199c027ae0ba4a68884f458065287058193dd2",
+        "sourceSha256": "79722fe25a7d01447fee06a0b8efe7535c1b891568730ba154a139c59c068ffc",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/strings.h",
+        "installedSha256": "743121afb2f530045eb63bcfa3fdbc4ecf555131bd1cf7ce36a268f758bb4be5",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/strings.h",
+        "sourceBlob": "f0f7ee137a851a014e14c609daf8bf6edba72840",
+        "sourceSha256": "743121afb2f530045eb63bcfa3fdbc4ecf555131bd1cf7ce36a268f758bb4be5",
+        "byteMatch": true,
+        "noticeReview": "Mike Barcroft: source and binary notice conditions"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_intsup.h",
+        "installedSha256": "1af8abe244b43a3a5b5a85f6c834aa206930b6938e8109fbec430bc140b68df5",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/_intsup.h",
+        "sourceBlob": "993121ba890b2208eb83432daf741aa0ba598d30",
+        "sourceSha256": "1af8abe244b43a3a5b5a85f6c834aa206930b6938e8109fbec430bc140b68df5",
+        "byteMatch": true,
+        "noticeReview": "Ralf Corsepius: permission with notice preservation"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_locale.h",
+        "installedSha256": "adc8e11513e5f83a0c73ac641c256815b0aa6cc8a09a43d2c97b1ee79db9f154",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/_locale.h",
+        "sourceBlob": "ce6f9955c92b7fd68c025825171a9ddda2bb4823",
+        "sourceSha256": "adc8e11513e5f83a0c73ac641c256815b0aa6cc8a09a43d2c97b1ee79db9f154",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_stdint.h",
+        "installedSha256": "49f8328943afa2a83ed4a35fcb808ed08b8c9fcb55373c786fb1b1d3a21952d7",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/_stdint.h",
+        "sourceBlob": "21a14d3ea522c1867340db20e9f488a9a439596b",
+        "sourceSha256": "49f8328943afa2a83ed4a35fcb808ed08b8c9fcb55373c786fb1b1d3a21952d7",
+        "byteMatch": true,
+        "noticeReview": "Ralf Corsepius: permission with notice preservation"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_types.h",
+        "installedSha256": "1abe39aca5104bafbde2e0219e7cdc3e96129b22ce1ef5cd58b66d8d147d3fb7",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/_types.h",
+        "sourceBlob": "d1112d5d102ca509331b9db5b27934b7cc403b32",
+        "sourceSha256": "1abe39aca5104bafbde2e0219e7cdc3e96129b22ce1ef5cd58b66d8d147d3fb7",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/cdefs.h",
+        "installedSha256": "9dcd9f554b32c40791b8f081f34c83767c61c0bc567b4a486066edda39812f3e",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/cdefs.h",
+        "sourceBlob": "d13a92a79ee1b8fdf2f2cc3c3ca7bb1c5ff413ff",
+        "sourceSha256": "9dcd9f554b32c40791b8f081f34c83767c61c0bc567b4a486066edda39812f3e",
+        "byteMatch": true,
+        "noticeReview": "BSD-3-Clause"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/config.h",
+        "installedSha256": "81b78e0c38c110ababfa02fc3e726f361c1d71d2c60c2d74ef373e330eba70f9",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/config.h",
+        "sourceBlob": "166a7b7479312c635b436302594716e14676e1d6",
+        "sourceSha256": "81b78e0c38c110ababfa02fc3e726f361c1d71d2c60c2d74ef373e330eba70f9",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/features.h",
+        "installedSha256": "37d81f420dbc2e31a8900d6a62888501d120e7978addb6942159382b21fd69b3",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/features.h",
+        "sourceBlob": "af33033e1359a82ad8efd4c2e58bb1a8cbe681d0",
+        "sourceSha256": "37d81f420dbc2e31a8900d6a62888501d120e7978addb6942159382b21fd69b3",
+        "byteMatch": true,
+        "noticeReview": "Permission notice requires entire notice preservation"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/lock.h",
+        "installedSha256": "f5cad9196ce745967fd2673e085b5c03df7887d4d11d7544aff05ff6679be6b8",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/lock.h",
+        "sourceBlob": "528904957b55447b9fa2bb567b924f07a1010170",
+        "sourceSha256": "f5cad9196ce745967fd2673e085b5c03df7887d4d11d7544aff05ff6679be6b8",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/reent.h",
+        "installedSha256": "1631214a7fb5c26f8b6ce1c1d317af9863afd8109a811dc72f9ec1afd2c0789b",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/reent.h",
+        "sourceBlob": "5ce53873a7a6e9baf0b7e8cbf0ddacf248143627",
+        "sourceSha256": "1631214a7fb5c26f8b6ce1c1d317af9863afd8109a811dc72f9ec1afd2c0789b",
+        "byteMatch": true,
+        "noticeReview": "Martin Birgmeier: file-specific permission and notice conditions"
+      },
+      {
+        "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/sys/string.h",
+        "installedSha256": "b7164ee36ccb0a08bc27c7e381ea417c97d8c3fd3157de62b75d2a6bf7a0a589",
+        "sourceRepository": "espressif/newlib-esp32",
+        "sourceCommit": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+        "sourcePath": "newlib/libc/include/sys/string.h",
+        "sourceBlob": "ceedf4be10c062b9531d9c30624b2c14e4392812",
+        "sourceSha256": "b7164ee36ccb0a08bc27c7e381ea417c97d8c3fd3157de62b75d2a6bf7a0a589",
+        "byteMatch": true,
+        "noticeReview": "No copyright marker observed; Newlib default terms apply only where no other notice applies"
+      }
+    ],
+    "generatedEvidence": {
+      "gccMakefile": "55b4cd7dbed3fa1dd5091cffe947f3e7b454fef8",
+      "newlibConfigureAc": "a4807830ed3c1326978f5327a390b56994acd421",
+      "newlibTemplates": [
+        {
+          "path": "newlib/newlib.hin",
+          "blob": "52cd500dbfe7a4e8a6d4e1f89dc90e8a1ea964d3"
+        },
+        {
+          "path": "newlib/_newlib_version.hin",
+          "blob": "26c680c8fc33fac6615231a521a4bd19a82fc990"
+        }
+      ],
+      "description": "GCC Makefile copies stdint-wrap.h to installed stdint.h; hash exact. Newlib AC_CONFIG_HEADERS generates both newlib.h and _newlib_version.h from templates and filters defines; exact outputs remain unproven."
+    },
+    "remaining": [
+      "Two generated header outputs and generated linker notice provenance",
+      "Complete terms for headers with no explicit notices, miniz and actual linked-object/LTO/ROM/runtime obligations",
+      "Redistribution decision and actual physical provider qualification"
     ],
     "formalAdmission": false
   }
