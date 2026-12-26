@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Finish exact CRC32 benchmark/package and isolated reference rebuild verification; review emitted linked-source evidence; native brand integration remains blocked pending visual/EXE evidence. No formal acceptance or source import.",
+  "nextAction": "Review remaining F021 header/generated/redistribution rights and physical provider acceptance; extend F044 separately to exact SHA256 profile if architecture-compatible; integrate exact approved logo in native preview and validate visual/EXE resources. Revalidate eventual admitted candidate; P06-01 formal gate unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,11 +418,11 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "a65b413fe543d875f7203303a8bb0c2f8fac587b",
+    "testedCommit": "10994590f35de3c6fa7e56339b5d0552772917e9",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "crashStructureRevalidation",
-    "productionSourceDelta": "M15 narrow structural-only ELF inspection; test and documentation updates",
+    "reference": "crashEnvelopeCrc32Revalidation",
+    "productionSourceDelta": "M15 bounded explicit CRC32 envelope; approved original source storage/hygiene",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -1428,7 +1428,7 @@
     ],
     "repositoryTreeIdentityVerified": true
   },
-  "pendingCrashEnvelopeCrc32": {
+  "crashEnvelopeCrc32Revalidation": {
     "scope": "Original read-only explicit ESP-IDF v5.3.5 C3 ELF CRC32 flash image profile based on exact public producer-format facts; no reference source imported",
     "plannedPositive": 3,
     "plannedDenials": 209,
@@ -1492,12 +1492,6 @@
     },
     "observedRuns": [
       {
-        "id": 51911242800,
-        "name": "Synthetic local packaging preparation",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
         "id": 51911242839,
         "name": "Architecture and workflow consistency",
         "status": "completed",
@@ -1520,10 +1514,44 @@
         "name": "Preview resource benchmark preparation",
         "status": "completed",
         "conclusion": "success"
+      },
+      {
+        "id": 51911242800,
+        "name": "Synthetic local packaging preparation",
+        "status": "completed",
+        "conclusion": "success"
       }
-    ]
+    ],
+    "status": "PASS_SCOPED_CRC32_FLASH_PROFILE_PREPARATION",
+    "performance": {
+      "run": 51911242760,
+      "job": 160496793104,
+      "samples": 126,
+      "maxIdlePrivateBytes": 17829888,
+      "peakPrivateBytes": 21168128,
+      "startupMaxMs": 174.757,
+      "largeReviewMaxMs": 127.662,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "run": 51911242800,
+      "job": 160496793395,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "roles": 5,
+      "denials": 20,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18116608,
+      "peakPrivateBytes": 21323776,
+      "startupMaxMs": 163.055,
+      "largeReviewMaxMs": 123.021,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "receiptReview": "Actual hosted logs; no fresh local archive review claimed"
   },
-  "pendingStubReferenceRebuild": {
+  "stubReferenceRebuildValidation": {
     "scope": "Public reference-only independent hosted compilation for exact C3 release comparison and source/ELF/map evidence, no device execution or product import",
     "sourceCommit": "7eb09614639193a69d17446ce15c001f9a186a2d",
     "stubLibCommit": "a42b0902a4bd19727fb5337268daa84735dcae7b",
@@ -1563,6 +1591,444 @@
     ],
     "run": 51911502712,
     "referenceJob": 160497624595,
-    "rebuildJob": 160497624825
+    "rebuildJob": 160497624825,
+    "status": "PASS_EXACT_PUBLIC_RELEASE_JSON_REBUILD",
+    "toolchainDigestVerified": true,
+    "rebuiltJsonBytes": 10652,
+    "rebuiltJsonSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+    "releaseJsonIdentityMatched": true,
+    "plugins": [
+      "spi"
+    ],
+    "elfs": [
+      {
+        "component": "stub-esp32c3",
+        "elfBytes": 119732,
+        "elfSha256": "bfff25d8816360b3a79d41a9200a4062e7c2ec902da517b26fae67363ef3ed47",
+        "mapBytes": 98925,
+        "mapSha256": "d93b5520083e88ee68c6058c72ff6de8f59b75920b6da59b2a7db4ed3519c554"
+      },
+      {
+        "component": "stub-esp32c3-spi-plugin",
+        "elfBytes": 37524,
+        "elfSha256": "8289e6e13ddee628bde6be2306dd16f37ce8eaef6fdfc1eb76d7fb8ccfa2ea05",
+        "mapBytes": 99311,
+        "mapSha256": "ba5d00c0f5e209fda3601b6f7ae2d422a81b888a6f8c602240c58d242fc5d1ba"
+      }
+    ],
+    "sections": [
+      "stub-esp32c3 [ 1] .text             PROGBITS        40380000 014000 0018aa 00  AX  0   0  4",
+      "stub-esp32c3 [ 2] .bss              NOBITS          3fc84000 001000 012d78 00  WA  0   0  4",
+      "stub-esp32c3 [ 3] .data             PROGBITS        3fc96d78 013d78 0000d8 00  WA  0   0  4",
+      "stub-esp32c3-spi-plugin [ 1] .text             PROGBITS        403818b0 0018b0 000462 00  AX  0   0  4",
+      "stub-esp32c3-spi-plugin [ 2] .bss              NOBITS          3fc96e50 000e50 00005c 00  WA  0   0  4",
+      "stub-esp32c3-spi-plugin [ 3] .data             PROGBITS        3fc96eac 000eac 000010 00   A  0   0  4"
+    ],
+    "undefinedSymbolLines": [
+      0,
+      0
+    ],
+    "mapArchiveMemberMentions": [
+      {
+        "component": "stub-esp32c3",
+        "mentions": [
+          "libcommon.a(aes_xts.c.obj)",
+          "libcommon.a(cache.c.obj)",
+          "libcommon.a(clock.c.obj)",
+          "libcommon.a(flash.c.obj)",
+          "libcommon.a(flash_4byte.c.obj)",
+          "libcommon.a(md5.c.obj)",
+          "libcommon.a(mem_utils.c.obj)",
+          "libcommon.a(mmu.c.obj)",
+          "libcommon.a(nand.c.obj)",
+          "libcommon.a(sdio.c.obj)",
+          "libcommon.a(security.c.obj)",
+          "libcommon.a(sha256.c.obj)",
+          "libcommon.a(slave_spi.c.obj)",
+          "libcommon.a(uart.c.obj)",
+          "libcommon.a(usb_otg.c.obj)",
+          "libcommon.a(usb_serial_jtag.c.obj)",
+          "libesp-stub-lib.a(cache.c.obj)",
+          "libesp-stub-lib.a(clock.c.obj)",
+          "libesp-stub-lib.a(flash.c.obj)",
+          "libesp-stub-lib.a(md5.c.obj)",
+          "libesp-stub-lib.a(mem_utils.c.obj)",
+          "libesp-stub-lib.a(mmu.c.obj)",
+          "libesp-stub-lib.a(rom_wrappers.c.obj)",
+          "libesp-stub-lib.a(sdio.c.obj)",
+          "libesp-stub-lib.a(security.c.obj)",
+          "libesp-stub-lib.a(sha256.c.obj)",
+          "libesp-stub-lib.a(slave_spi.c.obj)",
+          "libesp-stub-lib.a(uart.c.obj)",
+          "libesp-stub-lib.a(usb_otg.c.obj)",
+          "libesp-stub-lib.a(usb_serial_jtag.c.obj)",
+          "libesp32c3.a(cache.c.obj)",
+          "libesp32c3.a(clock.c.obj)",
+          "libesp32c3.a(flash.c.obj)",
+          "libesp32c3.a(mmu.c.obj)",
+          "libesp32c3.a(security.c.obj)",
+          "libesp32c3.a(slave_spi.c.obj)",
+          "libesp32c3.a(uart.c.obj)",
+          "libesp32c3.a(usb_serial_jtag.c.obj)"
+        ]
+      },
+      {
+        "component": "stub-esp32c3-spi-plugin",
+        "mentions": [
+          "libcommon.a(aes_xts.c.obj)",
+          "libcommon.a(cache.c.obj)",
+          "libcommon.a(clock.c.obj)",
+          "libcommon.a(flash.c.obj)",
+          "libcommon.a(flash_4byte.c.obj)",
+          "libcommon.a(md5.c.obj)",
+          "libcommon.a(mem_utils.c.obj)",
+          "libcommon.a(mmu.c.obj)",
+          "libcommon.a(nand.c.obj)",
+          "libcommon.a(sdio.c.obj)",
+          "libcommon.a(security.c.obj)",
+          "libcommon.a(sha256.c.obj)",
+          "libcommon.a(slave_spi.c.obj)",
+          "libcommon.a(uart.c.obj)",
+          "libcommon.a(usb_otg.c.obj)",
+          "libcommon.a(usb_serial_jtag.c.obj)",
+          "libesp-stub-lib.a(cache.c.obj)",
+          "libesp-stub-lib.a(clock.c.obj)",
+          "libesp-stub-lib.a(flash.c.obj)",
+          "libesp-stub-lib.a(md5.c.obj)",
+          "libesp-stub-lib.a(mem_utils.c.obj)",
+          "libesp-stub-lib.a(mmu.c.obj)",
+          "libesp-stub-lib.a(rom_wrappers.c.obj)",
+          "libesp-stub-lib.a(sdio.c.obj)",
+          "libesp-stub-lib.a(security.c.obj)",
+          "libesp-stub-lib.a(sha256.c.obj)",
+          "libesp-stub-lib.a(slave_spi.c.obj)",
+          "libesp-stub-lib.a(uart.c.obj)",
+          "libesp-stub-lib.a(usb_otg.c.obj)",
+          "libesp-stub-lib.a(usb_serial_jtag.c.obj)",
+          "libesp32c3.a(cache.c.obj)",
+          "libesp32c3.a(clock.c.obj)",
+          "libesp32c3.a(flash.c.obj)",
+          "libesp32c3.a(mmu.c.obj)",
+          "libesp32c3.a(security.c.obj)",
+          "libesp32c3.a(slave_spi.c.obj)",
+          "libesp32c3.a(uart.c.obj)",
+          "libesp32c3.a(usb_serial_jtag.c.obj)"
+        ]
+      }
+    ],
+    "compiledSourceNoticeInventory": [
+      {
+        "path": "esp-stub-lib/src/cache.c",
+        "sha256": "695765e36e75c17dbf3dbda61c41210b4eb32d50e00e0692aacc66b6c7b2fd7e",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/clock.c",
+        "sha256": "9d07c32e3fba948f753b67f9fc34c669daf2696b1e3af23a1737c33faea7661e",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/flash.c",
+        "sha256": "7eb03e342041525a764f4f467d149c45aff2e8d2a65be41f525a752f105da5eb",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/md5.c",
+        "sha256": "ee354a99be9f64f44d76de0fa7569b20fefa9e0ee9d9d7b5533c3d0696888876",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/mem_utils.c",
+        "sha256": "a608db603aef36be90a85c5aa6c70ac2119b7519187ce0c1de5a20d301d2af10",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/mmu.c",
+        "sha256": "d97dd4181174669722d45292daff58bf1e1318ec96d123578ebb788e7b84b867",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/rom_wrappers.c",
+        "sha256": "46c754d075faceef0096b6536e181c1d006b1d0f1c56a72ed414c3c713f06e8b",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/sdio.c",
+        "sha256": "11ec1dceaa3fcc6fefcd7d60a6c7e1f3ebb3493019f6a68c0a09bce4e3f2ed2d",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/security.c",
+        "sha256": "de3cd3046ca30f76a3d1b67b445a7e7944e56dc90d58da65f23cef8cfa161476",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/sha256.c",
+        "sha256": "48603aee776a2beba92af41ea4476f81f41e1e65b6a1c9f781b125c4e6a10821",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/slave_spi.c",
+        "sha256": "e78f93130598e794f891f21b81ddbfb61ff29234cd452b15968201a962f2be0b",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/aes_xts.c",
+        "sha256": "e110e816307a470b883b39ed6ea55209d6c000d18f91b11a652378bedad38f30",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/cache.c",
+        "sha256": "3ebc478ff64391731dbf0518425f6b82fe11326381acddf1afcaa6b29a5dca18",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/clock.c",
+        "sha256": "26faefccd0920355a5108451cfb7adabbb36842cc381627272ac5efd3d702f29",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/flash.c",
+        "sha256": "5a1232d85df1917722895157c26905333dafac23960abfa0da3711f007cb0dc8",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/flash_4byte.c",
+        "sha256": "fec59090b7694d84a83d365b071350654381f5a6549f813a414af9ee331d498d",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/md5.c",
+        "sha256": "ea837adbe08c6d5a229b01a2cc16ca4f58a0fafa4a3167880a1fc64366f61d61",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/mem_utils.c",
+        "sha256": "16c013661f9f6a0b2e24b0dd774b69edce52154ff4dc8c295439d6365f81ff71",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/mmu.c",
+        "sha256": "ed01842d2e0460c86ff058dca57004d63c8a9f92225ea989a5f465ba909734a4",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/nand.c",
+        "sha256": "88eeb48e70032fb5a25cc3db2c5a412debb8292ba4a497497145ebbf30b83f3e",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/sdio.c",
+        "sha256": "8eda3fcc4d6fcaabb2eff08afba8ec4d69fb17e037842dbba7caa9083c229685",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/security.c",
+        "sha256": "d6e1a8fbcd744ac07926fa2b5f69f69eff9e5baf019a9bb99ee721588ccb2be7",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/sha256.c",
+        "sha256": "aa3ec8092eba40eeb36545ee2a729352c9762cbcd593d825bf880d76ae87241c",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/slave_spi.c",
+        "sha256": "e27782b0cd61825ca1853f57fb89c4ce01401653fff84340d8aead6f792550e3",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/uart.c",
+        "sha256": "e1514b78904ccc6b569474ebeafe0b2cd439f75a442ec0eeaae195ba534825d4",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/usb_otg.c",
+        "sha256": "d172bd73f23dde2bec0d988b42a6cfdf0864bb0a72dc1e29ff1faea561bc8661",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/common/src/usb_serial_jtag.c",
+        "sha256": "16b0700f194553ba304dd8999957805f9bd004d1d625bd052635f86aebaeb388",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/cache.c",
+        "sha256": "7ac5c2e36a11e8071d07bbbf0a9c360e2ac8bf9ae8e7d2b978ae0c05ce700b6b",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/clock.c",
+        "sha256": "e934a2127ad694e52cb7c0e8956fa4443c5b8ef392d0c1f06a8c1b1f9a320fb1",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/flash.c",
+        "sha256": "6de35da6ce10e1a091157d54448d00a38c819aedfb232edf16ef822a7202762d",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/mmu.c",
+        "sha256": "54c3e5249dc5a1a592cfa4bf2bb951f3e2326a7ae329f838bb09f88a7247cd43",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/security.c",
+        "sha256": "a6bdc1f433b256e8280d4d4cbdff01db75f3180d8954378d19ea222d5c0d42d7",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/slave_spi.c",
+        "sha256": "ca8b93b344d15198e0aaeb6b087c6bd93350255400fee65d50c3c2bfe49b55ea",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/uart.c",
+        "sha256": "fefb2c5f9441b3d4efe081b265a426d521f93e934d7afd84179fc45911e172cb",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/target/esp32c3/src/usb_serial_jtag.c",
+        "sha256": "2b610ca83f2936b3fd08c2f5e8c1d0fc0a28c403f3db1ae9a88ff9ec716de83f",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/uart.c",
+        "sha256": "9eec1604be252d4ae32458d995b2c76f6da2f4533d5f1f31a80832f33b895ff9",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/usb_otg.c",
+        "sha256": "bff3ea0a1730c3e5316096c8591b64dc054c041a3566a2edaca7ead17d5d9bf3",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "esp-stub-lib/src/usb_serial_jtag.c",
+        "sha256": "b451964238e7bcf98283abf9923a405c725760402f3e532c0eb2bfcd1f54e286",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/command_handler.c",
+        "sha256": "38c5e83d865e7487313d6286e99f7f11df4df855cd910e71afa5926eec04331d",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/frame_buffer.c",
+        "sha256": "171010756358c2fb198dccbb990374aaa0125ed8f1fe9a2212bb358fb3d8aeb2",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/main.c",
+        "sha256": "455dad40895e74bb8682ad8411d7dcfe14fce2ffdd974c9be04583851c460134",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/slip.c",
+        "sha256": "709db12cfa24ce0eac1ce9348072808812c6db9ef27658b33054dd52723d1398",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/spi_transport_plugin.c",
+        "sha256": "fa0bca77bfba1c6613280e0eba0d0091f9279ad7d067f9b1b55a5939df7bb413",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "path": "src/transport.c",
+        "sha256": "1bf1ffe490c7a5e731a280e354950e1d007cf5f64d66fd6ed8dc836895bbefa9",
+        "declared": [
+          "Apache-2.0 OR MIT"
+        ]
+      }
+    ],
+    "compiledSources": 44,
+    "dualLicensedSourceNotices": 44,
+    "compilerRuntimeArchiveMentionsAbsent": true,
+    "limits": "Independently reproduced JSON bytes from pinned upstream source in separate hosted job, not independent reviewer or attestation for original published ELF. Map mentions include discarded/LTO inputs; not complete final-object inventory. Header/generated/ROM/runtime/redistribution terms and physical capability still require qualification. No target payload or ELF committed, uploaded or executed."
   }
 }
