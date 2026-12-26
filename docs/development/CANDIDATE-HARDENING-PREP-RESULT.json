@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "75433ec67d910af18c18d870651f8210eb96fad6",
+  "reviewedHead": "a1402d9da3a93b66e345068dee9585db9e2aa0f7",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,8 +244,8 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_LIVE_CI",
-  "nextAction": "Validate six direct executor read false-count denial fixtures on exact hosted test commit; no production or formal ledger change.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_LIVE_CI_AND_EXECUTOR_FIXTURES",
+  "nextAction": "No known material defect from targeted executor readback review. Stop unchanged test reruns; resolve external clean-client, exact logo, full security and rights evidence before formal admission. Revalidate exact eventual candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -799,7 +799,7 @@
     "status": "PASS_LIVE_MIXED_ATTEMPT_CI",
     "limitations": "Actual mixed attempt selected A1/B2 in same run, all three artifact digests verified by pinned action. Prior intermittent Status timeout root cause remains unknown. No formal admission, production change or actual client/physical operation."
   },
-  "pendingExecutorReadFixture": {
+  "executorReadFixtureRevalidation": {
     "scope": "M14 synthetic test-only direct read false-count coverage",
     "plannedDenials": 6,
     "stages": [
@@ -809,6 +809,64 @@
     ],
     "productionSourceChanged": false,
     "formalAdmission": false,
-    "exactHostRevalidationRequired": true
+    "exactHostRevalidationRequired": false,
+    "status": "PASS_SCOPED_SYNTHETIC_EXECUTOR_READ_FAULTS",
+    "testedCommit": "a1402d9da3a93b66e345068dee9585db9e2aa0f7",
+    "workflows": [
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51907030422,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Host foundation and recovery",
+        "run": 51907030444,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "hostRevalidation": {
+      "run": 51907030444,
+      "windows": {
+        "job": 160483376392,
+        "passed": 24
+      },
+      "linux": {
+        "job": 160483376104,
+        "passed": 22
+      },
+      "sanitizer": {
+        "job": 160483376469,
+        "passed": 22
+      },
+      "failed": 0,
+      "executorReadDenialsPerEnvironment": 6,
+      "executorReadDenialExecutions": 18,
+      "executorFaultBoundariesPerEnvironment": 29,
+      "backupFalseAckDenialsPerEnvironment": 8,
+      "journalFalseAckDenialsPerEnvironment": 10,
+      "hygieneAssertions": 47,
+      "normalPreview": {
+        "bytes": 258560,
+        "sha256": "3b3a8c5a0440bcf6ae801c330e68be46cfe7c6d854920953b6947cdf72a5a04f",
+        "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+        "smokePassed": true
+      }
+    },
+    "scopeReview": {
+      "changedFiles": [
+        "PROJECT-STATE.md",
+        "docs/development/CANDIDATE-HARDENING-PREP-RESULT.json",
+        "docs/development/CANDIDATE-HARDENING-PREP.md",
+        "docs/development/EXECUTOR-V1.md",
+        "tests/flash_executor/executor_tests.cpp",
+        "tests/verification_harness/executor_fixture.hpp"
+      ],
+      "productionSourceChanged": false,
+      "workflowYamlChanged": false,
+      "formalLedgerChanged": false
+    },
+    "limits": "Trusted serialized synthetic adapter only; no actual device, clean client, independent review, comprehensive security or formal admission. Prior benchmark, packaging and reproducibility receipts retain their original exact commit identities."
   }
 }
