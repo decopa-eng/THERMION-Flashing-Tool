@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify full-brand corrected packaging and targeted stub compiler-dependency inventory, preserve prior failures. No admission until actual results.",
+  "nextAction": "Finish corrected full-brand resource performance and synthetic packaging CI; review actual GCC/Newlib/miniz/generated notices from exact dependency inventory. Owner visual and external qualification remain open. No stub admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -2294,6 +2294,36 @@
       "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
       "eachPortableHostPassed": true,
       "compareStatus": "success"
+    },
+    "hostEvidence": {
+      "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
+      "jobs": [
+        160503690558,
+        160503690194,
+        160503690450
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "brandDraw": {
+        "software": 5,
+        "auto": 1,
+        "highContrastSuppression": 1
+      },
+      "iconImages": 4,
+      "fullResourceBytes": 65536,
+      "fullResourceSha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
+      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "normalPeSha256": "72c7b5e88b733a75bd8a74a483fca33630d2b26c5d37038e4cc6b5532e01858a",
+      "canonical": {
+        "run": 51913412271,
+        "compareJob": 160504047038,
+        "bytes": 344576,
+        "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+        "inputs": 66
+      }
     }
   },
   "pendingBrandPackagingPinCorrection": {
@@ -2314,13 +2344,1501 @@
       ]
     },
     "preserved": "No caller-controlled pin, no broadening size cap, existing modified-base/resource denials remain. Require exact brand-resource audit in canonical and both synthetic images.",
-    "status": "PENDING_FRESH_CI"
+    "status": "PENDING_FRESH_CI",
+    "observedRuns": [
+      {
+        "id": 51913412225,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412199,
+        "name": "Synthetic local packaging preparation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51913412271,
+        "name": "Reproducible preview preparation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412279,
+        "name": "Host foundation and recovery",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412195,
+        "name": "Preview resource benchmark preparation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
   },
-  "pendingStubDependencyNoticeReview": {
+  "stubDependencyNoticeValidation": {
     "scope": "Actual Ninja compiler dependency records and generated linker scripts of exact reference-only build; no new product dependency",
     "priorExactReleaseSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
     "checks": "Counted VALID deps records, bounded per-record and total inventory, only resolved public source/generated/pinned toolchain roots, SHA256, SPDX and copyright-marker metadata, explicit compiled-source coverage and generated linker count",
     "limits": "No raw header/payload export, no legal conclusion, no complete link/LTO or runtime proof. No physical access. CI pending.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_BOUNDED_ACTUAL_REFERENCE_DEPENDENCY_INVENTORY",
+    "testedCommit": "e92352d07e8c3b0472c97a6332ea378396a7e214",
+    "run": 51913630074,
+    "job": 160504393059,
+    "summary": {
+      "compiledSourcesNotInDeps": [],
+      "files": 135,
+      "generatedLinkerScripts": 1,
+      "records": 44,
+      "scopes": {
+        "generated": 1,
+        "source": 108,
+        "toolchain": 26
+      }
+    },
+    "inventory": [
+      {
+        "bytes": 497,
+        "generatedLinker": true,
+        "noticeMarker": false,
+        "path": "spi_plugin_addrs.ld",
+        "scope": "generated",
+        "sha256": "85394f761c933128c97dd58da18af227113e1db6c452a2e6663ecf5531f164bd",
+        "spdx": []
+      },
+      {
+        "bytes": 1556,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/bit_utils.h",
+        "scope": "source",
+        "sha256": "63c69c1956c3ebc02926309a7f18fef47fab984eb2d61a733025bbc14461d4c8",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3287,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/cache.h",
+        "scope": "source",
+        "sha256": "a630b1129caf58858e23d7dd423e398229105a411c3d7ba64a064a056738335f",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1058,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/clock.h",
+        "scope": "source",
+        "sha256": "043e5ca5d55266f79446837931a08f184f3f65940766fd2e67e7deeda11abbf7",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1308,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/err.h",
+        "scope": "source",
+        "sha256": "e4888894e7286f939e5826c42a3671cf812b5099bb75a50acfa9ccdf6fff7389",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 6514,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/flash.h",
+        "scope": "source",
+        "sha256": "58103ba28d1fc70d5a1297d9ced41072129b4c04790a1eb9746d9932cfce24fe",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3938,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/log.h",
+        "scope": "source",
+        "sha256": "6f85eb3aa75897381b703a5f2d0209408c9639081760d4190479de424ad463fa",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 897,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/md5.h",
+        "scope": "source",
+        "sha256": "c6be12e478843cc4a3d62142ac0b03ec709cab2b9b368b042da917dd1b016875",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1612,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/mem_utils.h",
+        "scope": "source",
+        "sha256": "d3c4006b219d844f0e968a5ae1de9b9121dda29f1db8571643300124e8cfd681",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 69455,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/miniz.h",
+        "scope": "source",
+        "sha256": "6d2c421be8f4c8ae266c09695a36b3e24aac835484c3925cd2250dda3d2cf5f6",
+        "spdx": []
+      },
+      {
+        "bytes": 749,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/rom_wrappers.h",
+        "scope": "source",
+        "sha256": "f818211ff573dc516b287a0b035dd9ce96ef085d7fa9898b9f745308314914bf",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2206,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/sdio.h",
+        "scope": "source",
+        "sha256": "f5b25dc8e6d8a277a9f57d17ab11bd23e3ee282aa6d9b54653b3d62d8d466a1b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1254,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/security.h",
+        "scope": "source",
+        "sha256": "b65567023292f361a7da3bda2c7d8fe7c4947414396d70e7f41ef203f0535030",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2683,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/slave_spi.h",
+        "scope": "source",
+        "sha256": "64ff241223f78bf95a8672148aaf6e42949f314c7e832d83b821c8584f632f1e",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 5754,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/soc_utils.h",
+        "scope": "source",
+        "sha256": "141d393b205387923dfdfe9f3034f76e92291cf4ad8b07276822af29984e5578",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 4783,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/uart.h",
+        "scope": "source",
+        "sha256": "a3cd7a6c32de85353272a472727a241a7ff8115a74850106f209699defd562c0",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2117,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/usb_otg.h",
+        "scope": "source",
+        "sha256": "4ea77564d022f0ee5ec54401dfbd4b69222015065f931cd53d04731d74251155",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2101,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/include/esp-stub-lib/usb_serial_jtag.h",
+        "scope": "source",
+        "sha256": "df978563c4bdfe4f97bebb9bdafd516f02b35d412ac1a57e63973e658ad8b90e",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1144,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/cache.c",
+        "scope": "source",
+        "sha256": "695765e36e75c17dbf3dbda61c41210b4eb32d50e00e0692aacc66b6c7b2fd7e",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 610,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/clock.c",
+        "scope": "source",
+        "sha256": "9d07c32e3fba948f753b67f9fc34c669daf2696b1e3af23a1737c33faea7661e",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 10271,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/flash.c",
+        "scope": "source",
+        "sha256": "7eb03e342041525a764f4f467d149c45aff2e8d2a65be41f525a752f105da5eb",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 459,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/md5.c",
+        "scope": "source",
+        "sha256": "ee354a99be9f64f44d76de0fa7569b20fefa9e0ee9d9d7b5533c3d0696888876",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 974,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/mem_utils.c",
+        "scope": "source",
+        "sha256": "a608db603aef36be90a85c5aa6c70ac2119b7519187ce0c1de5a20d301d2af10",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 5798,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/mmu.c",
+        "scope": "source",
+        "sha256": "d97dd4181174669722d45292daff58bf1e1318ec96d123578ebb788e7b84b867",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 482,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/rom_wrappers.c",
+        "scope": "source",
+        "sha256": "46c754d075faceef0096b6536e181c1d006b1d0f1c56a72ed414c3c713f06e8b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1491,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/sdio.c",
+        "scope": "source",
+        "sha256": "11ec1dceaa3fcc6fefcd7d60a6c7e1f3ebb3493019f6a68c0a09bce4e3f2ed2d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 605,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/security.c",
+        "scope": "source",
+        "sha256": "de3cd3046ca30f76a3d1b67b445a7e7944e56dc90d58da65f23cef8cfa161476",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 445,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/sha256.c",
+        "scope": "source",
+        "sha256": "48603aee776a2beba92af41ea4476f81f41e1e65b6a1c9f781b125c4e6a10821",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1829,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/slave_spi.c",
+        "scope": "source",
+        "sha256": "e78f93130598e794f891f21b81ddbfb61ff29234cd452b15968201a962f2be0b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1898,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/private/flash_commands.h",
+        "scope": "source",
+        "sha256": "2c78b9c493c58fc0ba50bd818a51bb6df1ce2cbeb075139d327228342fc7c424",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2032,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/private/helpers.h",
+        "scope": "source",
+        "sha256": "e719b44113d8378340b115fa874b68dfb810b6cd08a86fe4df2fb3369c2b2ca9",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 4306,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/private/rom_flash.h",
+        "scope": "source",
+        "sha256": "d202354e2818d820e35dc30471d6ecbb9e8c965176aad9fe16bd8c9f4a230dcb",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 730,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/private/rom_flash_config.h",
+        "scope": "source",
+        "sha256": "faa13486362c5f1876e67d295fe87b82d2854626db762053293a6f7de32476d1",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2047,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/private/spi_slave_protocol.h",
+        "scope": "source",
+        "sha256": "8cc0674bb668916a3efbfcfe7df8c4db2792c736119684ca6e655e797de38a7d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2018,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/aes_xts.h",
+        "scope": "source",
+        "sha256": "d8efb712a166d9f3f4b4417b8fed4da709e02929101d66196e2a0114ea023c74",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2212,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/cache.h",
+        "scope": "source",
+        "sha256": "c9a82e275af6bb284c9899b7e7e2cb70b48d8bcb6e5d573d42fc8219ca2ab169",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1220,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/clock.h",
+        "scope": "source",
+        "sha256": "edb0305e137a774568d444ea12c6b3ae5f5ecb6107ed88e55f2e026df46fe7a7",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 9678,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/flash.h",
+        "scope": "source",
+        "sha256": "18d233d5a0640610a3b670b72d5ab017fbef99525ca6a949e48a235fe5d38f7d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2723,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/flash_4byte.h",
+        "scope": "source",
+        "sha256": "175a9f6acd1e293a3295d48ddd51aa15b67a9f08c1969f0f4d6258a50c8f5c7b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 811,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/md5.h",
+        "scope": "source",
+        "sha256": "7a6cfae3fa87018aff34834ac79e9dedd6b93e89c09cafb8c6f34bf384849b55",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 570,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/mem_utils.h",
+        "scope": "source",
+        "sha256": "579471abb519b3e16fb7362693cb56ca2ec41acd60ff042ad02dd6f525bce040",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2667,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/mmu.h",
+        "scope": "source",
+        "sha256": "115e2bc76cd4820be04908d0a1431d6979c90f32209c3dbc96fc3d9811925508",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 5878,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/nand.h",
+        "scope": "source",
+        "sha256": "ae5da6d46d96444a9d0b5c4a4febdf607725d6ff45a4534313c7b101cfca1910",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 521,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/sdio.h",
+        "scope": "source",
+        "sha256": "a91dea5b1bc1ce2c4716ed98d5a0513f43ec2dbb9ed3c2c6775551094cab4b2f",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1167,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/security.h",
+        "scope": "source",
+        "sha256": "66d78e8239f5824cac7e926418b8c076a4bed6f2c34eccaa49fd51f679140574",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 857,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/sha256.h",
+        "scope": "source",
+        "sha256": "224a28880af2735d7fc243ce1727b5109fa6cd50347e92e78c88fff94a2dbb98",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 543,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/slave_spi.h",
+        "scope": "source",
+        "sha256": "589b47a590e50dc0e5bb53c1a43edce1f18380b13d1c15ccfb9f8efbdbdadeb8",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1672,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/uart.h",
+        "scope": "source",
+        "sha256": "52794a75c1d4aba6b78767221a509e516d98ade48ae1ffb089c039c1cf476081",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 819,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/usb_otg.h",
+        "scope": "source",
+        "sha256": "311d5f4c6cc7786c5a4f9b68134e43243c8a34ecd0e288ad15f243cb12412da0",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 537,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/base/include/target/usb_serial_jtag.h",
+        "scope": "source",
+        "sha256": "d79ee987cce3ad60b4e22941ffa7bf48fe107c2d509990b192d47bc10736fe40",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 945,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/aes_xts.c",
+        "scope": "source",
+        "sha256": "e110e816307a470b883b39ed6ea55209d6c000d18f91b11a652378bedad38f30",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1139,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/cache.c",
+        "scope": "source",
+        "sha256": "3ebc478ff64391731dbf0518425f6b82fe11326381acddf1afcaa6b29a5dca18",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1376,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/clock.c",
+        "scope": "source",
+        "sha256": "26faefccd0920355a5108451cfb7adabbb36842cc381627272ac5efd3d702f29",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 7507,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/flash.c",
+        "scope": "source",
+        "sha256": "5a1232d85df1917722895157c26905333dafac23960abfa0da3711f007cb0dc8",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 11656,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/flash_4byte.c",
+        "scope": "source",
+        "sha256": "fec59090b7694d84a83d365b071350654381f5a6549f813a414af9ee331d498d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 625,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/md5.c",
+        "scope": "source",
+        "sha256": "ea837adbe08c6d5a229b01a2cc16ca4f58a0fafa4a3167880a1fc64366f61d61",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1602,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/mem_utils.c",
+        "scope": "source",
+        "sha256": "16c013661f9f6a0b2e24b0dd774b69edce52154ff4dc8c295439d6365f81ff71",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1171,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/mmu.c",
+        "scope": "source",
+        "sha256": "ed01842d2e0460c86ff058dca57004d63c8a9f92225ea989a5f465ba909734a4",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1838,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/nand.c",
+        "scope": "source",
+        "sha256": "88eeb48e70032fb5a25cc3db2c5a412debb8292ba4a497497145ebbf30b83f3e",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 819,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/sdio.c",
+        "scope": "source",
+        "sha256": "8eda3fcc4d6fcaabb2eff08afba8ec4d69fb17e037842dbba7caa9083c229685",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1165,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/security.c",
+        "scope": "source",
+        "sha256": "d6e1a8fbcd744ac07926fa2b5f69f69eff9e5baf019a9bb99ee721588ccb2be7",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2487,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/sha256.c",
+        "scope": "source",
+        "sha256": "aa3ec8092eba40eeb36545ee2a729352c9762cbcd593d825bf880d76ae87241c",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 861,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/slave_spi.c",
+        "scope": "source",
+        "sha256": "e27782b0cd61825ca1853f57fb89c4ce01401653fff84340d8aead6f792550e3",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2167,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/uart.c",
+        "scope": "source",
+        "sha256": "e1514b78904ccc6b569474ebeafe0b2cd439f75a442ec0eeaae195ba534825d4",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 558,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/usb_otg.c",
+        "scope": "source",
+        "sha256": "d172bd73f23dde2bec0d988b42a6cfdf0864bb0a72dc1e29ff1faea561bc8661",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 481,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/common/src/usb_serial_jtag.c",
+        "scope": "source",
+        "sha256": "16b0700f194553ba304dd8999957805f9bd004d1d625bd052635f86aebaeb388",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3408,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/esp_rom_caps.h",
+        "scope": "source",
+        "sha256": "4a334ba6c025ef9880edbc9d90cb11a251adb7ed5735fd516a21c4d5a59d7ae9",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1191,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/efuse_reg.h",
+        "scope": "source",
+        "sha256": "33feafb0be9c12aa8ae3c8b7ec2f4e66b238d4856aa44e2c258fc9a0783f1246",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 243,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/ext_mem_defs.h",
+        "scope": "source",
+        "sha256": "191cf26353e7955e5f640269e6a5d385286c6393c8e82f93cb43145ab002fed1",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 673,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/ext_mem_reg.h",
+        "scope": "source",
+        "sha256": "07a6f3ae1874db2832bfdf7d5eab36eef6fb606beb70d57fc1799e8b66ddba9b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1246,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/gdma_reg.h",
+        "scope": "source",
+        "sha256": "b8a4ff2d3aa9f46c8d6300da7ec42261b7c97ca07e797d1069e5aa586e81f5f2",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 47509,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/interrupt_core0_reg.h",
+        "scope": "source",
+        "sha256": "22884286efea88dd517f75435cf3501029d90c108a555c78c058c199c21a1895",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 11356,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/io_mux_reg.h",
+        "scope": "source",
+        "sha256": "88e212058b6679038b127e0f1bcdaad2b7e206b20e90660365002a2bf6947b36",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2798,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/reg_base.h",
+        "scope": "source",
+        "sha256": "0db56c2820e524ad020a2c9faecbb4b3714c726688a51cd88f8974ea55dacfb6",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 456,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/regi2c_dig_reg.h",
+        "scope": "source",
+        "sha256": "1442e4d412881635b3496444efa6357536205d18942e38e318999b89202be4e6",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 124284,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/rtc_cntl_reg.h",
+        "scope": "source",
+        "sha256": "c838ce8266cebd80fa584fd5129425dbff12d4fbccbed5e851620a03c0bcdb15",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2297,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/soc.h",
+        "scope": "source",
+        "sha256": "4a0aea8c1bfc404d40e3e65a3162bf4b9f3c5f1a223acb48793799984cac9221",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 514,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/soc_caps.h",
+        "scope": "source",
+        "sha256": "521e1c964ac3f4cc6d2a7cc4c1d0569cf056c808e2aed0eb18f40f566b1fd436",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 163,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/spi_mem_compat.h",
+        "scope": "source",
+        "sha256": "0ec0694da62bb03452fb9d23dc6c08894820d0e14f07c3cb08194685600c5db0",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 62029,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/spi_mem_reg.h",
+        "scope": "source",
+        "sha256": "fb6f8d0907c3dfd36406dc73740afe84234ad8d549f7de7319d745f9fe0aeccd",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 84754,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/spi_reg.h",
+        "scope": "source",
+        "sha256": "c8dbe9539324183de076924c65b8388fd140e13aca39e124b4c9dd9d77dc9729",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 42284,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/system_reg.h",
+        "scope": "source",
+        "sha256": "352ed5bc9dc72b1255011b8c21922d1661409fa8306f5fdbff7c0050bff0aeab",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 59053,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/uart_reg.h",
+        "scope": "source",
+        "sha256": "62c9c7802a4404fa7cc1b0abba887c15e71bdb870996fe55773100e38ed5bc8d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 47134,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/include/soc/usb_serial_jtag_reg.h",
+        "scope": "source",
+        "sha256": "1335087fdd70ea9b5b37484dbc49b52a513a996d87c6e16d9155a6347aea1992",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1610,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/cache.c",
+        "scope": "source",
+        "sha256": "7ac5c2e36a11e8071d07bbbf0a9c360e2ac8bf9ae8e7d2b978ae0c05ce700b6b",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 7410,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/clock.c",
+        "scope": "source",
+        "sha256": "e934a2127ad694e52cb7c0e8956fa4443c5b8ef392d0c1f06a8c1b1f9a320fb1",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 784,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/flash.c",
+        "scope": "source",
+        "sha256": "6de35da6ce10e1a091157d54448d00a38c819aedfb232edf16ef822a7202762d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1530,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/mmu.c",
+        "scope": "source",
+        "sha256": "54c3e5249dc5a1a592cfa4bf2bb951f3e2326a7ae329f838bb09f88a7247cd43",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1202,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/security.c",
+        "scope": "source",
+        "sha256": "a6bdc1f433b256e8280d4d4cbdff01db75f3180d8954378d19ea222d5c0d42d7",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 8654,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/slave_spi.c",
+        "scope": "source",
+        "sha256": "ca8b93b344d15198e0aaeb6b087c6bd93350255400fee65d50c3c2bfe49b55ea",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1993,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/uart.c",
+        "scope": "source",
+        "sha256": "fefb2c5f9441b3d4efe081b265a426d521f93e934d7afd84179fc45911e172cb",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1084,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/target/esp32c3/src/usb_serial_jtag.c",
+        "scope": "source",
+        "sha256": "2b610ca83f2936b3fd08c2f5e8c1d0fc0a28c403f3db1ae9a88ff9ec716de83f",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2863,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/uart.c",
+        "scope": "source",
+        "sha256": "9eec1604be252d4ae32458d995b2c76f6da2f4533d5f1f31a80832f33b895ff9",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 5692,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/usb_otg.c",
+        "scope": "source",
+        "sha256": "bff3ea0a1730c3e5316096c8591b64dc054c041a3566a2edaca7ead17d5d9bf3",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3388,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "esp-stub-lib/src/usb_serial_jtag.c",
+        "scope": "source",
+        "sha256": "b451964238e7bcf98283abf9923a405c725760402f3e532c0eb2bfcd1f54e286",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 34382,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/command_handler.c",
+        "scope": "source",
+        "sha256": "38c5e83d865e7487313d6286e99f7f11df4df855cd910e71afa5926eec04331d",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2261,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/command_handler.h",
+        "scope": "source",
+        "sha256": "bf0fe1e8801c1eda5e776e1df491252ce538342267c804acd2f9d3ca13281ce2",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3932,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/commands.h",
+        "scope": "source",
+        "sha256": "f23e3ffab95d86e3daf91bb5675e863c88fa32669f9de206e557b98ec16db6d0",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1787,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/endian_utils.h",
+        "scope": "source",
+        "sha256": "6b53de221f6cbec7f4d0a4db00fa5f8ae3d9ff769b41d38d2fe1bca85ef5920c",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3198,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/frame_buffer.c",
+        "scope": "source",
+        "sha256": "171010756358c2fb198dccbb990374aaa0125ed8f1fe9a2212bb358fb3d8aeb2",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 805,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/frame_buffer.h",
+        "scope": "source",
+        "sha256": "ddd2a25e9acccc9c3738d3364bc7816a8a3aaa82330c5ee17956341be9f30f04",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3740,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/main.c",
+        "scope": "source",
+        "sha256": "455dad40895e74bb8682ad8411d7dcfe14fce2ffdd974c9be04583851c460134",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3367,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/plugin_table.h",
+        "scope": "source",
+        "sha256": "d5f5a91d72afc4b831e30cd6dc6a713808378a005b52e21237ce69477d26f898",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 3484,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/slip.c",
+        "scope": "source",
+        "sha256": "709db12cfa24ce0eac1ce9348072808812c6db9ef27658b33054dd52723d1398",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1937,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/slip.h",
+        "scope": "source",
+        "sha256": "417165c8c01e4fce1ac4e6cb02bf1924e13d861c8c4093c53bb74b6a628e9131",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2562,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/spi_transport_plugin.c",
+        "scope": "source",
+        "sha256": "fa0bca77bfba1c6613280e0eba0d0091f9279ad7d067f9b1b55a5939df7bb413",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 653,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/stub_export.h",
+        "scope": "source",
+        "sha256": "fb2a3c427cf85ec91993518f480b8293fe03e6f88db6a9e56d1ea1e7eb10a9a5",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 5033,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/transport.c",
+        "scope": "source",
+        "sha256": "1bf1ffe490c7a5e731a280e354950e1d007cf5f64d66fd6ed8dc836895bbefa9",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 2731,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "src/transport.h",
+        "scope": "source",
+        "sha256": "96b00bf01616fadc24ebb530781fae0006cda4cd7930a048249e6bc108ff9792",
+        "spdx": [
+          "Apache-2.0 OR MIT"
+        ]
+      },
+      {
+        "bytes": 1490,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stdbool.h",
+        "scope": "toolchain",
+        "sha256": "85c7055c3c43090548b29d09a38cfd967ed1b4f23be98a7b52bde66b2122e653",
+        "spdx": []
+      },
+      {
+        "bytes": 14134,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stddef.h",
+        "scope": "toolchain",
+        "sha256": "472a84e536689fc48e861b2415b229742e133d09bbf1c8fd8e0fe89ab5712f04",
+        "spdx": []
+      },
+      {
+        "bytes": 443,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/lib/gcc/riscv32-esp-elf/15.1.0/include/stdint.h",
+        "scope": "toolchain",
+        "sha256": "64ab730bb09eba38f01a62174fb8371ef281778ac33f141a6fa4217a9b39466a",
+        "spdx": []
+      },
+      {
+        "bytes": 2625,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/_ansi.h",
+        "scope": "toolchain",
+        "sha256": "5c6403b471ee897c9a6c12e00a58617247804eb3ee72d7baeb7c08616090dd1d",
+        "spdx": []
+      },
+      {
+        "bytes": 336,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/_newlib_version.h",
+        "scope": "toolchain",
+        "sha256": "f4c14dfb59c9eb36181455ef077c4ec7a0571ed64f79947094ac1cd9a96d3fae",
+        "spdx": []
+      },
+      {
+        "bytes": 412,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/alloca.h",
+        "scope": "toolchain",
+        "sha256": "fdebd60de65105d933b55dcde1650f6c9b3cf6142c225397c5f956638208d4de",
+        "spdx": []
+      },
+      {
+        "bytes": 1172,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/assert.h",
+        "scope": "toolchain",
+        "sha256": "76d2c321e49e268077d5e6f14e3da71b8f1e28ced650fe3cd403261b3d09923f",
+        "spdx": []
+      },
+      {
+        "bytes": 6650,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/machine/_default_types.h",
+        "scope": "toolchain",
+        "sha256": "5d8f9f7ead7927e4b8b7ed00172e84f2ae82ea7f5f6ba3240ff813a9236771b3",
+        "spdx": []
+      },
+      {
+        "bytes": 112,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/machine/_types.h",
+        "scope": "toolchain",
+        "sha256": "44544ecbbc10c8aa58ca2da6d0617ffeee5af847af24515ab108c8218d6d92c8",
+        "spdx": []
+      },
+      {
+        "bytes": 11416,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/machine/ieeefp.h",
+        "scope": "toolchain",
+        "sha256": "ec1e7f9f068ef40e2ec360681a4bbc7e2f3f1e3bb9e141a254a1f1ccdc4af195",
+        "spdx": []
+      },
+      {
+        "bytes": 138,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/machine/stdlib.h",
+        "scope": "toolchain",
+        "sha256": "43552e520d412993325ba62cb496839cd03fd46b0df67149a5ccbe1b95c45fdd",
+        "spdx": []
+      },
+      {
+        "bytes": 12014,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/newlib.h",
+        "scope": "toolchain",
+        "sha256": "c228e9a11111e074edee096c5ffd02590b4fccf1dc5bac9b6ff2bd4fcfa9e62e",
+        "spdx": []
+      },
+      {
+        "bytes": 12432,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/stdint.h",
+        "scope": "toolchain",
+        "sha256": "99fe201684856075ccd92704f63b702f6fa882b9dab61bd7a9bcce2588275861",
+        "spdx": []
+      },
+      {
+        "bytes": 11741,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/stdlib.h",
+        "scope": "toolchain",
+        "sha256": "0352eeb92f26fc71f80bb19f14cdd31d33a830b0b6d3e3c5ccb266312bf0c2b8",
+        "spdx": []
+      },
+      {
+        "bytes": 5555,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/string.h",
+        "scope": "toolchain",
+        "sha256": "79722fe25a7d01447fee06a0b8efe7535c1b891568730ba154a139c59c068ffc",
+        "spdx": []
+      },
+      {
+        "bytes": 2788,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/strings.h",
+        "scope": "toolchain",
+        "sha256": "743121afb2f530045eb63bcfa3fdbc4ecf555131bd1cf7ce36a268f758bb4be5",
+        "spdx": []
+      },
+      {
+        "bytes": 5741,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_intsup.h",
+        "scope": "toolchain",
+        "sha256": "1af8abe244b43a3a5b5a85f6c834aa206930b6938e8109fbec430bc140b68df5",
+        "spdx": []
+      },
+      {
+        "bytes": 247,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_locale.h",
+        "scope": "toolchain",
+        "sha256": "adc8e11513e5f83a0c73ac641c256815b0aa6cc8a09a43d2c97b1ee79db9f154",
+        "spdx": []
+      },
+      {
+        "bytes": 1824,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_stdint.h",
+        "scope": "toolchain",
+        "sha256": "49f8328943afa2a83ed4a35fcb808ed08b8c9fcb55373c786fb1b1d3a21952d7",
+        "spdx": []
+      },
+      {
+        "bytes": 5094,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/_types.h",
+        "scope": "toolchain",
+        "sha256": "1abe39aca5104bafbde2e0219e7cdc3e96129b22ce1ef5cd58b66d8d147d3fb7",
+        "spdx": []
+      },
+      {
+        "bytes": 24504,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/cdefs.h",
+        "scope": "toolchain",
+        "sha256": "9dcd9f554b32c40791b8f081f34c83767c61c0bc567b4a486066edda39812f3e",
+        "spdx": [
+          "BSD-3-Clause"
+        ]
+      },
+      {
+        "bytes": 7464,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/config.h",
+        "scope": "toolchain",
+        "sha256": "81b78e0c38c110ababfa02fc3e726f361c1d71d2c60c2d74ef373e330eba70f9",
+        "spdx": []
+      },
+      {
+        "bytes": 17004,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/features.h",
+        "scope": "toolchain",
+        "sha256": "37d81f420dbc2e31a8900d6a62888501d120e7978addb6942159382b21fd69b3",
+        "spdx": []
+      },
+      {
+        "bytes": 2455,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/lock.h",
+        "scope": "toolchain",
+        "sha256": "f5cad9196ce745967fd2673e085b5c03df7887d4d11d7544aff05ff6679be6b8",
+        "spdx": []
+      },
+      {
+        "bytes": 30279,
+        "generatedLinker": false,
+        "noticeMarker": true,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/reent.h",
+        "scope": "toolchain",
+        "sha256": "1631214a7fb5c26f8b6ce1c1d317af9863afd8109a811dc72f9ec1afd2c0789b",
+        "spdx": []
+      },
+      {
+        "bytes": 116,
+        "generatedLinker": false,
+        "noticeMarker": false,
+        "path": "riscv32-esp-elf/riscv32-esp-elf/include/sys/string.h",
+        "scope": "toolchain",
+        "sha256": "b7164ee36ccb0a08bc27c7e381ea417c97d8c3fd3157de62b75d2a6bf7a0a589",
+        "spdx": []
+      }
+    ],
+    "classification": {
+      "sourceDualLicense": 107,
+      "sourceMinizNotice": 1,
+      "toolchainBsd3Spdx": 1,
+      "toolchainWithoutSpdx": 25,
+      "generatedLinkerWithoutSpdx": 1
+    },
+    "remaining": "Actual header and generated-file terms; GCC runtime exception and Newlib applicable notices; full LTO/ROM/runtime and redistribution review, no hardware admission"
   }
 }
