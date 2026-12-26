@@ -224,8 +224,8 @@
     },
     {
       "id": "P05-06",
-      "status": "BLOCKED_NATIVE_INTEGRATION_AND_VISUAL_ACCEPTANCE",
-      "reason": "Exact owner-approved WebP recovered, exact hash and Git blob matched; source stored in both repositories with targeted binary hygiene exception. Native icon/UI derivatives and visual evidence remain unqualified."
+      "status": "BLOCKED_VISUAL_AND_RIGHTS_ACCEPTANCE",
+      "reason": "Exact original source and native logo/icon integration technically verified in 1822404f6f1ca2c86f363dc197ac3b2f8a02bf59 five-workflow preparation; owner visual review and applicable rights acceptance still open. No formal P05-06 receipt."
     },
     {
       "id": "SOURCE_SECURITY",
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Review exact generated header/linked-object and remaining notice evidence only if new evidence available. Owner visual review, comprehensive security, clean Windows 11 and physical gates remain open. No stub enablement or redundant unchanged CI.",
+  "nextAction": "Resolve actual remaining newlib.h generation and miniz notice provenance only with new evidence; no unconditional redistribution or stub enablement. Visual/rights, full security, clean Windows 11 and physical qualification remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4260,6 +4260,56 @@
       "Complete terms for headers with no explicit notices, miniz and actual linked-object/LTO/ROM/runtime obligations",
       "Redistribution decision and actual physical provider qualification"
     ],
+    "formalAdmission": false
+  },
+  "stubGeneratedProvenanceReview": {
+    "scope": "Reference-only generated-file provenance and miniz notice discrepancy; no product source import, device action, or admission",
+    "status": "ONE_GENERATED_HEADER_EXACTLY_RECONSTRUCTED_NOTICE_GAP_IDENTIFIED",
+    "versionHeader": {
+      "installedPath": "riscv32-esp-elf/riscv32-esp-elf/include/_newlib_version.h",
+      "templateBlob": "26c680c8fc33fac6615231a521a4bd19a82fc990",
+      "configureBlob": "a4807830ed3c1326978f5327a390b56994acd421",
+      "versionMacroSourceBlob": "19301289f2d996e3f1f5e06e10a832b916ee8c2b",
+      "version": "4.5.0",
+      "method": "Reconstructed template using four configure substitutions and conventional config.status generated header comment; independent Python hashlib SHA-256 comparison",
+      "reconstructedBytes": 336,
+      "reconstructedSha256": "f4c14dfb59c9eb36181455ef077c4ec7a0571ed64f79947094ac1cd9a96d3fae",
+      "exactMatch": true,
+      "fullConfigureRebuild": false
+    },
+    "counts": {
+      "installedHeaders": 26,
+      "exactSourceMatches": 24,
+      "exactGeneratedReconstruction": 1,
+      "unreproducedGeneratedHeaders": 1
+    },
+    "remainingGeneratedHeader": {
+      "path": "newlib.h",
+      "templateBlob": "52cd500dbfe7a4e8a6d4e1f89dc90e8a1ea964d3",
+      "installedSha256": "c228e9a11111e074edee096c5ffd02590b4fccf1dc5bac9b6ff2bd4fcfa9e62e",
+      "status": "Generation route identified; exact configuration and content reproduction not established"
+    },
+    "generatedLinker": {
+      "path": "spi_plugin_addrs.ld",
+      "bytes": 497,
+      "sha256": "85394f761c933128c97dd58da18af227113e1db6c452a2e6663ecf5531f164bd",
+      "generatorPath": "tools/compute_plugin_addrs.py",
+      "generatorBlob": "cd24bd585ca4810a779444f09770919e44798e22",
+      "generatorSpdx": "Apache-2.0 OR MIT",
+      "buildGraphBlob": "8d1b2f692ea7788cebffa1cd357a4fdc7fd34304",
+      "limits": "Source generation path and generator notice established, not standalone license adjudication for output"
+    },
+    "miniz": {
+      "path": "esp-stub-lib/include/esp-stub-lib/miniz.h",
+      "sourceBlob": "23cc466f1a8ae8e1a281b327bd4250900f5357a8",
+      "sha256": "6d2c421be8f4c8ae266c09695a36b3e24aac835484c3925cd2250dda3d2cf5f6",
+      "bytes": 69455,
+      "exactInstalledMatch": true,
+      "noticeFinding": "Header describes public domain and points to an Unlicense statement at the end of this file, but complete exact header contains no such license text. Separate ESP8266 miniz.c contains copyright/permission and public-domain statements; not proof of exact header's applicable terms.",
+      "otherImplementationBlob": "34872a77a9d8dc639475faae64ea8cb54b0e24c5",
+      "otherImplementationSha256": "e7ce01c6f829a1454e6e7d81c745ed1c27a61fb5cfc3f638d9df4e40327c34df",
+      "status": "NOTICE_PROVENANCE_OPEN"
+    },
     "formalAdmission": false
   }
 }
