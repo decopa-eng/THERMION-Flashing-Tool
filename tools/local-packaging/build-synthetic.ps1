@@ -31,6 +31,10 @@ foreach($slot in @('a','b')){
     $src=Join-Path $build 'THERMION-Synthetic-Preview.exe'
     $dest=Join-Path $root "$slot.exe"
     Copy-Item -LiteralPath $src -Destination $dest
+    # Resource linking must not introduce a new direct import capability.
+    # Validate both actual packaged images before launching either smoke.
+    & python.exe tests/core/audit_preview_pe.py $dest
+    if($LASTEXITCODE -ne 0){throw 'Synthetic preview PE import audit'}
     & pwsh -NoProfile -File ./tests/core/portable-smoke.ps1 -Exe $dest
     if($LASTEXITCODE -ne 0){throw 'Synthetic preview smoke'}
     Remove-Item -LiteralPath $build -Recurse -Force
