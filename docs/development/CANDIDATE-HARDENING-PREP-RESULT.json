@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Add actual hosted synthetic F044 end-to-end diagnostic worker and dialog selection coverage to existing smoke harness without CLI, automation backdoor or device authority. Review idle intake status wording and result presentation. Real producer/device compatibility, owner visual acceptance, F021 rights/provider, full source scan and formal gates remain open.",
+  "nextAction": "Verify actual F044 hosted process markers from exact CI logs; resolve native dialog automation failures without production bypass. No physical or formal acceptance.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6236,5 +6236,18 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual three ZIPs hashed and CRC checked. Host EXE and both PNG identities verified, actual screenshots viewed. Both performance receipts checked six trial identities, exit/sidecar/client/physical/embedded flags, 12 windows of 21 samples, per-window private maxima/CPU ratios and aggregate idle/peak/startup/last-review maxima. Packaging receipt base/linked identities, five role totals, resource size arithmetic and non-admission flags checked. Budget passes from CI logs. No fresh synthetic body regeneration, local resource extraction or actual diagnostic worker execution."
+  },
+  "pendingCrashHostedProcess": {
+    "scope": "Hosted non-benchmark actual EXE native dialog and joined worker tests, not clean-client qualification",
+    "priorDesignRun": 51962385421,
+    "change": "Drive existing native dialog through owned process window and bounded messages, explicitly select common-dialog filter, exercise three synthetic valid dump formats, three negative parser results and dialog cancellation, verify no path/raw data, no counters on failure, idle/authority and input hashes. No application test hook or product source change.",
+    "fixtures": {
+      "positive": 3,
+      "denials": 3,
+      "dialogCancel": 1,
+      "inputHashes": 5
+    },
+    "limits": "No deterministic active worker cancellation exercised here; existing window and parser cancellation fixtures remain separate. No actual device, producer, symbols or semantic diagnosis. Benchmark and historical client harness behavior unchanged; actual hosted native UI control compatibility pending.",
+    "formalAdmission": false
   }
 }

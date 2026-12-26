@@ -105,6 +105,25 @@ public static class PreviewProbe {
    },IntPtr.Zero);
    return count==1?found:IntPtr.Zero;
  }
+ // Native common-dialog file-type control (cmb1); reject ambiguity.
+ public static IntPtr FileTypeCombo(IntPtr dialog){
+   IntPtr found=IntPtr.Zero;int count=0;
+   EnumChildWindows(dialog,(h,l)=>{
+     if(GetDlgCtrlID(h)==0x470 && ClassName(h)=="ComboBox" && IsWindowVisible(h) && IsWindowEnabled(h)){found=h;++count;}
+     return true;
+   },IntPtr.Zero);
+   return count==1?found:IntPtr.Zero;
+ }
+ public static bool ChooseDumpType(IntPtr dialog,IntPtr combo,int index){
+   if(index<1||index>3||FileTypeCombo(dialog)!=combo||GetParent(combo)!=dialog)return false;
+   UIntPtr result;
+   if(Message(combo,0x146,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=4)return false;
+   if(Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=0)return false;
+   if(Message(combo,0x14e,new UIntPtr((uint)index),IntPtr.Zero,2,3000,out result)==IntPtr.Zero||result.ToUInt64()!=(ulong)index)return false;
+   // CB_SETCURSEL does not itself send CBN_SELCHANGE.
+   if(Message(dialog,0x111,new UIntPtr(0x10470u),combo,2,3000,out result)==IntPtr.Zero)return false;
+   return Message(combo,0x147,UIntPtr.Zero,IntPtr.Zero,2,3000,out result)!=IntPtr.Zero&&result.ToUInt64()==(ulong)index;
+ }
  [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Text(IntPtr h,uint msg,UIntPtr w,StringBuilder l,uint flags,uint timeout,out UIntPtr result);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")] public static extern IntPtr Message(IntPtr h,uint msg,UIntPtr w,IntPtr l,uint flags,uint timeout,out UIntPtr result);
 }
@@ -156,6 +175,76 @@ function Select-Local([IntPtr]$h,[string]$file,[string]$expected){
  if(-not $accepted){throw 'Worker result not displayed'}
  if([PreviewProbe]::IsWindowEnabled([PreviewProbe]::GetDlgItem($h,103))){throw 'Review authority changed'}
  if($measure){return [ordered]@{dialogAndReviewMs=[math]::Round($whole.Elapsed.TotalMilliseconds,3);submitToResultMs=[math]::Round($clock.Elapsed.TotalMilliseconds,3)}}
+}
+# Hosted non-benchmark only: exercise the shipped UI, not an application test hook.
+function Open-CrashDialog([IntPtr]$h){
+ $crash=[PreviewProbe]::GetDlgItem($h,108)
+ if($crash -eq [IntPtr]::Zero -or -not [PreviewProbe]::IsWindowEnabled($crash) -or -not [PreviewProbe]::Post($h,0x111,[UIntPtr]108,$crash)){throw 'Diagnostic browse notification failed'}
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ while($clock.ElapsedMilliseconds -lt 15000){
+   if($proc.HasExited){throw 'Preview exited during diagnostic selection'}
+   $dialog=[PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id)
+   if($dialog -ne [IntPtr]::Zero -and [PreviewProbe]::FileNameEdit($dialog) -ne [IntPtr]::Zero -and [PreviewProbe]::FileTypeCombo($dialog) -ne [IntPtr]::Zero){return $dialog}
+   Start-Sleep -Milliseconds 100
+ }
+ throw 'Diagnostic native dialog controls not found'
+}
+function Assert-CrashIdle([IntPtr]$h){
+ foreach($id in @(107,108)){
+   $control=[PreviewProbe]::GetDlgItem($h,$id)
+   if($control -eq [IntPtr]::Zero -or -not [PreviewProbe]::IsWindowEnabled($control)){throw 'Diagnostic intake did not return to idle'}
+ }
+ foreach($id in @(103,104)){
+   $control=[PreviewProbe]::GetDlgItem($h,$id)
+   if($control -eq [IntPtr]::Zero -or [PreviewProbe]::IsWindowEnabled($control)){throw 'Unexpected review/cancel authority after diagnostic'}
+ }
+}
+function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[string]$required){
+ if((Status $h).Contains($expected)){throw 'Stale diagnostic outcome would make review ambiguous'}
+ Assert-CrashIdle $h
+ $dialog=Open-CrashDialog $h
+ $combo=[PreviewProbe]::FileTypeCombo($dialog)
+ if(-not [PreviewProbe]::ChooseDumpType($dialog,$combo,$index)){throw 'Explicit diagnostic type selection failed'}
+ $edit=[PreviewProbe]::FileNameEdit($dialog)
+ if($edit -eq [IntPtr]::Zero){throw 'Diagnostic filename control missing after filter change'}
+ $res=[UIntPtr]::Zero;$name=New-Object Text.StringBuilder 1024
+ [void]$name.Append($file)
+ if([PreviewProbe]::Text($edit,12,[UIntPtr]::Zero,$name,2,3000,[ref]$res) -eq [IntPtr]::Zero -or $res -eq [UIntPtr]::Zero){throw 'Diagnostic filename edit failed'}
+ $ok=[PreviewProbe]::GetDlgItem($dialog,1)
+ if($ok -eq [IntPtr]::Zero -or -not [PreviewProbe]::Post($dialog,0x111,[UIntPtr]1,$ok)){throw 'Diagnostic dialog OK failed'}
+ $clock=[Diagnostics.Stopwatch]::StartNew();$accepted=$false
+ while($clock.ElapsedMilliseconds -lt 15000){
+   if($proc.HasExited){throw 'Preview exited during diagnostic worker'}
+   if([PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id) -eq [IntPtr]::Zero -and [PreviewProbe]::IsWindowEnabled([PreviewProbe]::GetDlgItem($h,108))){
+     $shown=Status $h
+     if($shown.Contains($expected)){
+       if($required -and -not $shown.Contains($required)){throw 'Diagnostic aggregate/disclaimer missing'}
+       if($shown.Contains($file) -or $shown.Contains([IO.Path]::GetFileName($file)) -or $shown.Contains('12345678') -or $shown.Contains('3fc80000')){throw 'Diagnostic raw payload/path exposed'}
+       if(-not $required -and ($shown.Contains('Declared B:') -or $shown.Contains('Load / note segments / notes:'))){throw 'Failure retained diagnostic counters'}
+       $accepted=$true;break
+     }
+   }
+   Start-Sleep -Milliseconds 100
+ }
+ if(-not $accepted){throw 'Diagnostic worker result not displayed'}
+ Assert-CrashIdle $h
+}
+function Cancel-CrashDialog([IntPtr]$h){
+ $before=Status $h
+ $dialog=Open-CrashDialog $h
+ $cancel=[PreviewProbe]::GetDlgItem($dialog,2)
+ if($cancel -eq [IntPtr]::Zero -or -not [PreviewProbe]::Post($dialog,0x111,[UIntPtr]2,$cancel)){throw 'Diagnostic dialog cancel failed'}
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ while($clock.ElapsedMilliseconds -lt 15000){
+   if($proc.HasExited){throw 'Preview exited during dialog cancellation'}
+   if([PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id) -eq [IntPtr]::Zero){
+     Assert-CrashIdle $h
+     if((Status $h) -cne $before){throw 'Cancelled dialog changed prior result'}
+     return
+   }
+   Start-Sleep -Milliseconds 100
+ }
+ throw 'Diagnostic dialog cancellation timeout'
 }
 function Measure-Idle([string]$Phase){
  # Actual elapsed time; CPU percentage normalized to one logical processor.
@@ -218,6 +307,36 @@ try {
  if($browse -eq [IntPtr]::Zero -or $review -eq [IntPtr]::Zero -or -not [PreviewProbe]::IsWindowEnabled($browse) -or [PreviewProbe]::IsWindowEnabled($review)){throw 'Offline control authority'}
  if($measure){$startupMs=[math]::Round($watch.Elapsed.TotalMilliseconds,3);$beforeIdle=Measure-Idle 'startup_idle'}
  $smallReview=Select-Local $h $good 'Package catalog mismatch'
+ if(-not $ClientOffline -and -not $measure){
+   # Synthetic fixture bytes match the existing independently assembled host
+   # parser vectors. No real crash dump, firmware or external input.
+   $elfPath=Join-Path $fixture 'synthetic-core.elf'
+   $crcPath=Join-Path $fixture 'synthetic-crc.dump'
+   $shaPath=Join-Path $fixture 'synthetic-sha.dump'
+   $badPath=Join-Path $fixture 'synthetic-bad.dump'
+   $shortPath=Join-Path $fixture 'synthetic-short.elf'
+   $raw=[byte[]](0x7f,0x45,0x4c,0x46,0x01,0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0xf3,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x20,0x00,0x02,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x74,0x00,0x00,0x00,0x00,0x00,0xc8,0x3f,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x78,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x14,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x54,0x53,0x54,0x00,0x78,0x56,0x34,0x12)
+   $crcData=[byte[]](0xc4,0x00,0x00,0x00,0x02,0x01,0x05,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x65,0x00,0x00,0x00,0x7f,0x45,0x4c,0x46,0x01,0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0xf3,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x20,0x00,0x02,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x74,0x00,0x00,0x00,0x00,0x00,0xc8,0x3f,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x78,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x14,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x54,0x53,0x54,0x00,0x78,0x56,0x34,0x12,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xc9,0x8d,0x85,0x3b)
+   $shaData=[byte[]](0xe0,0x00,0x00,0x00,0x03,0x01,0x05,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x65,0x00,0x00,0x00,0x7f,0x45,0x4c,0x46,0x01,0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0xf3,0x00,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x34,0x00,0x20,0x00,0x02,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x74,0x00,0x00,0x00,0x00,0x00,0xc8,0x3f,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x78,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x14,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x54,0x53,0x54,0x00,0x78,0x56,0x34,0x12,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xb5,0x0d,0xfb,0xa2,0xb2,0x49,0x37,0xe2,0x5b,0xa8,0x4b,0x22,0x8b,0xf1,0x93,0xc9,0x1d,0x5a,0x56,0xcf,0x14,0xa6,0x70,0x87,0x36,0x4d,0xec,0x5c,0x7b,0x2c,0xb1,0x22)
+   [IO.File]::WriteAllBytes($elfPath,$raw)
+   [IO.File]::WriteAllBytes($crcPath,$crcData)
+   [IO.File]::WriteAllBytes($shaPath,$shaData)
+   $crcData[160]=$crcData[160] -bxor 1
+   [IO.File]::WriteAllBytes($badPath,$crcData)
+   [IO.File]::WriteAllBytes($shortPath,[byte[]]($raw[0..138]))
+   $identities=@{}
+   foreach($file in @($elfPath,$crcPath,$shaPath,$badPath,$shortPath)){$identities[$file]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
+   Select-Crash $h $elfPath 1 'Local crash dump: ELF32' 'Declared B: 140'
+   if(-not (Status $h).Contains('structure only; cause not verified') -or -not (Status $h).Contains('Load / note segments / notes: 1 / 1 / 1')){throw 'Raw ELF summary mismatch'}
+   Select-Crash $h $crcPath 2 'Local crash dump: ELF32 + CRC32' 'Declared B: 196'
+   Select-Crash $h $shaPath 3 'Local crash dump: ELF32 + SHA-256' 'Declared B: 224'
+   Select-Crash $h $badPath 2 'Local crash dump: Checksum mismatch' ''
+   Select-Crash $h $shortPath 1 'Local crash dump: Malformed structure' ''
+   Select-Crash $h $elfPath 2 'Local crash dump: Unsupported or review unavailable' ''
+   Cancel-CrashDialog $h
+   foreach($file in $identities.Keys){if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $identities[$file]){throw 'Diagnostic input modified'}}
+   Write-Output "F044_HOSTED_PROCESS_PASS positive=3 denials=3 dialog_cancel=1 input_hashes=5 no_package_authority=1 sha256=$hash"
+ }
  $language=[PreviewProbe]::GetDlgItem($h,102);$result=[UIntPtr]::Zero
  if([PreviewProbe]::Message($h,0x111,[UIntPtr]102,$language,2,3000,[ref]$result) -eq [IntPtr]::Zero){throw 'Language notification timeout'}
  $turkishStartup=[regex]::Unescape('ba\u015flang\u0131\u00e7 testi ba\u015far\u0131l\u0131')
