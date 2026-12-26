@@ -167,6 +167,21 @@ bool submit_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,std::span<c
        !std::all_of(end,buffer.end(),[](wchar_t ch){return ch==0;}))return false;
     return q.submit_crash(epoch,profile,std::wstring_view(buffer.data(),static_cast<std::size_t>(end-buffer.begin())));
 }
+bool submit_native_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,
+    std::span<const wchar_t> buffer,WORD file_offset,WORD extension_offset,bool single_selection)noexcept{
+    if(!single_selection||!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>intake::path_cap+1)return false;
+    const auto end=std::find(buffer.begin(),buffer.end(),L'\0');
+    if(end==buffer.end()||end==buffer.begin())return false;
+    const auto length=static_cast<std::size_t>(end-buffer.begin());
+    const std::wstring_view path(buffer.data(),length);
+    const auto separator=path.rfind(L'\\'),dot=path.rfind(L'.');
+    if(separator==path.npos||dot==path.npos||dot<=separator+1||dot+1>=length||
+       file_offset!=separator+1||extension_offset!=dot+1)return false;
+    // OPENFILENAMEW without OFN_ALLOWMULTISELECT returns one terminated
+    // string. Capacity after its NUL is not part of the returned path.
+    // Bind native offsets, then pass only that one string to strict admission.
+    return submit_crash_browse(q,epoch,filter,buffer.first(length+1));
+}
 void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
     if(!q.ready())return;
     const auto epoch=q.epoch();
@@ -182,7 +197,7 @@ void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
     f.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
     if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject(epoch);return;}
     if(!q.ready()||epoch!=q.epoch())return;
-    if(!submit_crash_browse(q,epoch,f.nFilterIndex,buffer))q.reject(epoch);
+    if(!submit_native_crash_browse(q,epoch,f.nFilterIndex,buffer,f.nFileOffset,f.nFileExtension,(f.Flags&OFN_ALLOWMULTISELECT)==0))q.reject(epoch);
 }
 bool submit_browse(Mailbox& q,std::uint64_t epoch,std::span<const wchar_t> buffer)noexcept{
     if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>max_chars)return false;

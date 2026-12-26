@@ -157,6 +157,33 @@ int main(){
      CHECK(!ui::submit_crash_browse(dialog_queue,dialog_queue.epoch(),2,selected));++rejects;
      CHECK(accepts==3&&rejects==13);
      std::cout<<"F044_DIALOG_ADMISSION_PASS positive="<<accepts<<" denials="<<rejects<<" explicit_profile=1 single_path=1\n";}
+    // Successful native single-selection contract: tail capacity is not a
+    // second selection; filename and extension offsets must corroborate it.
+    {ui::Mailbox native_queue;native_queue.allow(true);
+     using Crash=ui::p::d::CrashState;
+     constexpr wchar_t full[]=L"C:\\safe\\sample.bin";
+     constexpr wchar_t tail[]=L"C:\\safe\\sample.bin\0unused-tail";
+     constexpr wchar_t directory_list[]=L"C:\\safe\0sample.bin\0";
+     constexpr wchar_t no_end[]{L'C',L':',L'\\',L'x'};
+     constexpr wchar_t remote_native[]=L"\\\\host\\share\\sample.bin";
+     unsigned positive=0,denials=0;
+     const auto epoch=native_queue.epoch();
+     CHECK(!ui::submit_crash_browse(native_queue,epoch,2,tail));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,tail,8,15,false));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,1,full,8,15,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,7,15,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,14,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,directory_list,8,15,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,no_end,3,4,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,remote_native,13,20,true));++denials;
+     for(const auto buffer:{std::span<const wchar_t>(full),std::span<const wchar_t>(tail)}){
+         CHECK(ui::submit_native_crash_browse(native_queue,native_queue.epoch(),2,buffer,8,15,true));
+         auto native_job=native_queue.take_crash();CHECK(native_job&&native_job->path==full);
+         CHECK(native_queue.finish_crash(native_job->ticket,ui::p::d::CrashSummary{Crash::cancelled}));++positive;
+     }
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,15,true));++denials;
+     CHECK(positive==2&&denials==9);
+     std::cout<<"F044_NATIVE_SINGLE_SELECTION_PASS positive="<<positive<<" denials="<<denials<<" strict_generic=1\n";}
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
     wchar_t long_temp[1024]{};const auto long_len=GetLongPathNameW(temp,long_temp,static_cast<DWORD>(std::size(long_temp)));CHECK(long_len>0&&long_len<std::size(long_temp));
     const auto dir=fs::path(long_temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));
