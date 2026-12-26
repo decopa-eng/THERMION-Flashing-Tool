@@ -56,10 +56,20 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     hdr = read("<I", opt + 60)
     require(opt + opt_size + count * 40 <= hdr <= len(data), "header span")
     sections = []
+    entry = read("<I", opt + 16)
+    executable_entry = False
     for i in range(count):
         off = opt + opt_size + i * 40
         vs, va, rs, rp = (read("<I", off + k) for k in (8, 12, 16, 20))
         extent = max(vs, rs)
+        flags = read("<I", off + 36)
+        executable = bool(flags & 0x20000000)
+        writable = bool(flags & 0x80000000)
+        require(not (executable and writable), "writable executable section")
+        # Entry must be initialized executable bytes, not virtual zero-fill,
+        # raw alignment padding or a header. This is a scoped preview policy.
+        if executable and va <= entry < va + min(vs, rs):
+            executable_entry = True
         require(extent > 0 and va >= hdr and va + extent <= 2**32, "virtual section")
         require(not rs or (rp >= hdr and rp + rs <= len(data)), "raw section")
         for v, e, p, n in sections:
@@ -67,6 +77,7 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
             if rs and n:
                 require(rp + rs <= p or p + n <= rp, "overlapping raw sections")
         sections.append((va, extent, rp, rs))
+    require(entry != 0 and executable_entry, "entry not in file-backed executable section")
 
     def locate(rva, length):
         for va, _, rp, rs in sections:
@@ -88,6 +99,9 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     # No signed, bound, or delay-loaded preview images are admitted here.
     for index in (4, 11, 13):
         require(directory(index) == (0, 0), "unexpected certificate/bound/delay directory")
+    # No TLS directory is expected in this exact preview profile; reject
+    # loader callbacks/implicit TLS rather than attempting to interpret them.
+    require(directory(9) == (0, 0), "unexpected TLS directory")
     rva, size = directory(1)
     require(rva and 40 <= size <= 65536, "import directory size")
     off, _ = locate(rva, size)
@@ -156,6 +170,7 @@ def fixture():
     for fmt, off, val in [
         ("<I", 60, pe), ("<H", pe+4, 0x8664), ("<H", pe+6, 1),
         ("<H", pe+20, 240), ("<H", opt, 0x20b), ("<I", opt+60, 0x200),
+        ("<I", opt+16, 0x1200), ("<I", opt+240+36, 0x60000020),
         ("<H", opt+68, 2), ("<H", opt+70, 0x4160), ("<I", opt+108, 16),
         ("<I", opt+120, 0x1000), ("<I", opt+124, 40),
         ("<I", opt+240+8, 0x400), ("<I", opt+240+12, 0x1000),
@@ -185,6 +200,28 @@ def self_test():
             denied += 1
         else:
             raise RuntimeError("negative PE fixture survived")
+    # Reason-specific negatives: the import inventory is unchanged.
+    for fmt, off, value, reason in [
+        ("<I", 0x98+240+36, 0xe0000020, "writable executable section"),
+        ("<I", 0x98+240+36, 0x40000040, "entry not in file-backed executable section"),
+        ("<I", 0x98+16, 0, "entry not in file-backed executable section"),
+        ("<I", 0x98+16, 0x100, "entry not in file-backed executable section"),
+        ("<I", 0x98+16, 0x1400, "entry not in file-backed executable section"),
+        ("<I", 0x98+240+8, 0x100, "entry not in file-backed executable section"),
+        ("<I", 0x98+240+16, 0x100, "entry not in file-backed executable section"),
+        ("<I", 0x98+112+9*8, 0x1100, "unexpected TLS directory"),
+        ("<I", 0x98+116+9*8, 40, "unexpected TLS directory"),
+    ]:
+        mutant = good[:]
+        struct.pack_into(fmt, mutant, off, value)
+        try:
+            inspect(mutant, expected, frozenset())
+        except Invalid as exc:
+            require(str(exc) == reason, "wrong loader-policy rejection: " + str(exc))
+            denied += 1
+        else:
+            raise RuntimeError("negative loader-policy fixture survived")
+    print("PE_LOADER_POLICY_SELF_TEST_PASS denials=9")
     for fmt, off, val in [
         ("<I", 60, 0xffffffff), ("<H", 0x84, 0x14c), ("<H", 0x86, 97),
         ("<H", 0x94, 72), ("<H", 0x98+70, 0), ("<I", 0x98+108, 15),
@@ -255,7 +292,8 @@ def main():
     print("PE_IMPORT_AUDIT_PASS "
           f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
           f"dlls={len(found)} named_imports={sum(map(len, found.values())) - ordinal_count} "
-          f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count} inventory_sha256={inventory}")
+          f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count} inventory_sha256={inventory} "
+          "writable_executable_sections=0 file_backed_executable_entry=1 tls=0")
 
 
 if __name__ == "__main__":

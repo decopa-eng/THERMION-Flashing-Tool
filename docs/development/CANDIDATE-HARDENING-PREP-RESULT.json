@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Exact linked identity and resource mapping order preparation complete. Do not rerun unchanged builds; only new concrete defects or material external evidence justify further work. P06-01, rights/owner visual, full security and physical gates remain open.",
+  "nextAction": "Verify exact PE loader policy self-tests and actual normal/canonical/synthetic images on triggered CI; preserve previous exact evidence and external gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4737,6 +4737,29 @@
       ]
     },
     "preserved": "All other parsed ledger fields identical; historical receipts, status, taskNext, features, gates, release unchanged.",
+    "formalAdmission": false
+  },
+  "pendingPeLoaderPolicyHardening": {
+    "scope": "Static bounded unsigned offline preview audit, test tooling only",
+    "priorLocalPreview": {
+      "artifact": 17898904527,
+      "commit": "ef86586ced4e1b468bde95d9f251af9da6605f0d",
+      "bytes": 344576,
+      "sha256": "5a61b8ee86451c0279dc8687b9a9c8d356c53a8d6721ceb7495cec97480434af",
+      "sections": 7,
+      "entryRva": "0x12060",
+      "writableExecutableSections": 0,
+      "tlsDirectory": [
+        0,
+        0
+      ],
+      "method": "Local ZIP member parsed independently with Python struct/hashlib; entry in .text initialized executable bytes"
+    },
+    "gap": "Import inventory and PE mitigation flags did not check writable executable sections, file-backed executable entry or TLS directory absence",
+    "correction": "Reject W+X section flags, require nonzero entry in intersection of executable virtual and file-backed spans, reject nonempty TLS directory (profile-specific; no callback interpretation)",
+    "plannedNewDenials": 9,
+    "expectedTotalSelfTestDenials": 47,
+    "limits": "Not a general PE loader, runtime W^X/CFG enforcement proof, comprehensive security scan or physical acceptance. Product binary/source unchanged.",
     "formalAdmission": false
   }
 }
