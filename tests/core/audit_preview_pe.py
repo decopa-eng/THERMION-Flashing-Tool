@@ -13,6 +13,9 @@ CAP = 8 * 1024 * 1024
 DLLS = frozenset(("comdlg32.dll", "d2d1.dll", "dwrite.dll", "gdi32.dll",
                   "kernel32.dll", "ntdll.dll", "ole32.dll", "user32.dll"))
 ORDINALS = frozenset((("d2d1.dll", 1),))
+# Reviewed normal preview artifacts 17892970225 and 17892224285.
+# Case-normalized DLL, exact symbol; sort without deduplicating.
+INVENTORY_SHA256 = "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75"
 FORBIDDEN = re.compile(
     r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
     r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"
@@ -129,6 +132,18 @@ def inspect(data, expected=DLLS, expected_ordinals=ORDINALS):
     return found
 
 
+def inventory_hash(found):
+    lines = "".join(f"{dll}\t{sym}\n" for dll in sorted(found)
+                    for sym in sorted(found[dll]))
+    return hashlib.sha256(lines.encode("ascii")).hexdigest()
+
+
+def require_inventory(found, expected_hash):
+    digest = inventory_hash(found)
+    require(digest == expected_hash, "unreviewed import inventory: " + digest)
+    return digest
+
+
 def fixture():
     # Minimal non-executable byte fixture. Exactly one synthetic named import.
     data = bytearray(0x600)
@@ -206,7 +221,23 @@ def self_test():
             denied += 1
         else:
             raise RuntimeError("ordinal mutation survived")
-    print(f"PE_IMPORT_SELF_TEST_PASS positive=3 denials={denied}")
+    baseline = {"kernel32.dll": ["GetLastError", "GetCommandLineW"],
+                "d2d1.dll": ["#1"]}
+    digest = inventory_hash(baseline)
+    require(require_inventory({"d2d1.dll": ["#1"],
+                              "kernel32.dll": ["GetCommandLineW", "GetLastError"]},
+                              digest) == digest, "stable order-independent inventory")
+    for changed in ({"kernel32.dll": ["GetLastError", "GetCommandLineA"], "d2d1.dll": ["#1"]},
+                    {"kernel32.dll": ["GetLastError"], "d2d1.dll": ["#1"]},
+                    {"kernel32.dll": ["GetLastError", "GetCommandLineW", "GetLastError"], "d2d1.dll": ["#1"]},
+                    {"kernel32.dll": ["GetLastError"], "d2d1.dll": ["#1", "GetCommandLineW"]}):
+        try:
+            require_inventory(changed, digest)
+        except Invalid:
+            denied += 1
+        else:
+            raise RuntimeError("import inventory mutation survived")
+    print(f"PE_IMPORT_SELF_TEST_PASS positive=4 denials={denied}")
     return denied
 
 
@@ -218,11 +249,12 @@ def main():
     with pathlib.Path(sys.argv[1]).open("rb") as src:
         data = src.read(CAP + 1)
     found = inspect(data)
+    inventory = require_inventory(found, INVENTORY_SHA256)
     ordinal_count = sum(sym.startswith("#") for symbols in found.values() for sym in symbols)
     print("PE_IMPORT_AUDIT_PASS "
           f"bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} "
           f"dlls={len(found)} named_imports={sum(map(len, found.values())) - ordinal_count} "
-          f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count}")
+          f"delay=0 bound=0 certificate=0 reviewed_ordinals={ordinal_count} inventory_sha256={inventory}")
 
 
 if __name__ == "__main__":
