@@ -37,17 +37,33 @@ foreach($slot in @('a','b')){
     if($LASTEXITCODE -ne 0){throw 'Synthetic preview PE import audit'}
     & python.exe tests/core/audit_brand_pe.py $dest
     if($LASTEXITCODE -ne 0){throw 'Synthetic preview brand resource audit'}
-    & pwsh -NoProfile -File ./tests/core/portable-smoke.ps1 -Exe $dest
-    if($LASTEXITCODE -ne 0){throw 'Synthetic preview smoke'}
     Remove-Item -LiteralPath $build -Recurse -Force
 }
 & python tools/local-packaging/test_synthetic_package.py (Join-Path $env:RUNNER_TEMP 'thermion-repro-build/THERMION-Offline-Preview.exe') (Join-Path $root 'a.exe') (Join-Path $root 'b.exe') $root
 if($LASTEXITCODE -ne 0){throw 'Synthetic resource verification'}
 
+# Both exact known linked identities and resource/format tests must pass
+# before launching either packaged preview. Check receipt identity again
+# immediately before each launch within the trusted temporary workspace.
+$identity=Get-Content -LiteralPath (Join-Path $root 'packaging-result.json') -Raw|ConvertFrom-Json
+function Assert-LinkedReceipt([string]$Path){
+    if((Get-Item -LiteralPath $Path).Length -ne $identity.exeBytes -or
+       (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $identity.exeSha256){
+        throw 'Synthetic preview changed after exact identity verification'
+    }
+}
+foreach($slot in @('a','b')){
+    $dest=Join-Path $root "$slot.exe"
+    Assert-LinkedReceipt $dest
+    & pwsh -NoProfile -File ./tests/core/portable-smoke.ps1 -Exe $dest
+    if($LASTEXITCODE -ne 0){throw 'Synthetic preview smoke'}
+}
+
 # Measure the actual synthetic packaged image, not the unembedded baseline.
 $measure=Join-Path $root 'performance'
 New-Item -ItemType Directory -Path $measure|Out-Null
 foreach($trial in 1..3){
+    Assert-LinkedReceipt (Join-Path $root 'a.exe')
     & pwsh -NoProfile -File ./tests/core/portable-smoke.ps1 -Exe (Join-Path $root 'a.exe') -PerformanceReport (Join-Path $measure "trial-$trial.json") -Trial $trial
     if($LASTEXITCODE -ne 0){throw 'Packaged resource performance trial'}
 }

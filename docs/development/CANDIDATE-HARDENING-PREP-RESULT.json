@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Visual classification and capture preparation complete. No further unchanged builds or capture. Only material new defect or new rights/producer/external evidence justifies further in-scope work. P06-01, owner visual/rights, full security and physical gates remain open.",
+  "nextAction": "Verify exact synthetic linked identity admission and regression in triggered packaging/design CI; preserve prior accepted scoped candidate and external gates. No redundant unchanged builds.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4631,5 +4631,26 @@
     ],
     "localReview": "Downloaded archive; verified archive SHA256/CRC, exact six members, receipt commit/executable SHA256, PNG sizes/hashes and decoded dimensions, compared both RGB pixel arrays against prior verified images; identical. No new visual or production source change.",
     "ownerVisualAccepted": false
+  },
+  "pendingLinkedIdentityHardening": {
+    "scope": "Synthetic packaging test-only admission hardening; trusted temporary workspace, no private input or native/device change",
+    "defect": "Two identical linked images with matching import and resource identities did not require known whole-image linked identity before launch; resource extraction does not prove code identity",
+    "priorReceipt": {
+      "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
+      "run": 51913412199,
+      "job": 160503689952,
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2"
+    },
+    "correction": "Require exact known linked size/SHA256 before data-only resource mapping, confirm readback stability, run both image inspections and negative fixtures before either launch, recheck receipt identity before every smoke/performance launch",
+    "newDenials": 4,
+    "negativeCases": [
+      "same-size actual .text mutation",
+      "truncated linked image",
+      "appended linked image",
+      "canonical base offered as linked image (additional explicit identity assertion; prior missing-resource denial still separately exercised)"
+    ],
+    "limits": "Not a hostile-path TOCTOU boundary or arbitrary release verification; no current product code, new provider or formal task admission. Requalification required on legitimate binary changes.",
+    "formalAdmission": false
   }
 }

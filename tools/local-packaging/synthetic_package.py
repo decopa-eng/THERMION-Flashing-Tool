@@ -17,6 +17,11 @@ import struct
 # 71938af776576edc2251c101da5a22fb8874e827, run 51913183496, A/B actual build logs.
 BASE_HASH = "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2"
 BASE_SIZE = 344576
+# Exact synthetic linked result from the reviewed two-build receipt.
+# 1822404f6f1ca2c86f363dc197ac3b2f8a02bf59, run 51913412199.
+# Source/toolchain changes require explicit requalification, never a caller pin.
+LINKED_HASH = "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2"
+LINKED_SIZE = 1716736
 MAGIC = b"THMSYN01"
 RESOURCE_ID = 31000
 RESOURCE_TYPE = 10  # RT_RCDATA
@@ -187,6 +192,11 @@ def generate(directory: Path) -> None:
     write_exact(root / "fixture.rc", rc)
 
 
+def require_linked_identity(data: bytes) -> None:
+    if len(data) != LINKED_SIZE or digest(data) != LINKED_HASH:
+        raise ValueError("exact previously tested synthetic linked preview required")
+
+
 def inspect_linked(base: Path, linked: Path) -> dict:
     original = regular_bytes(base, BASE_SIZE)
     if len(original) != BASE_SIZE or digest(original) != BASE_HASH:
@@ -195,6 +205,7 @@ def inspect_linked(base: Path, linked: Path) -> dict:
     if extract(base, required=False) is not None:
         raise ValueError("base already has reserved resource")
     output = regular_bytes(linked, EXE_CAP - 1)
+    require_linked_identity(output)
     sections = pe_sections(output)
     recovered = extract(linked)
     if recovered != build_resource():
@@ -202,6 +213,8 @@ def inspect_linked(base: Path, linked: Path) -> dict:
     identities = verify_resource(recovered)
     if regular_bytes(base, BASE_SIZE) != original:
         raise ValueError("base changed")
+    if regular_bytes(linked, EXE_CAP - 1) != output:
+        raise ValueError("linked image changed")
     return dict(schema=1, scope="SYNTHETIC_PACKAGING_PREPARATION_ONLY",
                 baseSha256=BASE_HASH, exeSha256=digest(output), exeBytes=len(output),
                 resourceSha256=digest(recovered), resourceBytes=len(recovered),

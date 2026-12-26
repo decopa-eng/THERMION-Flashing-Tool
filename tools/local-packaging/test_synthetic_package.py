@@ -41,7 +41,7 @@ class Contract(unittest.TestCase):
 
 def integration(base: Path, first: Path, second: Path, root: Path):
     ra, rb = p.inspect_linked(base, first), p.inspect_linked(base, second)
-    if ra != rb or first.read_bytes() != second.read_bytes():
+    if ra != rb or p.regular_bytes(first, p.EXE_CAP-1) != p.regular_bytes(second, p.EXE_CAP-1):
         raise AssertionError("packaging is not byte reproducible")
     # The normal preview has no reserved resource; tampered base and
     # non-packaged preview cannot serve as a synthetic linked result.
@@ -56,12 +56,42 @@ def integration(base: Path, first: Path, second: Path, root: Path):
             pass
         else:
             raise AssertionError("modified base accepted")
-        try:
+        # Keep the actual resource-absence test separate from whole-image
+        # identity rejection; otherwise the pin could hide a resource bug.
+        if p.extract(base, required=False) is not None:
+            raise AssertionError("unexpected reserved base resource")
+        with unittest.TestCase().assertRaises(OSError):
+            p.extract(base, required=True)
+        with unittest.TestCase().assertRaisesRegex(ValueError, "exact previously tested synthetic linked preview required"):
             p.inspect_linked(base, base)
-        except (OSError, ValueError):
-            pass
-        else:
-            raise AssertionError("missing resource accepted")
+        # Same-size mutation in the actual executable code section, not a
+        # resource mutation. Reject before data-only mapping or any launch.
+        original = p.regular_bytes(first, p.EXE_CAP - 1)
+        p.require_linked_identity(original)
+        modified = bytearray(original)
+        pe, = struct.unpack_from("<I", original, 60)
+        count, = struct.unpack_from("<H", original, pe + 6)
+        opt_size, = struct.unpack_from("<H", original, pe + 20)
+        table = pe + 24 + opt_size
+        code_offsets = []
+        for i in range(count):
+            at = table + 40*i
+            if original[at:at+8].rstrip(b"\x00") == b".text":
+                size, raw = struct.unpack_from("<II", original, at+16)
+                if size == 0 or raw + size > len(original):
+                    raise AssertionError("invalid actual code fixture")
+                code_offsets.append(raw + size//2)
+        if len(code_offsets) != 1:
+            raise AssertionError("expected one code section")
+        modified[code_offsets[0]] ^= 1
+        bad_linked = parent/"modified-linked.exe"
+        bad_linked.write_bytes(modified)
+        with unittest.TestCase().assertRaisesRegex(ValueError, "exact previously tested synthetic linked preview required"):
+            p.inspect_linked(base, bad_linked)
+        for data in (original[:-1], original+b"\x00"):
+            with unittest.TestCase().assertRaisesRegex(ValueError, "exact previously tested synthetic linked preview required"):
+                p.require_linked_identity(data)
+        print("P06_04_LINKED_IDENTITY_PASS exact=2 code_mutation_denied=1 size_denials=2 wrong_base_as_linked_denied=1")
         generated = parent/"generated"; generated.mkdir()
         p.generate(generated); p.generate(generated)
         payload = generated/"fixture.payload"
