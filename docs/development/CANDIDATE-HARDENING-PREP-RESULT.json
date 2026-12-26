@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Hosted process mitigation observation complete. No repeated unchanged builds. Continue only concrete material defects or new external evidence; formal P06-01, visual/rights, full source security and physical gates remain open.",
+  "nextAction": "Verify portable copy identity self-test and actual prelaunch markers in triggered CI. Historical qualification kit remains bound to its original exact identities; eventual current candidate needs a fresh kit.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5243,5 +5243,16 @@
       "sha256": "5324b48941e364107114628d0054bf4052f7b8efa05a76ae95582b69ff19560d"
     },
     "localReview": "Actual ZIP locally checked using hashlib and zipfile.testzip; six members, both receipt commit/exe identities, actual exe and both PNG byte counts and hashes checked; raw mitigation flags match Windows CI log. PNG digests identical to prior reviewed images. No new pixel inspection or runtime exploit test."
+  },
+  "pendingPortableCopyIdentity": {
+    "scope": "Hosted portable smoke and future client harness source preparation only; historical exact qualification kit unchanged",
+    "gap": "Parsed source bytes and subsequent hash were read separately; staged copy was checked only after execution, not before",
+    "correction": "Bound input below 8 MiB, reject reparse leaf and non-file, hash parsed snapshot and cross-check original, verify staged copy length/hash immediately before launch and after exit; separate inert hosted-only positive/negative fixtures",
+    "plannedFixtures": {
+      "positive": 1,
+      "denials": 2
+    },
+    "limits": "Trusted local temporary workspace, not hostile-path atomic snapshot/TOCTOU guarantee; historical client kit retains previous script hash and must not be silently replaced. No production source change, device operation, or formal admission.",
+    "formalAdmission": false
   }
 }

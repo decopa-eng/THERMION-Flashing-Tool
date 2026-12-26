@@ -20,14 +20,26 @@ if($ClientOffline){
  if($ExpectedSha256 -notmatch '^[0-9a-fA-F]{64}$'){throw 'Exact CI executable SHA-256 required'}
  $clientBuild=Assert-OfflineClient
 }
+# Bound the input before allocation; this harness only admits small preview EXEs.
+$sourceItem=Get-Item -LiteralPath $exe
+if($sourceItem.PSIsContainer -or ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $sourceItem.Length -lt 64 -or $sourceItem.Length -ge 8MB){throw 'Preview source size or type'}
 $bytes=[IO.File]::ReadAllBytes($exe)
+if($bytes.Length -ne $sourceItem.Length){throw 'Preview source size changed'}
 if($bytes.Length -lt 64 -or [BitConverter]::ToUInt16($bytes,0) -ne 0x5a4d){throw 'DOS header'}
 $off=[BitConverter]::ToInt32($bytes,0x3c)
 if($off -lt 64 -or $off -gt ($bytes.Length-96) -or [BitConverter]::ToUInt32($bytes,$off) -ne 0x4550){throw 'PE header'}
 $optional=$off+24
 $flags=[BitConverter]::ToUInt16($bytes,$optional+70)
 if([BitConverter]::ToUInt16($bytes,$off+4) -ne 0x8664 -or [BitConverter]::ToUInt16($bytes,$optional) -ne 0x20b -or [BitConverter]::ToUInt16($bytes,$optional+68) -ne 2 -or ($flags -band 0x4160) -ne 0x4160){throw 'x64 GUI PE mitigations'}
-$hash=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+# Bind the parsed bytes and the identity used for the later copy.
+$alg=[Security.Cryptography.SHA256]::Create()
+try{$hash=([BitConverter]::ToString($alg.ComputeHash($bytes))).Replace('-','').ToLowerInvariant()}finally{$alg.Dispose()}
+if((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'Preview source changed during validation'}
+function Assert-PreviewCopy([string]$Path,[long]$Length,[string]$Digest){
+ $item=Get-Item -LiteralPath $Path
+ if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -ne $Length){throw 'Preview copy size or type'}
+ if((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $Digest){throw 'Preview copy digest'}
+}
 if($ClientOffline){
  if($hash -ne $ExpectedSha256.ToLowerInvariant()){throw 'Executable SHA-256 mismatch'}
  Write-Output "CLIENT_PRECHECK build=$clientBuild sha256=$hash x64=1 active_adapters=0 default_routes=0 elevated=0"
@@ -109,7 +121,6 @@ if($measure){
  [IO.File]::WriteAllBytes($large,$data);$data=$null
 }
 $copy=Join-Path $dir 'THERMION-Offline-Preview.exe'
-Copy-Item -LiteralPath $exe -Destination $copy
 $oldPath=$env:PATH;$proc=$null
 function Status([IntPtr]$h){
  $child=[PreviewProbe]::GetDlgItem($h,105)
@@ -168,7 +179,28 @@ function Measure-Idle([string]$Phase){
  return [ordered]@{phase=$Phase;elapsedMs=[math]::Round($ms,3);cpuMs=[math]::Round($cpu,3);cpuOneCorePercent=[math]::Round(100*$cpu/$ms,6);privateMaxBytes=[long]$max;privateBudgetMet=($max -lt 20000000);cpuBudgetMet=(100*$cpu/$ms -lt 1);samples=$samples}
 }
 try {
+ # The exact copy must be verified before any launch, not only on exit.
+ Copy-Item -LiteralPath $exe -Destination $copy
+ Assert-PreviewCopy $copy $bytes.Length $hash
+ # Negative tests are hosted-only and touch a separate inert data fixture.
+ # Never mutate the actual executable or the clean-client kit.
+ if(-not $ClientOffline){
+   $probe=Join-Path $fixture 'copy-identity-test.dat'
+   [IO.File]::WriteAllBytes($probe,[byte[]](1,2,3,4))
+   $probeHash=(Get-FileHash -LiteralPath $probe -Algorithm SHA256).Hash.ToLowerInvariant()
+   Assert-PreviewCopy $probe 4 $probeHash
+   $denials=0
+   [IO.File]::WriteAllBytes($probe,[byte[]](1,2,3,5))
+   try{Assert-PreviewCopy $probe 4 $probeHash}catch{if($_.Exception.Message -cne 'Preview copy digest'){throw};++$denials}
+   [IO.File]::WriteAllBytes($probe,[byte[]](1,2,3))
+   try{Assert-PreviewCopy $probe 4 $probeHash}catch{if($_.Exception.Message -cne 'Preview copy size or type'){throw};++$denials}
+   if($denials -ne 2){throw 'Preview identity negative fixture survived'}
+   Remove-Item -LiteralPath $probe -Force
+   Write-Output 'PREVIEW_COPY_IDENTITY_SELF_TEST_PASS positive=1 denials=2'
+ }
  $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+ Assert-PreviewCopy $copy $bytes.Length $hash
+ Write-Output "PREVIEW_COPY_IDENTITY_PRELAUNCH_PASS bytes=$($bytes.Length) sha256=$hash"
  $watch=[Diagnostics.Stopwatch]::StartNew()
  $proc=Start-Process -FilePath $copy -WorkingDirectory $dir -PassThru
  $h=[IntPtr]::Zero
@@ -203,7 +235,7 @@ try {
  if(-not $proc.WaitForExit(10000) -or $proc.ExitCode -ne 0){throw 'Preview did not exit cleanly'}
  $files=@(Get-ChildItem -LiteralPath $dir -Force)
  if($files.Count -ne 1 -or $files[0].Name -ne 'THERMION-Offline-Preview.exe'){throw 'Unexpected sidecar'}
- if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Executable changed'}
+ Assert-PreviewCopy $copy $bytes.Length $hash
  if($measure){
    $record=[ordered]@{schema=1;scope='P06-03_PREPARATION_ONLY';commit=$env:GITHUB_SHA;trial=$Trial;runner='windows-2022';image=$env:ImageVersion;exeSha256=$hash;exeBytes=$bytes.Length;startupMs=$startupMs;idle=@($beforeIdle,$afterIdle);reviews=@($smallReview,$archiveReview,$resetReview,$largeReview);largeSyntheticBytes=8388608;largeOutcome='capture_rejected';peakPrivateCommitBytes=$lastMemory[1];peakWorkingSetBytes=$lastMemory[3];exitCode=0;sidecars=0;actualClientRuns=0;physicalAccess=$false;embeddedFactoryData=$false}
    $record|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $PerformanceReport -Encoding utf8
