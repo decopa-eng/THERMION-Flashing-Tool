@@ -10,10 +10,12 @@ constexpr j::Digest digest(unsigned x){j::Digest d{};d[0]=static_cast<std::byte>
 constexpr j::Binding binding{1,2,3,2,digest(4),digest(5)};
 constexpr j::Step a{0,0,4096,digest(6)},b{1,8192,4096,digest(7)};
 enum class Fault{none,append_denied,short_append,flush_denied,readback_corrupt,ack_without_append,cancel_flush,lose_acl};
+enum class ReadFault{none,omit_reserved,ack_only};
 struct Memory final:j::Store{
     std::vector<std::byte> data;
     j::Facts f{true,true,true,true};
     Fault fault{};
+    ReadFault read_fault{};unsigned read_fault_after_flushes{};
     bool exists=false;
     unsigned writes{},flushes{};
     c::CancellationSource* cancel{};
@@ -42,7 +44,14 @@ struct Memory final:j::Store{
     }
     j::Result<std::size_t> read(std::size_t off,std::span<std::byte> out)noexcept override{
         if(off>data.size()||out.size()>data.size()-off)return std::unexpected(j::Error::io);
-        std::copy_n(data.begin()+static_cast<std::ptrdiff_t>(off),out.size(),out.begin());return out.size();
+        const auto f_active=flushes>=read_fault_after_flushes?read_fault:ReadFault::none;
+        if(f_active==ReadFault::ack_only)return out.size();
+        for(std::size_t i=0;i<out.size();++i){
+            // Byte 180 is reserved zero in every canonical record.
+            if(f_active==ReadFault::omit_reserved&&i==180)continue;
+            out[i]=data[off+i];
+        }
+        return out.size();
     }
 };
 struct Oracle final:j::Verifier{
@@ -122,5 +131,23 @@ int main(){
     {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);reject((*x)->complete(),j::Error::denied);}
     {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);m.data[0]^=std::byte{1};reject((*x)->intent(a),j::Error::corrupt);}
     {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);oracle.live_ok=false;reject((*x)->intent(a),j::Error::denied);oracle.live_ok=true;}
-    std::cout<<"P04_06_JOURNAL_PASS torn="<<torn<<" byte_mutations="<<mutants<<" fault_cases="<<faults<<" storage_denials=15 no_resume=1\n";
+    unsigned false_acks=0;
+    for(auto fault:{ReadFault::omit_reserved,ReadFault::ack_only}){
+        {Memory m;m.read_fault=fault;
+            reject(j::Writer::create(binding,m,oracle,token),j::Error::uncertain);
+            CHECK(m.writes==1&&m.data.size()==j::record_bytes);++false_acks;}
+        {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);m.read_fault=fault;
+            reject((*x)->intent(a),j::Error::corrupt);CHECK(m.writes==1);
+            reject((*x)->intent(a),j::Error::retired);++false_acks;}
+        {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);
+            m.read_fault=fault;m.read_fault_after_flushes=2;
+            reject((*x)->intent(a),j::Error::uncertain);CHECK(m.writes==2&&m.data.size()==2*j::record_bytes);
+            reject((*x)->intent(a),j::Error::retired);++false_acks;}
+        {Memory m;auto x=j::Writer::create(binding,m,oracle,token);CHECK(x);CHECK((*x)->intent(a));m.read_fault=fault;
+            reject((*x)->check_pending(a),j::Error::corrupt);CHECK(m.writes==2);
+            reject((*x)->verified(a.expected),j::Error::retired);++false_acks;}
+        {Memory m;m.data=good;m.read_fault=fault;
+            reject(j::inspect(binding,m,token),j::Error::corrupt);CHECK(m.data==good&&m.writes==0);++false_acks;}
+    }
+    std::cout<<"P04_06_JOURNAL_PASS torn="<<torn<<" byte_mutations="<<mutants<<" fault_cases="<<faults<<" false_ack_denials="<<false_acks<<" storage_denials=15 no_resume=1\n";
 }

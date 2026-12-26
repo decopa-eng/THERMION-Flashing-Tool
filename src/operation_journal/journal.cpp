@@ -5,6 +5,24 @@ namespace {
 bool nonzero(const Digest& d)noexcept{return std::any_of(d.begin(),d.end(),[](std::byte x){return x!=std::byte{};});}
 bool valid(const Binding& b)noexcept{return b.device&&b.generation&&b.operation&&b.steps&&b.steps<=max_steps&&nonzero(b.plan)&&nonzero(b.backup);}
 bool safe(Store& s)noexcept{const auto f=s.facts();return f.local&&f.restricted&&f.exclusive&&f.durable;}
+// A full returned count is not proof that the output was populated.
+Record complement(const Record& expected)noexcept{
+    Record out{};for(std::size_t i=0;i<out.size();++i)out[i]=~expected[i];return out;
+}
+Result<void> read_confirmed(Store& store,std::size_t offset,Record& first,const core::CancellationToken& token)noexcept{
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(!safe(store))return std::unexpected(Error::denied);
+    const auto n=store.read(offset,first);
+    if(!n||*n!=first.size())return std::unexpected(Error::corrupt);
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(!safe(store))return std::unexpected(Error::denied);
+    auto second=complement(first);
+    const auto again=store.read(offset,second);
+    if(token.cancelled())return std::unexpected(Error::cancelled);
+    if(!safe(store))return std::unexpected(Error::denied);
+    if(!again||*again!=second.size()||second!=first)return std::unexpected(Error::corrupt);
+    return {};
+}
 bool valid_step(const Step& s,std::uint32_t index)noexcept{return s.index==index&&s.length!=0&&s.offset%4096==0&&s.length%4096==0&&core::ByteRange::make(s.offset,s.length,0x400000).has_value()&&nonzero(s.expected);}
 void put(Record& r,std::size_t off,std::uint64_t n,unsigned width)noexcept{for(unsigned j=0;j<width;++j)r[off+j]=static_cast<std::byte>((n>>(8*j))&255u);}
 std::uint64_t get(const Record& r,std::size_t off,unsigned width)noexcept{std::uint64_t n=0;for(unsigned j=0;j<width;++j)n|=static_cast<std::uint64_t>(std::to_integer<unsigned>(r[off+j]))<<(8*j);return n;}
@@ -32,9 +50,10 @@ Result<void> Writer::persist(Phase p,const Step& step)noexcept{
     const auto size=s_.size();
     if(!size||*size!=off||sequence_>=max_records){retired_=true;return std::unexpected(Error::corrupt);}
     if(sequence_!=0){
-        Record tail{};const auto n=s_.read(off-record_bytes,tail);
+        Record tail{};
+        if(const auto confirmed=read_confirmed(s_,off-record_bytes,tail,token_);!confirmed){retired_=true;return confirmed;}
         const auto digest=platform::sha256(std::span<const std::byte>(tail).first(192),token_);
-        if(!n||*n!=record_bytes||!digest||*digest!=previous_||load(tail,192)!=previous_){
+        if(!digest||*digest!=previous_||load(tail,192)!=previous_){
             retired_=true;return std::unexpected(token_.cancelled()?Error::cancelled:Error::corrupt);
         }
     }
@@ -44,7 +63,7 @@ Result<void> Writer::persist(Phase p,const Step& step)noexcept{
     // Once append is attempted, uncertainty retires the writer; no retry.
     const auto wrote=s_.append(*record);
     if(!wrote||*wrote!=record_bytes||!s_.flush()){retired_=true;return std::unexpected(Error::uncertain);}
-    Record actual{};const auto got=s_.read(off,actual);const auto end=s_.size();
+    auto actual=complement(*record);const auto got=s_.read(off,actual);const auto end=s_.size();
     if(!got||*got!=record_bytes||actual!=*record||!end||*end!=off+record_bytes||!check()){
         retired_=true;return std::unexpected(Error::uncertain);
     }
@@ -70,10 +89,12 @@ Result<void> Writer::check_pending(const Step& step)noexcept{
     if(const auto ok=check();!ok)return ok;
     if(!has_intent_||pending_!=step||sequence_==0){retired_=true;return std::unexpected(Error::denied);}
     const auto size=s_.size();const auto off=static_cast<std::size_t>(sequence_)*record_bytes;
-    Record r{};const auto got=s_.read(off-record_bytes,r);
+    if(!size||*size!=off){retired_=true;return std::unexpected(Error::corrupt);}
+    Record r{};
+    if(const auto confirmed=read_confirmed(s_,off-record_bytes,r,token_);!confirmed){retired_=true;return confirmed;}
     const auto d=platform::sha256(std::span<const std::byte>(r).first(192),token_);
-    if(!size||*size!=off||!got||*got!=record_bytes||!d||*d!=previous_||load(r,192)!=previous_){
-        retired_=true;return std::unexpected(Error::corrupt);
+    if(!d||*d!=previous_||load(r,192)!=previous_){
+        retired_=true;return std::unexpected(token_.cancelled()?Error::cancelled:Error::corrupt);
     }
     return check();
 }
@@ -99,8 +120,8 @@ Result<Review> inspect(const Binding& b,Store& s,const core::CancellationToken& 
     for(std::size_t i=0;i<count;++i){
         if(t.cancelled())return std::unexpected(Error::cancelled);
         if(!safe(s))return std::unexpected(Error::denied);
-        Record r{};const auto n=s.read(i*record_bytes,r);
-        if(!n||*n!=record_bytes)return std::unexpected(Error::corrupt);
+        Record r{};
+        if(const auto confirmed=read_confirmed(s,i*record_bytes,r,t);!confirmed)return std::unexpected(confirmed.error());
         const auto p=static_cast<Phase>(get(r,6,1));
         const Step step{static_cast<std::uint32_t>(get(r,136,4)),static_cast<std::uint32_t>(get(r,140,4)),static_cast<std::uint32_t>(get(r,144,4)),load(r,148)};
         if(i==0){if(p!=Phase::planned||step!=Step{})return std::unexpected(Error::corrupt);}

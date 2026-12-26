@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "63983d06df4ca0600e70bc516fb3fb9fb2833181",
+  "reviewedHead": "b8e58f819f7d955f942884729412da262f1be57c",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,7 +244,7 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PASS_SCOPED_HOST_CHECKS_ONLY",
+  "hostPreparationSubresult": "PENDING_REVALIDATION_AFTER_JOURNAL_MODEL_FIX",
   "nextAction": "Do not rerun unchanged passing tests without a material defect or new acceptance condition. Resolve open external evidence and revalidate the exact eventual admitted candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
@@ -424,5 +424,15 @@
     "reference": "modelFixRevalidation",
     "productionSourceDelta": "M11 only",
     "formalAdmission": false
+  },
+  "pendingJournalFix": {
+    "module": "M13",
+    "finding": "Read adapter can skip a reserved zero byte while claiming full count, defeating zero-initialized exact readback and hash verification.",
+    "scope": "Trusted serialized synthetic journal model, not native storage",
+    "testDenialsPlanned": 10,
+    "productionSourceChanged": true,
+    "recordFormatChanged": false,
+    "publicApiChanged": false,
+    "allFiveWorkflowsRevalidationRequired": true
   }
 }
