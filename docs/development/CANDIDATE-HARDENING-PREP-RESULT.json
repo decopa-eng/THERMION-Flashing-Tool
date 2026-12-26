@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Validate exact max-envelope test-only candidate in triggered host/design CI; no repeated unchanged tests or formal feature admission. Other external gates unchanged.",
+  "nextAction": "Maximum aligned CRC32/SHA256 synthetic test gap closed. No repeated unchanged CI; continue only concrete in-scope defects or new rights/producer evidence. F021 remains disabled; P06-01, visual and rights, full security and physical acceptance remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -732,8 +732,8 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "4ab239ebb16ced5daf8446f7e950a0d4d17c3328",
-    "reference": "crashBoundaryFixtureRevalidation",
+    "testedCommit": "e9c8c3c79aaca48ef68fb4fbe9834ee6f4b949eb",
+    "reference": "maxDumpEnvelopeFixtureRevalidation",
     "workflowsPassed": 2,
     "workflowsTotal": 2,
     "productionSourceDelta": "none (test-only)"
@@ -4407,7 +4407,7 @@
     ],
     "formalAdmission": false
   },
-  "pendingMaxDumpEnvelopeFixtures": {
+  "maxDumpEnvelopeFixtureRevalidation": {
     "scope": "Test-only exact maximum aligned ESP-IDF C3 CRC32 and SHA256 declared flash envelopes, independent Python zlib/hashlib oracle",
     "crcDeclaredBytes": 4194276,
     "shaDeclaredBytes": 4194304,
@@ -4418,6 +4418,52 @@
     "plannedDenials": 6,
     "cases": "Both exact maxima, truncated checksum, last loaded byte corruption, oversized input; CRC partition tail at 4 MiB and modified tail ignored",
     "limits": "Synthetic structure/checksum only; no actual device producer identity or runtime admission, production unchanged",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_MAXIMUM_FLASH_ENVELOPES",
+    "testedCommit": "e9c8c3c79aaca48ef68fb4fbe9834ee6f4b949eb",
+    "runs": [
+      {
+        "id": 51915648518,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51915648489,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "jobs": [
+      {
+        "id": 160510835052,
+        "profile": "linux",
+        "passed": 22
+      },
+      {
+        "id": 160510835204,
+        "profile": "windows",
+        "passed": 24
+      },
+      {
+        "id": 160510835404,
+        "profile": "sanitizer",
+        "passed": 22
+      }
+    ],
+    "positivePerProfile": 4,
+    "denialsPerProfile": 6,
+    "additionalDumpExecutions": 30,
+    "totalDumpExecutions": 2058,
+    "regressionPassed": 68,
+    "hygieneAssertions": 63,
+    "normalPreview": {
+      "bytes": 344576,
+      "sha256": "d1298e87a88e166e077ed15199e03e53946d92008a5df113ea7e7d33c7a70f7e",
+      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "namedImports": 149,
+      "reviewedOrdinals": 1,
+      "iconImages": 4,
+      "fullBrandBytes": 65536
+    }
   }
 }
