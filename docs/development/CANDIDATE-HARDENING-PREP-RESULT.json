@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Retired-close exact candidate preparation evidence closed; do not repeat unchanged CI. Remaining materially useful work: linked static archive/member inventory and notices under R02, scoped security review; external clean client, rights, owner visual and physical gates remain open.",
+  "nextAction": "MAP public-symbol origin preparation verified. Complete outstanding host observation if needed; do not rerun unchanged tests. R02 exact archive origin/hash and applicable notices, R01 entitlement and other rights/external gates remain open. No release or formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -7303,6 +7303,213 @@
       "tlsDirectoryEmpty": true
     },
     "limits": "Same-agent local verification; actual canonical and linked EXE bytes not in the packaging receipts. Linked resource readback and native process execution observed in hosted logs. Host PE static check not a runtime test, full source security audit or entitlement/rights determination. No actual clean Windows client, disk cancellation latency or physical/release admission.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
+  },
+  "r02MapOriginPreparationClosure": {
+    "scope": "R02_HOST_PREPARATION_ONLY",
+    "testedCommit": "1c1104641e75b2fead7c821b9353f249508c9079",
+    "designRun": 51991765836,
+    "reproRun": 51991765811,
+    "builderA": 160751425630,
+    "builderB": 160751425851,
+    "compareJob": 160751827787,
+    "hostRun": 51991765810,
+    "hostJobsAtObservation": [
+      {
+        "id": 160751425785,
+        "name": "linux",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 160751426081,
+        "name": "windows",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 160751426175,
+        "name": "sanitizer",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "designAndReproConclusion": "success",
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "e14c71e3bd9aaa0853361716bb1cd2c6c307358e7b3146897e2c171f276f2d9f",
+      "inputs": 66,
+      "tools": 7,
+      "actualClientRuns": 0
+    },
+    "marker": "R02_LINK_INVENTORY_PASS archives=21 pairs=219 public_rows=2100 archive_rows=2036 denials=17 same_exe=1 rights=0",
+    "artifacts": [
+      {
+        "id": 17929386462,
+        "member": "build-a.json",
+        "bytes": 4709,
+        "sha256": "0eb8963be67dbb553bf5ab9916280276332356b7643390ddee910767631d6a47"
+      },
+      {
+        "id": 17929237148,
+        "member": "build-b.json",
+        "bytes": 4709,
+        "sha256": "3634480de9239b8861184a3843b0a542724d1d486a74c7566a073def80d629e3"
+      },
+      {
+        "id": 17929167479,
+        "member": "link-inventory.json",
+        "bytes": 2755,
+        "sha256": "c97bbcca9e44e2d864d57c700a3226db26bc4dc28b62e16a18f46a454fbc098d"
+      }
+    ],
+    "localVerification": {
+      "allThreeZipSha256CrcAndExactMemberSets": true,
+      "abEqualExceptSlot": true,
+      "commitRunAttemptProfileAndExeMatch": true,
+      "all219PairsSortedUnique": true,
+      "archiveCountsRecomputed": true,
+      "symbolCountsRecomputed": true,
+      "nonAdmissionFlagsVerified": true
+    },
+    "inventory": {
+      "method": "MSVC_MAP_PUBLIC_SYMBOL_ORIGINS",
+      "schema": 2,
+      "publicRows": 2100,
+      "archiveRows": 2036,
+      "otherRows": 64,
+      "absoluteRows": 28,
+      "linkerDefinedRows": 3,
+      "commonRows": 3,
+      "uniquePairs": 219,
+      "archives": 21,
+      "classification": {
+        "staticRuntimeNamedOrigins": {
+          "archives": 4,
+          "pairs": 200,
+          "publicSymbols": 1394
+        },
+        "projectNamedOrigins": {
+          "archives": 9,
+          "pairs": 11,
+          "publicSymbols": 473
+        },
+        "osImportLibraryNamedOrigins": {
+          "archives": 8,
+          "pairs": 8,
+          "publicSymbols": 169
+        }
+      },
+      "counts": [
+        {
+          "archive": "comdlg32.lib",
+          "pairs": 1,
+          "publicSymbols": 4
+        },
+        {
+          "archive": "d2d1.lib",
+          "pairs": 1,
+          "publicSymbols": 4
+        },
+        {
+          "archive": "dwrite.lib",
+          "pairs": 1,
+          "publicSymbols": 3
+        },
+        {
+          "archive": "gdi32.lib",
+          "pairs": 1,
+          "publicSymbols": 7
+        },
+        {
+          "archive": "kernel32.lib",
+          "pairs": 1,
+          "publicSymbols": 96
+        },
+        {
+          "archive": "libcmt.lib",
+          "pairs": 42,
+          "publicSymbols": 105
+        },
+        {
+          "archive": "libcpmt.lib",
+          "pairs": 13,
+          "publicSymbols": 222
+        },
+        {
+          "archive": "libucrt.lib",
+          "pairs": 121,
+          "publicSymbols": 838
+        },
+        {
+          "archive": "libvcruntime.lib",
+          "pairs": 24,
+          "publicSymbols": 229
+        },
+        {
+          "archive": "ntdll.lib",
+          "pairs": 1,
+          "publicSymbols": 9
+        },
+        {
+          "archive": "ole32.lib",
+          "pairs": 1,
+          "publicSymbols": 7
+        },
+        {
+          "archive": "thermion_backup.lib",
+          "pairs": 1,
+          "publicSymbols": 2
+        },
+        {
+          "archive": "thermion_diagnostics.lib",
+          "pairs": 1,
+          "publicSymbols": 1
+        },
+        {
+          "archive": "thermion_digest.lib",
+          "pairs": 1,
+          "publicSymbols": 1
+        },
+        {
+          "archive": "thermion_package.lib",
+          "pairs": 1,
+          "publicSymbols": 27
+        },
+        {
+          "archive": "thermion_platform.lib",
+          "pairs": 1,
+          "publicSymbols": 82
+        },
+        {
+          "archive": "thermion_policy.lib",
+          "pairs": 1,
+          "publicSymbols": 1
+        },
+        {
+          "archive": "thermion_presentation.lib",
+          "pairs": 1,
+          "publicSymbols": 84
+        },
+        {
+          "archive": "thermion_win32_ui.lib",
+          "pairs": 3,
+          "publicSymbols": 271
+        },
+        {
+          "archive": "thermion_workflow.lib",
+          "pairs": 1,
+          "publicSymbols": 4
+        },
+        {
+          "archive": "user32.lib",
+          "pairs": 1,
+          "publicSymbols": 39
+        }
+      ]
+    },
+    "limits": "Hosted MAP public-symbol origin names only, not complete loaded objects, exact archive paths/hashes, retained-byte inventory or entitlement. Local archive receipts contain no canonical executable or raw MAP. Same-agent review. R01-R05 remain open, no clean client or physical acceptance.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
   }

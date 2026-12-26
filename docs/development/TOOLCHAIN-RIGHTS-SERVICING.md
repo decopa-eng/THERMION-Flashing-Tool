@@ -43,3 +43,32 @@ Fourth attempt 51990056876, A job 160745994512: actual MAP exists, exact EXE gua
 Fifth attempt 51991238135, A job 160749737184: row 1 rejected as ten-character angle-bracket standalone origin after byte-identical relink. Published MSVC example in Ghidra MapLoader documentation (https://ghidra.re/ghidra_docs/api/ghidra/app/util/opinion/MapLoader.html) shows <absolute> before <linker-defined>. Recognize that literal separately, with first-row fixture and two additional negative tests; 15 total locally executed denials. This is consistent with the sanitized observed shape, not proof of the exact rejected origin. Preserve strict unknown-marker denial and no raw symbol/path/address output. Actual hosted verification required; no legal approval.
 
 Sixth attempt 51991463097 reached public row 2098, then rejected an eight-character angle-bracket standalone origin. Published MSVC MAP example (https://flylib.com/books/en/4.441.1.87/1/) includes <common> data-symbol pseudo-origins. Support only that literal with separate counter, 17 local negative fixtures total, actual raw token unknown. No claim of actual current inventory success. Prior A/B build receipts from run 51990056876 were independently rechecked in the local runtime by the same agent, both actual ZIP SHA256/CRC, exact member sets, equal JSON except slot; no formal reproducibility comparison job PASS for that failed run. R01-R05 remain OPEN.
+
+## R02 MAP public-symbol origin evidence — verified hosted preparation
+Exact 1c1104641e75b2fead7c821b9353f249508c9079, run 51991765811, A 160751425630, B 160751425851, compare 160751827787 SUCCESS; design 51991765836 SUCCESS. Actual marker: R02_LINK_INVENTORY_PASS archives=21 pairs=219 public_rows=2100 archive_rows=2036 denials=17 same_exe=1 rights=0. A/B canonical receipts record 365056 B e14c71e3bd9aaa0853361716bb1cd2c6c307358e7b3146897e2c171f276f2d9f; the diagnostic relink passed exact hash/size check before parsing. Three actual ZIPs (A 17929386462, B 17929237148, MAP receipt 17929167479) downloaded and locally SHA256/CRC/exact member sets checked; A/B equal except slot; 66 inputs, seven tools. Inventory totals, 219 sorted unique pairs, basename syntax, symbol counts and nonadmission flags independently recomputed by a second implementation operated by the same agent. MAP has 2100 public rows, 2036 archive-attributed, 64 other (28 absolute, three linker-defined, three common; 30 other). No raw MAP or executable bytes in these receipts.
+
+| Archive origin (basename) | Distinct member names | Public-symbol rows |
+| --- | ---: | ---: |
+| comdlg32.lib | 1 | 4 |
+| d2d1.lib | 1 | 4 |
+| dwrite.lib | 1 | 3 |
+| gdi32.lib | 1 | 7 |
+| kernel32.lib | 1 | 96 |
+| libcmt.lib | 42 | 105 |
+| libcpmt.lib | 13 | 222 |
+| libucrt.lib | 121 | 838 |
+| libvcruntime.lib | 24 | 229 |
+| ntdll.lib | 1 | 9 |
+| ole32.lib | 1 | 7 |
+| thermion_backup.lib | 1 | 2 |
+| thermion_diagnostics.lib | 1 | 1 |
+| thermion_digest.lib | 1 | 1 |
+| thermion_package.lib | 1 | 27 |
+| thermion_platform.lib | 1 | 82 |
+| thermion_policy.lib | 1 | 1 |
+| thermion_presentation.lib | 1 | 84 |
+| thermion_win32_ui.lib | 3 | 271 |
+| thermion_workflow.lib | 1 | 4 |
+| user32.lib | 1 | 39 |
+
+Four named static runtime archive origins: libcmt (42 pairs), libcpmt (13), libucrt (121), libvcruntime (24); 200 pairs / 1394 public rows in aggregate. Nine project archive origins: 11 pairs / 473 rows. Eight OS import-library origins: eight pairs / 169 rows, consistent with earlier eight direct DLL evidence (not transitive closure). Basename attribution is not an exact archive path/version or retained-byte inventory. R02 now has actual public-symbol origin evidence for the exact canonical hosted candidate; R01-R05 remain OPEN pending exact library origin/hash, applicable licenses/notices, owner entitlement, servicing and distribution approval. No independent legal or security certification, no product release.
