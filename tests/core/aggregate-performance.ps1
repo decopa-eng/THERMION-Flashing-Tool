@@ -9,7 +9,7 @@ $bytes=$r[0].exeBytes
 $private=@();$cpu=@();$peak=@();$startup=@();$review=@();$index=0
 foreach($t in $r){
  ++$index
- if($t.schema -ne 1 -or $t.scope -cne 'P06-03_PREPARATION_ONLY' -or $t.commit -cne $env:GITHUB_SHA -or $t.trial -ne $index -or $t.exeSha256 -cne $sha -or $sha -notmatch '^[a-f0-9]{64}$' -or $t.exeBytes -ne $bytes -or $t.exitCode -ne 0 -or $t.sidecars -ne 0 -or $t.actualClientRuns -ne 0 -or $t.physicalAccess -or $t.embeddedFactoryData -or $t.largeSyntheticBytes -ne 8388608 -or $t.largeOutcome -cne 'capture_rejected' -or $t.idle.Count -ne 2 -or $t.reviews.Count -ne 3){throw 'Trial identity'}
+ if($t.schema -ne 1 -or $t.scope -cne 'P06-03_PREPARATION_ONLY' -or $t.commit -cne $env:GITHUB_SHA -or $t.trial -ne $index -or $t.exeSha256 -cne $sha -or $sha -notmatch '^[a-f0-9]{64}$' -or $t.exeBytes -ne $bytes -or $t.exitCode -ne 0 -or $t.sidecars -ne 0 -or $t.actualClientRuns -ne 0 -or $t.physicalAccess -or $t.embeddedFactoryData -or $t.largeSyntheticBytes -ne 8388608 -or $t.largeOutcome -cne 'capture_rejected' -or $t.idle.Count -ne 2 -or $t.reviews.Count -ne 4){throw 'Trial identity'}
  foreach($i in $t.idle){
    if($i.samples.Count -ne 21 -or $i.elapsedMs -lt 20000 -or $i.cpuMs -lt 0){throw 'Invalid sample window'}
    $max=($i.samples|ForEach-Object {$_.privateBytes}|Measure-Object -Maximum).Maximum
@@ -17,7 +17,7 @@ foreach($t in $r){
    if($max -ne $i.privateMaxBytes -or [math]::Abs($pct-$i.cpuOneCorePercent) -gt 0.0001 -or $max -le 0){throw 'Invalid aggregate'}
    $private+=$max;$cpu+=$i.cpuOneCorePercent
  }
- $peak+=$t.peakPrivateCommitBytes;$startup+=$t.startupMs;$review+=$t.reviews[2].submitToResultMs
+ $peak+=$t.peakPrivateCommitBytes;$startup+=$t.startupMs;$review+=$t.reviews[3].submitToResultMs
 }
 $maxPrivate=($private|Measure-Object -Maximum).Maximum
 $maxCpu=($cpu|Measure-Object -Maximum).Maximum
