@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "M20 shutdown correction and repin preparation are revalidated. Prefer materially useful remaining software work: deterministic actual M20 worker integration without a production hook, or scoped security/rights evidence; no unchanged CI repetition or formal advancement while clean client and other external gates are open.",
+  "nextAction": "Actual M20 worker fixture passed. Complete current exact candidate benchmark and synthetic packaging evidence; then only materially useful source/security or rights work while external gates remain open. Do not repeat unchanged blocked tests.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6751,6 +6751,72 @@
       }
     },
     "limits": "Same-agent local ZIP/member/receipt checks, not independent reviewer acceptance. Canonical and linked actual binaries not in these ZIPs; their exact identities and readback are CI observations, not locally mapped PE bytes. Actual host EXE separate profile. PNG identity/dimensions checked, no new pixel review. No native wait-failure injection or active disk cancellation latency. No full security scan, clean Windows client, vendor data, device, release or formal acceptance.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
+  },
+  "actualCompositionWorkerRevalidation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "7fb368c239860b3d79b802b55181bc2dd5f77fc6",
+    "architecture": {
+      "revision": "1.3",
+      "commit": "df3d2431f212fdf3ce62e72dbbe7621858fba5b0",
+      "blob": "9a49e90034ef9c70c6378a23756626cfc2d29352",
+      "moduleEdges": 99,
+      "onlyNewEdge": "T02 -> M20",
+      "workflowOnlyRevisionAndPin": true,
+      "ledgerOnlyRevision": true
+    },
+    "designRun": 51980722257,
+    "hostRun": 51980722180,
+    "jobs": {
+      "windows": 160716311935,
+      "linux": 160716311960,
+      "sanitizer": 160716311627
+    },
+    "conclusion": "success",
+    "ctest": {
+      "windows": "25/25",
+      "linux": "22/22",
+      "sanitizer": "22/22"
+    },
+    "workerMarker": "M20_ACTUAL_WORKER_PASS positive=2 late_cancel=1 early_cancel=1 stale_denial=1 close_join=1 discard=1 idempotent=1 immutable=1 no_device_authority=1",
+    "testExeSha256": "11b68c65ef61be5f8d461b056dcb128485af2972e94412079ed401392e277afe",
+    "graph": {
+      "windowsOnTargets": 45,
+      "windowsOffTargets": 20,
+      "linuxOnTargets": 39,
+      "linuxOffTargets": 17,
+      "testExcludedFromProduction": true
+    },
+    "repro": {
+      "run": 51980722197,
+      "compareJob": 160716684332,
+      "conclusion": "success",
+      "builds": 2,
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "sameCanonicalAsPrevious": true,
+      "inputs": 66,
+      "tools": 7,
+      "denials": 12
+    },
+    "hostArtifact": {
+      "id": 17924612557,
+      "bytes": 304447,
+      "sha256": "dce3c8fb50ccd15820a9e1fefe2b90ff4be6c6c2e7e84e30007b354e91a8e8f0",
+      "zipCrcVerified": true,
+      "members": 6,
+      "exeBytes": 364544,
+      "exeSha256": "1024e4d49a13455203b492c33dc8a3d6e61adce6f304316351c5ca80d5257e6c",
+      "enPngSha256": "a6cb2a707fafd0908a95624433beedfefe59d25c928f46a6efce47f159daeee7",
+      "trPngSha256": "8f23bd14297bac3ecbc9378ba35523e652b805a60c63928e731c5c737a7d0e20",
+      "previewReceiptMatches": true
+    },
+    "pendingAtObservation": {
+      "benchmark": 51980722294,
+      "packaging": 51980722326
+    },
+    "limits": "Actual production Worker code compiled into isolated test-only console fixture; real thread, native local synthetic file capture and parser, deterministic signalled-thread cancellation before publication, early request scheduling unspecified, stale ticket denial, close, discard and immutability verified. Does not demonstrate in-flight native disk cancellation latency or injected OS wait failure. Same-agent review. Host archive verified locally, canonical receipt identity from CI; test executable hash from CI log, its bytes not included. No clean Windows client, device, vendor package, release or formal acceptance.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
   }
