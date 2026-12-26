@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify CPU threshold consistency correction with 14 negative cases on normal and synthetic packaged EXE; preserve prior success and failure records. No formal advancement or repeated unchanged tests.",
+  "nextAction": "CPU-boundary regression and shared validator revalidation closed on the exact hosted candidate. No further identical benchmark reruns warranted. P06-01 remains owner-deferred; only materially useful scoped security and rights preparation may continue. Actual client, physical and release gates cannot advance without required evidence.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6984,5 +6984,74 @@
     },
     "limits": "Local actual ZIP/receipt and regenerated synthetic resource verification by same agent, not independent security review. Actual canonical and linked EXEs not in the receipt archives. Prior 13-case revision PASS, not proof of the newest 14-case revision. No clean client, hardware or release admission.",
     "formalAdmission": false
+  },
+  "cpuBudgetBoundaryClosure": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "be50a4ca7c70254ccb32ad9c41ff7ab38e982ba5",
+    "designRuns": [
+      51983174215,
+      51983538531
+    ],
+    "hostRun": 51983174268,
+    "hostJobs": {
+      "windows": 160724126616,
+      "linux": 160724126960,
+      "sanitizer": 160724126842
+    },
+    "ctest": {
+      "windows": "25/25",
+      "linux": "22/22",
+      "sanitizer": "22/22"
+    },
+    "normal": {
+      "run": 51983174334,
+      "job": 160724126602,
+      "negativeCases": 14,
+      "artifactId": 17925129336,
+      "archiveBytes": 3196,
+      "archiveSha256": "f4c9c11557ce1ec0395b4e77b479522fb577e943872d26545d0b0bb71af21eec",
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "maxIdlePrivateBytes": 18264064,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 21352448,
+      "maxStartupMs": 172.586,
+      "maxLargeReviewMs": 127.855
+    },
+    "packaged": {
+      "run": 51983174247,
+      "job": 160724126472,
+      "negativeMeasurementCases": 14,
+      "negativePackagingCases": 24,
+      "artifactId": 17926335263,
+      "archiveBytes": 4507,
+      "archiveSha256": "cb101279ea1c333826e1d4031be9cda31796e9d51e53440e26c925f89e1ec07c",
+      "bytes": 1737216,
+      "sha256": "f6953fbe3489c67681c0b69bde7aafefe0659e53c1868d5b4f1948c04477b0ab",
+      "maxIdlePrivateBytes": 17952768,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 21417984,
+      "maxStartupMs": 172.251,
+      "maxLargeReviewMs": 143.343,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416"
+    },
+    "conclusion": "success",
+    "localVerification": {
+      "actualArchiveSha256AndCrc": true,
+      "exactMemberSets": true,
+      "trials": 6,
+      "windows": 12,
+      "samples": 252,
+      "reviewTimings": 24,
+      "integerCounterAndLifetimeBoundsChecked": true,
+      "ratioThresholdAndBudgetFlagsChecked": true,
+      "aggregateMetricsRecomputed": true,
+      "syntheticResourceRegenerated": true
+    },
+    "limits": "Same-agent hosted and local receipt verification; no actual canonical/linked EXE bytes in receipt archives, no independent security scan, clean Windows client, actual in-flight disk cancellation latency, injected wait failure, actual vendor package, hardware or release admission. Formal gates unchanged.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
