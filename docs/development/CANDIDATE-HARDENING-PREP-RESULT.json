@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Scoped AMD64 relocation policy preparation complete. No repetitive unchanged builds; continue only material new defects or external evidence. P06-01, owner visual/rights, full security and physical acceptance remain open.",
+  "nextAction": "Validate hosted mitigation observation and classification fixtures on actual Windows runner; no production change. Preserve all existing gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5170,5 +5170,24 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded archives verified using Python hashlib and zipfile.testzip. Six trial IDs/commit/EXE identities and exit/isolation flags, 12 ordered idle windows each with 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, recorded window budget flags, linked receipt identity, five role byte totals and no final/physical/vendor/brand admission checked. CI logs confirm all three budgets per profile. No new independent image pixel or resource-body regeneration claim."
+  },
+  "pendingHostedMitigationObservation": {
+    "scope": "Read-only observation of own exact hosted Windows preview child; no policy changes",
+    "gap": "Static PE mitigations checked but operating-system process policy not observed",
+    "api": "GetProcessMitigationPolicy",
+    "references": [
+      "https://learn.microsoft.com/en-us/windows/desktop/api/processthreadsapi/nf-processthreadsapi-getprocessmitigationpolicy",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-process_mitigation_dep_policy",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-process_mitigation_aslr_policy",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-process_mitigation_control_flow_guard_policy",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-process_mitigation_policy"
+    ],
+    "expected": "DEP enabled, bottom-up and high-entropy ASLR, CFG enabled; no mandatory ASLR or StrictCFG assumption",
+    "plannedFixtures": {
+      "positive": 2,
+      "denials": 5
+    },
+    "limits": "Queries and checks flags only. No exploit test, entropy measurement, process policy change, broad runtime protection guarantee, clean Windows 11 evidence, or formal acceptance. API or expected-bit failure is not an optional visual capture error.",
+    "formalAdmission": false
   }
 }

@@ -43,6 +43,28 @@ public sealed class ThermionCaptureUnavailable : Exception {
 }
 public static class ThermionVisual {
  [StructLayout(LayoutKind.Sequential)] struct Rect {public int L,T,R,B;}
+ // Read-only policy observation of the child launched by this hosted test.
+ // Microsoft PROCESS_MITIGATION_POLICY: DEP=0, ASLR=1, CFG=7.
+ [StructLayout(LayoutKind.Sequential)] struct DepPolicy {public uint Flags;public byte Permanent;}
+ [DllImport("kernel32.dll",SetLastError=true)] static extern uint GetProcessId(IntPtr process);
+ [DllImport("kernel32.dll",EntryPoint="GetProcessMitigationPolicy",SetLastError=true)]
+ static extern bool QueryDep(IntPtr process,int policy,out DepPolicy buffer,UIntPtr length);
+ [DllImport("kernel32.dll",EntryPoint="GetProcessMitigationPolicy",SetLastError=true)]
+ static extern bool QueryFlags(IntPtr process,int policy,out uint flags,UIntPtr length);
+ public static bool ExpectedPolicies(uint dep,uint aslr,uint cfg) {
+   return (dep&1u)==1u && (aslr&5u)==5u && (cfg&1u)==1u;
+ }
+ public static uint[] Mitigations(IntPtr process,IntPtr window,uint pid) {
+   Owned(window,pid);
+   if(process==IntPtr.Zero||GetProcessId(process)!=pid)throw new InvalidOperationException("Mitigation process identity");
+   DepPolicy dep;uint aslr,cfg;
+   if(Marshal.SizeOf(typeof(DepPolicy))!=8)throw new InvalidOperationException("DEP layout");
+   if(!QueryDep(process,0,out dep,(UIntPtr)8))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+   if(!QueryFlags(process,1,out aslr,(UIntPtr)4))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+   if(!QueryFlags(process,7,out cfg,(UIntPtr)4))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+   if(!ExpectedPolicies(dep.Flags,aslr,cfg))throw new InvalidOperationException("Expected runtime mitigation absent");
+   return new uint[]{dep.Flags,dep.Permanent,aslr,cfg};
+ }
  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
@@ -112,6 +134,13 @@ public static class ThermionVisual {
     $null -ne (Capture-UnavailableReason $lookalike) -or
     $null -ne (Capture-UnavailableReason $identity)){throw 'Visual failure classification self-test'}
  Write-Output 'BRAND_VISUAL_CLASSIFICATION_PASS optional=3 denied=3'
+ # Test policy interpretation independently of actual OS queries.
+ if(-not [ThermionVisual]::ExpectedPolicies(1,5,1) -or
+    -not [ThermionVisual]::ExpectedPolicies(3,15,7)){throw 'Mitigation positive fixture'}
+ foreach($case in @(@{d=0;a=5;c=1},@{d=1;a=4;c=1},@{d=1;a=1;c=1},@{d=1;a=5;c=0},@{d=2;a=5;c=2})){
+   if([ThermionVisual]::ExpectedPolicies($case.d,$case.a,$case.c)){throw 'Mitigation negative fixture'}
+ }
+ Write-Output 'HOST_MITIGATION_POLICY_SELF_TEST_PASS positive=2 denials=5'
  $copy=Join-Path $dir 'THERMION-Offline-Preview.exe'
  Copy-Item -LiteralPath $source -Destination $copy
  if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Copy identity'}
@@ -125,6 +154,9 @@ public static class ThermionVisual {
  }
  if($window -eq [IntPtr]::Zero -or $proc.MainWindowTitle -notlike '*Offline Preview*'){throw 'Window readiness'}
  if([ThermionVisual]::Text($window,[uint32]$proc.Id,105) -notlike '*OFFLINE PREVIEW*startup self-test passed*no device access*'){throw 'Unexpected English startup status'}
+ $modes=[ThermionVisual]::Mitigations($proc.Handle,$window,[uint32]$proc.Id)
+ $result.runtimeMitigations=[ordered]@{scope='HOSTED_PROCESS_OBSERVATION_ONLY';depFlags=$modes[0];depPermanent=($modes[1] -ne 0);aslrFlags=$modes[2];cfgFlags=$modes[3];depEnabled=$true;bottomUpAslr=$true;highEntropyAslr=$true;cfgEnabled=$true}
+ Write-Output "HOST_MITIGATION_POLICY_OBSERVED dep=$($modes[0]) permanent=$($modes[1]) aslr=$($modes[2]) cfg=$($modes[3]) exe_sha256=$hash"
  foreach($lang in @('en','tr')){
    if($lang -eq 'tr'){
      [ThermionVisual]::Language($window,[uint32]$proc.Id)
