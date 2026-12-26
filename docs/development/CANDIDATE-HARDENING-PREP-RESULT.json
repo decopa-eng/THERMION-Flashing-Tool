@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate corrected exact public diagnostic integration build, native window fixtures, PE audits and package identities. Initial compile failures retained; no runtime or formal acceptance claim.",
+  "nextAction": "Verify exact packaging repin, collect completed benchmark evidence and inspect new layout; hosted end-to-end diagnostic worker and interactive dialog remain open. Preserve all initial failures and formal gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6053,6 +6053,54 @@
       "benchmarkJob": 160653492039,
       "diagnostic": "MSVC C1083: display_source.hpp includes thermion/reporting/report.hpp, but PRIVATE dependency of thermion_workflow does not propagate compile include path to thermion_preview",
       "correction": "Declare existing architecture-permitted M16 target thermion_reporting as explicit PRIVATE M20 compile/link dependency; retain existing shared header and all source authority checks. No new calls to reporting or device operations.",
+      "formalAdmission": false
+    },
+    "buildCorrectionEvidence": {
+      "commit": "d841ac88e9a9e69134b99a69f57c02469fb40613",
+      "hostRun": 51961246905,
+      "hostJobs": [
+        160654798101,
+        160654798776,
+        160654798372
+      ],
+      "hostPassed": [
+        24,
+        22,
+        22
+      ],
+      "nativeWindow": {
+        "languages": 2,
+        "wrongCompletionDenials": 2,
+        "closeCancel": 1,
+        "noAuthority": true
+      },
+      "normal": {
+        "bytes": 361984,
+        "sha256": "f18ce87cf987bed385a88e4f31aaad07e622a89f5859a2c8b9be1913d91a2206",
+        "runtimeFlags": {
+          "dep": 3,
+          "permanent": 1,
+          "aslr": 5,
+          "cfg": 1
+        },
+        "visualCaptures": 2
+      },
+      "reproRun": 51961246867,
+      "compareJob": 160655143819,
+      "canonical": {
+        "bytes": 361984,
+        "sha256": "e732575611ce2691d8d68d8b39ea1d9bd2cd30c4977d688a3ad0a6659c2eba99"
+      },
+      "packagingFailure": {
+        "run": 51961246953,
+        "job": 160654798399,
+        "reason": "Old exact base size rejected changed preview before resource readback or linked launch",
+        "linkedStaticBuilds": 2,
+        "bytes": 1734144,
+        "sha256": "acc1e776a0d1599110fb89e5c1be15fe11737cdcdf15320f8e0040934d2da64e",
+        "directImportInventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+        "correction": "Repin exact observed canonical and synthetic linked identities; retain all denials and require fresh complete packaging validation."
+      },
       "formalAdmission": false
     }
   }
