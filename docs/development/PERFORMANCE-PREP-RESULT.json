@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "task": "P06-03",
+  "scope": "PREPARATION_ONLY_HOST_BUDGETS_MET_FORMAL_TASK_NOT_ADMITTED",
+  "testedCommit": "a5d36548f5fee37614b49cadfd361359aa93d3f4",
+  "architectureBlob": "3baf4f441ff795249311267f93812a18df559bb5",
+  "workflowBlob": "779de8eb68b5dee763f2abd7865ab71d2f0142c9",
+  "profile": "windows-2022; canonical Release static CRT unsigned test-disabled preview; no physical device",
+  "baseline": {
+    "commit": "f9823a0c12d09124e3d93005397db7193ba9014c",
+    "run": 51869366413,
+    "artifact": 17881410640,
+    "archiveDigest": "sha256:12f4024961abb2dc811110e78f4c48136eb08fde9b8622ae8ac7d402853260c7",
+    "exeBytes": 258048,
+    "exeSha256": "0b9df4add82c85b5365b6b0e35f4052a9a801202e370bb5cbeb737dc0755329d",
+    "startupPrivateMax": 8384512,
+    "postReviewPrivateMax": 17956864,
+    "cpuOneCorePercentMax": 0,
+    "peakPrivateCommitMax": 26484736,
+    "peakWorkingSetMax": 60026880,
+    "startupMsMax": 177.78,
+    "largeReviewMsMax": 119.175,
+    "reviewsPerTrial": 3
+  },
+  "optimized": {
+    "commit": "a5d36548f5fee37614b49cadfd361359aa93d3f4",
+    "run": 51870672571,
+    "job": 160366863774,
+    "artifact": 17881448388,
+    "archiveDigest": "sha256:0b7dc02105235205b6513b382d24c2cad4793fdb5193111d8ff9dabf0e5c3ba7",
+    "archiveBytes": 3177,
+    "exeBytes": 258560,
+    "exeSha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+    "startupPrivateMax": 8486912,
+    "postReviewPrivateMax": 17952768,
+    "cpuOneCorePercentMax": 0,
+    "peakPrivateCommitMax": 21319680,
+    "peakWorkingSetMax": 54325248,
+    "startupMsMax": 183.507,
+    "largeReviewMsMax": 128.536,
+    "reviewsPerTrial": 4,
+    "trials": [
+      {
+        "trial": 1,
+        "startupMs": 170.815,
+        "startupPrivate": 8486912,
+        "postReviewPrivate": 17555456,
+        "cpuStartup": 0,
+        "cpuPost": 0,
+        "peakPrivateCommit": 21106688,
+        "peakWorkingSet": 54325248,
+        "largeReviewMs": 116.442
+      },
+      {
+        "trial": 2,
+        "startupMs": 183.507,
+        "startupPrivate": 8359936,
+        "postReviewPrivate": 17952768,
+        "cpuStartup": 0,
+        "cpuPost": 0,
+        "peakPrivateCommit": 21319680,
+        "peakWorkingSet": 54247424,
+        "largeReviewMs": 128.536
+      },
+      {
+        "trial": 3,
+        "startupMs": 169.88,
+        "startupPrivate": 8355840,
+        "postReviewPrivate": 17346560,
+        "cpuStartup": 0,
+        "cpuPost": 0,
+        "peakPrivateCommit": 20840448,
+        "peakWorkingSet": 54013952,
+        "largeReviewMs": 128.498
+      }
+    ]
+  },
+  "delta": {
+    "exeBytes": {
+      "absolute": 512,
+      "percent": 0.1984126984126984
+    },
+    "startupPrivateMax": {
+      "absolute": 102400,
+      "percent": 1.2212994626282365
+    },
+    "postReviewPrivateMax": {
+      "absolute": -4096,
+      "percent": -0.02281021897810219
+    },
+    "peakPrivateCommitMax": {
+      "absolute": -5165056,
+      "percent": -19.502010516548097
+    },
+    "peakWorkingSetMax": {
+      "absolute": -5701632,
+      "percent": -9.498464687819856
+    },
+    "startupMsMax": {
+      "absolute": 5.727000000000004,
+      "percent": 3.2213972325345956
+    },
+    "largeReviewMsMax": {
+      "absolute": 9.361000000000004,
+      "percent": 7.854835326200968
+    }
+  },
+  "coverage": {
+    "launches": 3,
+    "idleWindows": 6,
+    "idleSamples": 126,
+    "secondsPerIdleWindow": 20,
+    "largeSyntheticBytes": 8388608,
+    "largeOutcome": "capture_rejected",
+    "actualFileReviews": 12,
+    "additionalTighterBudgetDenials": 7,
+    "additionalTighterBudgetAccepts": 3,
+    "fullSyntheticCatalogReachesDigestDenial": true
+  },
+  "limits": {
+    "genericImage": 8388608,
+    "genericTotal": 33554432,
+    "previewImage": 1318176,
+    "previewTotal": 1373616
+  },
+  "targets": {
+    "previewExeUnder5000000": true,
+    "idlePrivateUnder20000000": true,
+    "idleCpuUnderOneCore1Percent": true,
+    "finalEmbeddedExeVerified": false
+  },
+  "regression": {
+    "run": 51870672514,
+    "windows": "24/24",
+    "linux": "22/22",
+    "sanitizer": "22/22",
+    "designRun": 51870672547,
+    "conclusion": "success"
+  },
+  "reproducibility": {
+    "run": 51870672606,
+    "builds": 2,
+    "comparisonJob": 160367185678,
+    "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+    "sourceFiles": 63,
+    "tools": 7,
+    "comparisonDenials": 10,
+    "conclusion": "success"
+  },
+  "limitations": "Separate hosted runs; extra tiny review in optimized profile prevents stale result; not controlled causal isolation of all resource changes. Post-review private commit essentially unchanged; startup and max observed submit-to-result times higher. Peak private commit and peak working set lower in observed trials. CPU resolution and sampling limited; not universal zero CPU. Startup and review times include polling/automation. No real transfer throughput, clean Win11, final brand/vendor payload, or physical acceptance. No new client receipt; original pinned client kit unchanged. No formal task or gate PASS. Same-agent review.",
+  "formalTaskNext": "P06-01",
+  "nextPreparation": "P06-04"
+}
