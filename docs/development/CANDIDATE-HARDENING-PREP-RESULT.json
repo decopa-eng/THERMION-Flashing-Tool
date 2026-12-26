@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact visual failure-classification candidate and actual capture outcome; owner visual acceptance remains separate. No repeated unchanged audits; F021/physical/rights/security/client gates remain open.",
+  "nextAction": "Visual classification and capture preparation complete. No further unchanged builds or capture. Only material new defect or new rights/producer/external evidence justifies further in-scope work. P06-01, owner visual/rights, full security and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "43b756b674341937b74e7c47f4d6ed1ec031ec68",
-    "reference": "hostedVisualEvidenceValidation",
+    "testedCommit": "ef86586ced4e1b468bde95d9f251af9da6605f0d",
+    "reference": "visualFailureClassificationRevalidation",
     "workflowsPassed": 2,
     "workflowsTotal": 2,
-    "productionSourceDelta": "none (visual test and reviewed workflow only)"
+    "productionSourceDelta": "none (test-only classification hardening)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -4546,7 +4546,7 @@
     "cleanWindows11Verified": false,
     "physicalAccess": false
   },
-  "pendingVisualFailureClassification": {
+  "visualFailureClassificationRevalidation": {
     "scope": "Test-only hardening of hosted visual evidence classification; prior verified images remain valid for their exact candidate",
     "defect": "Broad catch classified unexpected window identity, language, setup and output failures as optional backend unavailability",
     "correction": "Sealed managed exception with two fixed backend reasons, bounded typed inner-chain classification, rethrow all other errors after partial image cleanup",
@@ -4555,6 +4555,81 @@
       "denied": 3
     },
     "productionSourceDelta": "none",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_FAIL_CLOSED_CLASSIFICATION_AND_ACTUAL_CAPTURE",
+    "testedCommit": "ef86586ced4e1b468bde95d9f251af9da6605f0d",
+    "runs": [
+      {
+        "id": 51916945366,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51916945419,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "jobs": [
+      {
+        "id": 160514953945,
+        "profile": "linux",
+        "passed": 22
+      },
+      {
+        "id": 160514954071,
+        "profile": "sanitizer",
+        "passed": 22
+      },
+      {
+        "id": 160514954080,
+        "profile": "windows",
+        "passed": 24
+      }
+    ],
+    "classification": {
+      "optional": 3,
+      "denied": 3
+    },
+    "artifact": {
+      "id": 17898904527,
+      "bytes": 290827,
+      "sha256": "5675c458b57be7d711edd3eac349acc7ead6c6759b95fcd0d3419651f0e1120b",
+      "members": 6,
+      "localDigestMatched": true,
+      "zipCrcPassed": true
+    },
+    "exe": {
+      "bytes": 344576,
+      "sha256": "5a61b8ee86451c0279dc8687b9a9c8d356c53a8d6721ceb7495cec97480434af"
+    },
+    "images": [
+      {
+        "name": "preview-en.png",
+        "language": "en",
+        "width": 776,
+        "height": 589,
+        "bytes": 57649,
+        "sha256": "fda5e0fd4615299a36243b25dac3f28c446692f6df49d637db3be02dc108a349",
+        "quantizedColors": 346,
+        "cyanSamples": 763,
+        "amberSamples": 851,
+        "priorPixelIdentical": true
+      },
+      {
+        "name": "preview-tr.png",
+        "language": "tr",
+        "width": 776,
+        "height": 589,
+        "bytes": 57942,
+        "sha256": "ce5d76cfa1a1272ec9e9feadb3e523e474ba7abbb39231fa309c3cb821e43f91",
+        "quantizedColors": 354,
+        "cyanSamples": 911,
+        "amberSamples": 992,
+        "priorPixelIdentical": true
+      }
+    ],
+    "localReview": "Downloaded archive; verified archive SHA256/CRC, exact six members, receipt commit/executable SHA256, PNG sizes/hashes and decoded dimensions, compared both RGB pixel arrays against prior verified images; identical. No new visual or production source change.",
+    "ownerVisualAccepted": false
   }
 }
