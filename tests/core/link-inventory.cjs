@@ -1,54 +1,71 @@
 "use strict";
-// P06-05 R02: selected-member trace only, not a final linked-byte SBOM.
-// No raw linker output, symbol names or full paths in the receipt.
+// R02 preparation: public-symbol origin inventory, not a complete linked-byte SBOM.
+// Never emit symbols, addresses, raw map contents or full paths.
 const fs=require("node:fs");
-function parseTrace(raw){
-    if(typeof raw!=="string"||raw.length===0||raw.length>8*1024*1024)throw Error("Link trace size");
-    const name=(v,ext)=>{
-        const leaf=v.split(/[\\/]/).pop();
-        if(!leaf||leaf.length>240||!(/^[A-Za-z0-9_.$@+-]+$/.test(leaf))||!ext.test(leaf))throw Error("Unrecognized link trace name");
-        return leaf;
-    };
-    let searched=0,loaded=0,found=0,referenced=0;
+function parseMap(raw){
+    if(typeof raw!=="string"||!raw.length||raw.length>8*1024*1024||raw.includes("\0"))throw Error("Map size or encoding");
     const pairs=new Map();
-    for(const line of raw.split(/\r?\n/)){
-        if(/^\s*Searching\s+.*\.lib:\s*$/i.test(line))++searched;
-        if(/^\s*Found\b/i.test(line))++found;
-        if(/^\s*Referenced in\b/i.test(line))++referenced;
-        if(!/^\s*Loaded\b/i.test(line))continue;
-        const match=line.match(/^\s*Loaded\s+(.+?\.lib)\((.+)\)\s*$/i);
-        if(!match||++loaded>8192)throw Error("Unrecognized or excessive loaded event");
-        const library=name(match[1],/\.lib$/i).toLowerCase();
-        const member=name(match[2],/\.(?:obj|dll|o)$/i);
-        const key=library+"|"+member;
-        pairs.set(key,{library,member,events:(pairs.get(key)?.events||0)+1});
+    let started=false,ended=false,publicRows=0,archiveRows=0,otherRows=0;
+    function leaf(v,ext){
+        const name=v.split(/[\\/]/).pop();
+        if(!name||name.length>240||!/^[A-Za-z0-9_.$@+-]+$/.test(name)||!ext.test(name))throw Error("Unrecognized map origin");
+        return name;
     }
-    if(!searched||!loaded||!pairs.size)throw Error(`Missing linker selection evidence: searches=${searched} loads=${loaded} found=${found} referenced=${referenced} chars=${raw.length}`);
+    for(const line of raw.split(/\r?\n/)){
+        if(/^\s*Address\s+Publics by Value\s+Rva\+Base\s+Lib:Object\s*$/i.test(line)){
+            if(started)throw Error("Duplicate map public header");
+            started=true;continue;
+        }
+        if(!started||ended)continue;
+        if(/^\s*entry point at\s+[0-9a-f]{4}:[0-9a-f]{8,16}\s*$/i.test(line)){ended=true;continue;}
+        if(!line.trim())continue;
+        // Public symbol and address columns are intentionally never retained.
+        const m=line.match(/^\s*[0-9a-f]{4}:[0-9a-f]{8,16}\s+\S+\s+[0-9a-f]{8,16}\s+((?:[fi]\s+)*)(.+?)\s*$/i);
+        if(!m||++publicRows>65536)throw Error("Unrecognized or excessive map public row");
+        const origin=m[2].trim();
+        if(/^\*(?:ABS|UND|IMPORT|LINKER)\*$/i.test(origin)){++otherRows;continue;}
+        // Archive names in MAP commonly omit .lib; normalize that suffix.
+        // Drive-colon in a standalone path is not an archive separator.
+        const pair=origin.match(/^(.+?)\s*:\s*(.+)$/);
+        if(!pair||/^[A-Za-z]:[\\/]/.test(origin)){
+            leaf(origin,/\.(?:obj|o|dll)$/i);++otherRows;continue;
+        }
+        const lib=leaf(pair[1].trim(),/^[A-Za-z0-9_.$@+-]+$/).toLowerCase();
+        const library=lib.endsWith(".lib")?lib:lib+".lib";
+        const member=leaf(pair[2].trim(),/\.(?:obj|o|dll)$/i);
+        ++archiveRows;
+        const key=library+"|"+member;
+        pairs.set(key,{library,member,publicSymbols:(pairs.get(key)?.publicSymbols||0)+1});
+        if(pairs.size>8192)throw Error("Map member cap");
+    }
+    if(!started||!ended||!publicRows||!archiveRows||!pairs.size)throw Error(`Incomplete map evidence: header=${Number(started)} end=${Number(ended)} rows=${publicRows} archiveRows=${archiveRows}`);
     const members=[...pairs.values()].sort((a,b)=>a.library===b.library?(a.member<b.member?-1:a.member>b.member?1:0):(a.library<b.library?-1:1));
     const archives=[...new Set(members.map(x=>x.library))];
-    if(!archives.includes("thermion_win32_ui.lib")||!archives.includes("libcmt.lib"))throw Error("Expected project and static CRT selection absent");
-    return {searchedEvents:searched,loadedEvents:loaded,foundEvents:found,referencedEvents:referenced,uniquePairs:members.length,archives,members};
+    if(!archives.includes("thermion_win32_ui.lib")||!archives.includes("libcmt.lib"))throw Error("Expected project and static CRT map origins absent");
+    return {method:"MSVC_MAP_PUBLIC_SYMBOL_ORIGINS",publicRows,archiveRows,otherRows,uniquePairs:members.length,archives,members};
 }
 function selfTest(){
-    const valid=String.raw`    Searching C:\Toolchain\libcmt.lib:
-        Loaded LIBCMT.lib(exe_main.obj)
-    Searching D:\Build\thermion_win32_ui.lib:
-        Loaded thermion_win32_ui.lib(C:\Build\window.cpp.obj)
-        Loaded libcmt.lib(exe_main.obj)
-        Loaded kernel32.lib(KERNEL32.dll)`;
-    const result=parseTrace(valid);
-    if(result.loadedEvents!==4||result.uniquePairs!==3||result.archives.length!==3||result.members.find(x=>x.library==="libcmt.lib").events!==2||JSON.stringify(result).includes("\\\\"))throw Error("Positive link trace fixture");
+    const header=" Address Publics by Value Rva+Base Lib:Object";
+    const end=" entry point at 0001:00000000";
+    const rows=[
+      " 0001:00000000 fake_main 0000000140001000 f main.cpp.obj",
+      " 0001:00000010 fake_crt 0000000140001010 f libcmt:exe_main.obj",
+      " 0001:00000020 fake_ui 0000000140001020 f i thermion_win32_ui.lib:window.cpp.obj",
+      " 0001:00000030 fake_dup 0000000140001030 libcmt : exe_main.obj",
+      " 0002:00000000 fake_import 0000000140002000 kernel32:KERNEL32.dll",
+      " 0000:00000000 fake_abs 0000000000000000 *ABS*",
+      " 0001:00000040 fake_path 0000000140001040 f C:\\Build\\main.obj"
+    ];
+    const valid=[header,...rows,end," Static symbols"," ignored"].join("\n");
+    const x=parseMap(valid);
+    if(x.publicRows!==7||x.archiveRows!==4||x.otherRows!==3||x.uniquePairs!==3||x.members.find(v=>v.library==="libcmt.lib").publicSymbols!==2||JSON.stringify(x).includes("fake_")||JSON.stringify(x).includes("Build"))throw Error("Positive map fixture");
+    const bad=["",valid.replace(header,""),valid.replace(end,""),valid.replace(header,header+"\n"+header),valid.replace("libcmt:exe_main.obj","libcmt:private file.obj"),valid.replace("window.cpp.obj","window.txt"),valid.replace(/libcmt/g,"other"),valid.replace(/thermion_win32_ui/g,"other"),[header,rows[0],end].join("\n"),valid.replace(rows[1],"broken row"),valid+"\0"];
     let denied=0;
-    for(const bad of ["",valid.split(/\r?\n/).filter(l=>!/^\s*Loaded\b/i.test(l)).join("\n"), "Searching libcmt.lib:\nLoaded libcmt.lib(exe_main.obj)",valid+"\n Loaded invalid",valid+"\n Loaded fake.lib(private file.obj)",valid+"\n Loaded fake.lib(member.txt)",valid.replace(/Searching/g,"Looked"),valid.replace(/libcmt\.lib/gi,"other.lib"),valid.replace(/thermion_win32_ui\.lib/gi,"other.lib")]){
-        let rejected=false;try{parseTrace(bad)}catch{rejected=true}
-        if(!rejected)throw Error("Link trace negative fixture survived");
-        ++denied;
-    }
+    for(const input of bad){let rejected=false;try{parseMap(input)}catch{rejected=true}if(!rejected)throw Error("Map negative fixture survived");++denied}
     return denied;
 }
 const denials=selfTest();
-if(process.argv.length!==3)throw Error("Expected trace file");
+if(process.argv.length!==3)throw Error("Expected map file");
 const input=process.argv[2];
-if(fs.statSync(input).size>8*1024*1024)throw Error("Link trace file cap");
-const result=parseTrace(fs.readFileSync(input,"utf8"));
-process.stdout.write(JSON.stringify({schema:1,selfTestDenials:denials,...result}));
+if(fs.statSync(input).size>8*1024*1024)throw Error("Map file cap");
+process.stdout.write(JSON.stringify({schema:2,selfTestDenials:denials,...parseMap(fs.readFileSync(input,"utf8"))}));

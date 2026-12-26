@@ -24,33 +24,30 @@ if((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $out)){throw 'Inve
 New-Item -ItemType Directory -Path $work|Out-Null
 $stdout=Join-Path $work 'link.stdout'
 $stderr=Join-Path $work 'link.stderr'
+$map=Join-Path $work 'link.map'
 try{
     # Preserve the original executable while Ninja performs a new link.
     Move-Item -LiteralPath $exe -Destination (Join-Path $work 'baseline.exe')
     try{
-        # CMake's vs_link_exe wrapper buffers successful child output unless
-        # its own VERBOSE environment variable is present. The Ninja -v
-        # command echo alone does not enable this wrapper output.
-        $env:VERBOSE='1'
-        # This exact hosted MSVC profile produced searches but no member
-        # events with /VERBOSE:LIB. Try full diagnostic verbosity instead.
-        $env:_LINK_='/VERBOSE'
+        # Generate a separate, local map. Never publish it or its symbols.
+        $env:_LINK_='/MAP:"'+$map+'"'
         $cmake=(Get-Command cmake.exe).Source
         $process=Start-Process -FilePath $cmake -ArgumentList @('--build',('"'+$b+'"'),'--target','thermion_preview','--verbose','--parallel','2') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -NoNewWindow -Wait -PassThru
         if($process.ExitCode -ne 0){throw 'Diagnostic relink failed'}
-    }finally{Remove-Item Env:_LINK_,Env:VERBOSE -ErrorAction SilentlyContinue}
+    }finally{Remove-Item Env:_LINK_ -ErrorAction SilentlyContinue}
     if((Hash $exe) -cne $before -or (Get-Item -LiteralPath $exe).Length -ne $r.exe.bytes){throw 'Diagnostic relink changed executable'}
     if((Get-Item -LiteralPath $stderr).Length -ne 0){throw 'Unexpected diagnostic stderr'}
-    $inventory=& node.exe tests/core/link-inventory.cjs $stdout
+    if(-not (Test-Path -LiteralPath $map -PathType Leaf)){throw 'Diagnostic map missing'}
+    $inventory=& node.exe tests/core/link-inventory.cjs $map
     if($LASTEXITCODE -ne 0){throw 'Link inventory parser failed'}
     $selected=$inventory|ConvertFrom-Json
-    if($selected.schema -ne 1 -or $selected.loadedEvents -lt 1 -or $selected.uniquePairs -lt 1){throw 'Inventory evidence missing'}
-    $receipt=[ordered]@{schema=1;scope='R02_HOST_PREPARATION_ONLY';commit=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT;slot='a';toolset=$r.toolset;sdk=$r.sdk;ucrt=$r.ucrt;baseline=$r.exe;relink=$r.exe;byteIdentityVerified=$true;selection=$selected;finalRetainedBytesVerified=$false;rightsVerified=$false;formalAdmission=$false}
+    if($selected.schema -ne 2 -or $selected.archiveRows -lt 1 -or $selected.uniquePairs -lt 1){throw 'Inventory evidence missing'}
+    $receipt=[ordered]@{schema=2;scope='R02_HOST_PREPARATION_ONLY';commit=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT;slot='a';toolset=$r.toolset;sdk=$r.sdk;ucrt=$r.ucrt;baseline=$r.exe;relink=$r.exe;byteIdentityVerified=$true;selection=$selected;finalRetainedBytesVerified=$false;rightsVerified=$false;formalAdmission=$false}
     $json=$receipt|ConvertTo-Json -Depth 8
     if([Text.Encoding]::UTF8.GetByteCount($json) -gt 524288){throw 'Inventory receipt cap'}
     New-Item -ItemType Directory -Path $out|Out-Null
     $json|Set-Content -LiteralPath (Join-Path $out 'link-inventory.json') -Encoding utf8
-    Write-Output "R02_LINK_INVENTORY_PASS archives=$($selected.archives.Count) pairs=$($selected.uniquePairs) events=$($selected.loadedEvents) denials=$($selected.selfTestDenials) same_exe=1 rights=0"
+    Write-Output "R02_LINK_INVENTORY_PASS archives=$($selected.archives.Count) pairs=$($selected.uniquePairs) public_rows=$($selected.publicRows) archive_rows=$($selected.archiveRows) denials=$($selected.selfTestDenials) same_exe=1 rights=0"
 }finally{
     $saved=Join-Path $work 'baseline.exe'
     if(Test-Path -LiteralPath $saved){
