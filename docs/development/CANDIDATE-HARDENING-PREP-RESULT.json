@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate strengthened performance receipt validator on hosted PowerShell, including 13 negative cases. No production binary change intended. Full source security and entitlement/rights remain open; no formal advancement.",
+  "nextAction": "Verify CPU threshold consistency correction with 14 negative cases on normal and synthetic packaged EXE; preserve prior success and failure records. No formal advancement or repeated unchanged tests.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6874,6 +6874,49 @@
       "allBudgetFlagsChecked": true
     },
     "limits": "Same-agent local Python verification of actual downloaded ZIPs and JSON, not independent qualification or local PE resource mapping. No canonical/linked executable bytes in these ZIPs. No native wait failure injection, disk latency, actual vendor package, clean client, device or release acceptance.",
+    "formalAdmission": false
+  },
+  "performanceValidatorCorrection": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "failedCommit": "b8a635a599bc3b6180c009978239d435faa04c52",
+    "failedBenchmarkRun": 51982427491,
+    "failedJob": 160721747765,
+    "failure": "PowerShell ParserError: Unexpected token Invalid (line 13); historical failure retained",
+    "correctedCommit": "e55509f1df0e21037db891ff0889bfabe8640c22",
+    "designRun": 51982585276,
+    "hostRun": 51982585292,
+    "benchmarkRun": 51982585312,
+    "benchmarkJob": 160722265755,
+    "conclusion": "success",
+    "negativeCases": 13,
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00"
+    },
+    "artifact": {
+      "id": 17925098591,
+      "bytes": 3191,
+      "sha256": "b10d93d1e6f5ec62585161e0a33e65ade35050a650e82deabd6bc41bf48eb396",
+      "zipCrcVerified": true,
+      "exactMemberInventoryVerified": true,
+      "trials": 3,
+      "windows": 6,
+      "samples": 126,
+      "reviewTimings": 12,
+      "rawCountersAndAggregatesRecomputed": true,
+      "budgetFlagsVerified": true
+    },
+    "measurement": {
+      "maxIdlePrivateBytes": 18313216,
+      "maxIdleCpuOneCorePercent": 0,
+      "maxObservedLifetimePrivateCommitBytes": 22048768,
+      "maxStartupMs": 158.524,
+      "maxLargeSubmitToResultMs": 109.464
+    },
+    "packagingTriggerCommit": "5698e842b03d7e145f6f96e99e556096c9ce400e",
+    "packagingTriggerDesignRun": 51982863842,
+    "packagingRunAtObservation": 51982863905,
+    "limits": "Local ZIP/JSON checks are same-agent, hosted 20s windows, not formal clean client or final package acceptance. Corrected benchmark passed; packaging run not yet observed complete. Next boundary correction needs its own CI.",
     "formalAdmission": false
   }
 }

@@ -37,6 +37,9 @@ function Assert-Measurement($t){
    }
    $pct=100*$i.cpuMs/$i.elapsedMs
    if($max -ne $i.privateMaxBytes -or [math]::Abs($pct-$i.cpuOneCorePercent) -gt 0.0001){throw 'Invalid aggregate'}
+   # A tolerated numeric rounding difference must never cross the budget
+   # boundary; use the recomputed ratio when building the summary.
+   if(($i.cpuOneCorePercent -lt 1) -ne ($pct -lt 1)){throw 'CPU budget boundary mismatch'}
    # Near the threshold a rounded report cannot safely prove a PASS.
    if($i.privateBudgetMet -isnot [bool] -or $i.cpuBudgetMet -isnot [bool] -or $i.privateBudgetMet -ne ($max -lt 20000000) -or $i.cpuBudgetMet -ne ($pct -lt 1) -or ($i.cpuBudgetMet -and [math]::Abs($pct-1) -le 0.0001)){throw 'Invalid budget flags'}
  }
@@ -61,6 +64,7 @@ function Test-MeasurementDenials($valid){
    {param($v) $v.idle[0].privateBudgetMet=-not $v.idle[0].privateBudgetMet},
    {param($v) $v.idle[0].cpuBudgetMet=-not $v.idle[0].cpuBudgetMet},
    {param($v) $v.idle[0].cpuOneCorePercent=[double]::NaN},
+   {param($v) $v.idle[0].elapsedMs=20000; $v.idle[0].cpuMs=200.01; $v.idle[0].cpuOneCorePercent=0.99999; $v.idle[0].cpuBudgetMet=$false},
    {param($v) $v.reviews[0].submitToResultMs=$v.reviews[0].dialogAndReviewMs+1},
    {param($v) $v.startupMs=-1}
  )
@@ -84,7 +88,7 @@ foreach($t in $r){
    $max=($i.samples|ForEach-Object {$_.privateBytes}|Measure-Object -Maximum).Maximum
    $pct=100*$i.cpuMs/$i.elapsedMs
    if($max -ne $i.privateMaxBytes -or [math]::Abs($pct-$i.cpuOneCorePercent) -gt 0.0001 -or $max -le 0){throw 'Invalid aggregate'}
-   $private+=$max;$cpu+=$i.cpuOneCorePercent
+   $private+=$max;$cpu+=$pct
  }
  $peak+=$t.peakPrivateCommitBytes;$startup+=$t.startupMs;$review+=$t.reviews[3].submitToResultMs
 }
