@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "018b4f6d1626f583f328cc4ed9401cafe303d32f",
+  "reviewedHead": "9733a4d54721df201421fe6bb74c7dc6a17455eb",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F021 source-level numerical consistency established, but exact ELF/generated placement, physical RAM alias/reservation proof, executable capability and rights evidence remain unavailable. Stub stays disabled. Stop repeated unchanged reference tests; resolve genuinely new evidence and remaining external gates.",
+  "nextAction": "F021 source link graph and selected notices reviewed; remaining linked-object evidence requires exact release ELF/link map or independently reproduced equivalent build and rights review. No repeated unchanged reference checks; stub disabled. Resolve external gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1271,5 +1271,83 @@
     ],
     "formalAdmission": false,
     "status": "REFERENCE_STATIC_LAYOUT_CONSISTENCY_VERIFIED"
+  },
+  "stubLinkAndNoticeReview": {
+    "scope": "Pinned source build graph and selected file notices, not actual linked-object inventory or legal acceptance",
+    "sourceCommit": "7eb09614639193a69d17446ce15c001f9a186a2d",
+    "libraryCommit": "a42b0902a4bd19727fb5337268daa84735dcae7b",
+    "sourceBlobs": [
+      {
+        "path": "cmake/esp-targets.cmake",
+        "sha": "a4ca766b65729dd83b0ad2764de5779b2a44ea15"
+      },
+      {
+        "path": "src/CMakeLists.txt",
+        "sha": "8d1b2f692ea7788cebffa1cd357a4fdc7fd34304"
+      }
+    ],
+    "libraryBlobs": [
+      {
+        "path": "src/target/esp32c3/CMakeLists.txt",
+        "sha": "0dbdae9ac65acc9f283a2ecf13439c3e4e357fb0"
+      },
+      {
+        "path": "src/target/common/CMakeLists.txt",
+        "sha": "db68b71bcde08474f517bf675777c5e45870f527"
+      },
+      {
+        "path": "src/target/esp8266/CMakeLists.txt",
+        "sha": "f75cca5b469396e4ae1d6de9ff3792958e84c0cb"
+      },
+      {
+        "path": "src/target/esp32c3/ld/esp32c3.rom.libc.ld",
+        "sha": "84e2c75395386dd304815bf837a1ed40879abd36"
+      },
+      {
+        "path": "src/target/esp32c3/ld/esp32c3.rom.libgcc.ld",
+        "sha": "bda6a38058041402db60f96cb3047e0f005b6c29"
+      },
+      {
+        "path": "include/esp-stub-lib/miniz.h",
+        "sha": "23cc466f1a8ae8e1a281b327bd4250900f5357a8"
+      },
+      {
+        "path": "src/target/esp8266/src/miniz.c",
+        "sha": "34872a77a9d8dc639475faae64ea8cb54b0e24c5"
+      }
+    ],
+    "findings": {
+      "standardLibraryAutomaticLinkSuppressedBySourceFlags": true,
+      "romLibcAndLibgccSymbolLinkerScripts": true,
+      "actualRuntimeObjectExclusionVerified": false,
+      "minizImplementationObjectDeclaredForEsp8266OnlyInReviewedTargetLists": true,
+      "minizHeaderContainsSeparatePublicDomainNotice": true,
+      "minizImplementationContainsSeparateCopyrightAndPermissionNotice": true,
+      "selectedCommonFileNotices": [
+        {
+          "path": "src/target/common/src/md5.c",
+          "sha": "b5e611c5cf74da9e7fffb231c1bf6baf2c71b454",
+          "license": "Apache-2.0 OR MIT"
+        },
+        {
+          "path": "src/target/common/src/sha256.c",
+          "sha": "1fa32c63c11320241f46f65353aa8bc0306a3ecf",
+          "license": "Apache-2.0 OR MIT"
+        },
+        {
+          "path": "src/target/common/src/aes_xts.c",
+          "sha": "0e9a9716e5c4f9f967fba3c1494683b74cfaf98a",
+          "license": "Apache-2.0 OR MIT"
+        }
+      ]
+    },
+    "requiredRemaining": [
+      "Actual release ELF/link map and final linked-object/runtime inventory",
+      "Complete header and generated-file provenance, applicable file-specific notices, redistribution rights",
+      "Independent verification of exact compiler/toolchain artifacts and final payload",
+      "Physical target/capability qualification"
+    ],
+    "status": "SOURCE_LINK_GRAPH_AND_SELECTED_NOTICES_REVIEWED",
+    "formalAdmission": false
   }
 }
