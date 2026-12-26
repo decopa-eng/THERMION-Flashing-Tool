@@ -78,6 +78,75 @@ unsigned dump_checks(){
     x.assign(b::geometry+1,std::byte{});CHECK(d::inspect_crash_dump(x)==S::too_large);++denials;
     return denials;
 }
+// Exact boundary fixtures are separate from the small mutation fixture.
+void fixture_put(std::vector<std::byte>& x,std::size_t at,std::uint32_t v,unsigned n=4){
+    CHECK(n<=4&&at<=x.size()&&n<=x.size()-at);
+    for(unsigned i=0;i<n;++i)x[at+i]=static_cast<std::byte>((v>>(8u*i))&255u);
+}
+std::vector<std::byte> bounded_core(std::size_t loads,std::size_t notes1,std::size_t notes2=0){
+    const auto count=loads+(notes2?2u:1u);
+    const auto header_end=52u+32u*count;
+    std::vector<std::byte> x(header_end+4u*loads+20u*(notes1+notes2));
+    const auto small=core_fixture();
+    std::copy_n(small.begin(),52,x.begin());
+    fixture_put(x,44,static_cast<std::uint32_t>(count),2);
+    std::size_t at=52,off=header_end;
+    for(std::size_t i=0;i<loads;++i,at+=32,off+=4){
+        fixture_put(x,at,1);fixture_put(x,at+4,static_cast<std::uint32_t>(off));
+        fixture_put(x,at+8,0x3fc80000u+static_cast<std::uint32_t>(4u*i));
+        fixture_put(x,at+16,4);fixture_put(x,at+20,4);fixture_put(x,at+28,4);
+    }
+    for(const auto n:{notes1,notes2}){
+        if(n==0)continue;
+        fixture_put(x,at,4);fixture_put(x,at+4,static_cast<std::uint32_t>(off));
+        fixture_put(x,at+16,static_cast<std::uint32_t>(20u*n));fixture_put(x,at+28,4);
+        for(std::size_t i=0;i<n;++i,off+=20){
+            fixture_put(x,off,4);fixture_put(x,off+4,4);fixture_put(x,off+8,1);
+            fixture_put(x,off+12,0x00545354);fixture_put(x,off+16,1);
+        }
+        at+=32;
+    }
+    CHECK(at==header_end&&off==x.size());
+    return x;
+}
+void dump_boundary_checks(){
+    using S=d::DumpStatus;
+    static_assert(d::dump_segment_cap==128&&d::dump_note_cap==4096&&b::geometry==4194304);
+    unsigned positives=0,denials=0;
+    const auto accept=[&](const std::vector<std::byte>& x){
+        CHECK(d::inspect_crash_dump(x)==S::elf32_riscv_structure_only);++positives;
+    };
+    const auto reject=[&](const std::vector<std::byte>& x,S expected){
+        CHECK(d::inspect_crash_dump(x)==expected);++denials;
+    };
+    accept(bounded_core(126,1)); // 127 headers
+    accept(bounded_core(127,1)); // 128 headers
+    reject(bounded_core(128,1),S::unsupported); // otherwise well-formed 129
+    accept(bounded_core(1,4095));
+    accept(bounded_core(1,4096));
+    reject(bounded_core(1,4097),S::unsupported);
+    accept(bounded_core(1,2048,2048)); // total across separate PT_NOTE headers
+    reject(bounded_core(1,2048,2049),S::unsupported);
+    auto max=core_fixture();
+    const auto original=max;
+    max.resize(b::geometry);
+    const auto note_off=b::geometry-20u;
+    const auto load_len=note_off-116u;
+    fixture_put(max,68,load_len);fixture_put(max,72,load_len);fixture_put(max,88,note_off);
+    std::copy_n(original.begin()+120,20,max.end()-20);
+    accept(max);
+    max.push_back(std::byte{});reject(max,S::too_large);
+    auto padded=core_fixture();
+    fixture_put(padded,120,1);fixture_put(padded,124,3);
+    accept(padded); // valid four-byte rounding for both fields
+    padded.pop_back();fixture_put(padded,100,19);
+    reject(padded,S::malformed); // descriptor exists but final alignment byte does not
+    auto reversed=core_fixture();
+    std::swap_ranges(reversed.begin()+52,reversed.begin()+84,reversed.begin()+84);
+    accept(reversed); // program header order must not change structural result
+    CHECK(positives==8&&denials==5);
+    std::cout<<"F044_BOUNDARY_PASS positive="<<positives<<" denials="<<denials<<"\n";
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -103,6 +172,7 @@ int main(){
     CHECK(m.feed(1,bytes(log),token)==d::InputStatus::complete&&m.summary().lines==4);}
     CHECK(d::inspect_crash_dump({})==d::DumpStatus::empty&&d::inspect_crash_dump(bytes("ELF"))==d::DumpStatus::unsupported);
     const auto dump_denials=dump_checks();
+    dump_boundary_checks();
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);
