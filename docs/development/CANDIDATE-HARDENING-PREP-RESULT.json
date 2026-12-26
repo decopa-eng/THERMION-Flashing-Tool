@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify actual F044 hosted process markers from exact CI logs; resolve native dialog automation failures without production bypass. No physical or formal acceptance.",
+  "nextAction": "Inspect exact failed/success case and bounded state classification from fresh CI, then correct evidenced native dialog or worker defect; no weakening or premature pass.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6248,6 +6248,37 @@
       "inputHashes": 5
     },
     "limits": "No deterministic active worker cancellation exercised here; existing window and parser cancellation fixtures remain separate. No actual device, producer, symbols or semantic diagnosis. Benchmark and historical client harness behavior unchanged; actual hosted native UI control compatibility pending.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "firstCandidateFailure": {
+      "commit": "536931cd52d4a61b5b9aa183158c6cdcdcdcfb18",
+      "designRun": 51962778848,
+      "hostRun": 51962778868,
+      "hostJobs": [
+        160659610692,
+        160659610407,
+        160659610731
+      ],
+      "ctestPassed": [
+        24,
+        22,
+        22
+      ],
+      "failedHostedSmokeJobs": [
+        160659610692,
+        160659610550,
+        160659610820,
+        160659610354,
+        160659610379
+      ],
+      "failedRuns": [
+        51962778868,
+        51962778930,
+        51962778915,
+        51962778853
+      ],
+      "message": "Diagnostic worker result not displayed at portable-smoke.ps1:229. All five hosted Windows smoke invocations failed; no case ID or observed state in initial failure. Root cause not established. Canonical build compare skipped; benchmark and resource readback not reached.",
+      "correction": "Test-only failure observability: fixed fixture labels, pre/post state classifier, bounded dialog-open and ready flags, immediate unexpected terminal-state denial, per-case completion marker, seven classifier fixtures. No raw status/path or payload logged. Existing timeout, expected results, no authority and input hash checks unchanged.",
+      "formalAdmission": false
+    }
   }
 }

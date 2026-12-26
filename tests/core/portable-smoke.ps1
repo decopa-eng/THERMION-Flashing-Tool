@@ -199,7 +199,35 @@ function Assert-CrashIdle([IntPtr]$h){
    if($control -eq [IntPtr]::Zero -or [PreviewProbe]::IsWindowEnabled($control)){throw 'Unexpected review/cancel authority after diagnostic'}
  }
 }
-function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[string]$required){
+# Only fixed state labels are emitted. Never log the native status buffer,
+# file name, path, payload, or dialog text (even on a failed test).
+function Crash-Observation([string]$shown){
+ if($shown.Contains('Selection rejected')){return 'selection_rejected'}
+ if($shown.Contains('Review request queued')){return 'queued'}
+ if($shown.Contains('Review pending')){return 'working'}
+ if($shown.Contains('Request retired')){return 'retired'}
+ foreach($entry in @(
+   @('Local crash dump: ELF32 + CRC32','crc32'),
+   @('Local crash dump: ELF32 + SHA-256','sha256'),
+   @('Local crash dump: ELF32','elf'),
+   @('Local crash dump: Checksum mismatch','checksum_mismatch'),
+   @('Local crash dump: Malformed structure','malformed'),
+   @('Local crash dump: Unsupported or review unavailable','unsupported'),
+   @('Local crash dump: Size limit','too_large'),
+   @('Local crash dump: Empty','empty'),
+   @('Local crash dump: Cancelled','cancelled'),
+   @('Package catalog mismatch','package_catalog_mismatch'),
+   @('Local capture rejected','package_capture_rejected'),
+   @('Request finished; not trust evidence','finished_no_summary')
+  )){
+   if($shown.Contains($entry[0])){return $entry[1]}
+ }
+ return 'other'
+}
+function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[string]$required,[string]$case){
+ if($case -notin @('raw','crc','sha','bad_crc','truncated','wrong_profile')){throw 'Unknown diagnostic fixture case'}
+ Write-Output "F044_PROCESS_CASE_BEGIN case=$case filter=$index"
+ $prior=Crash-Observation (Status $h)
  if((Status $h).Contains($expected)){throw 'Stale diagnostic outcome would make review ambiguous'}
  Assert-CrashIdle $h
  $dialog=Open-CrashDialog $h
@@ -213,10 +241,21 @@ function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[st
  $ok=[PreviewProbe]::GetDlgItem($dialog,1)
  if($ok -eq [IntPtr]::Zero -or -not [PreviewProbe]::Post($dialog,0x111,[UIntPtr]1,$ok)){throw 'Diagnostic dialog OK failed'}
  $clock=[Diagnostics.Stopwatch]::StartNew();$accepted=$false
+ $observed='not_observed';$dialogOpen=$true;$ready=$false
  while($clock.ElapsedMilliseconds -lt 15000){
    if($proc.HasExited){throw 'Preview exited during diagnostic worker'}
-   if([PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id) -eq [IntPtr]::Zero -and [PreviewProbe]::IsWindowEnabled([PreviewProbe]::GetDlgItem($h,108))){
+   $dialogOpen=[PreviewProbe]::OwnedDialog($h,[uint32]$proc.Id) -ne [IntPtr]::Zero
+   $ready=[PreviewProbe]::IsWindowEnabled([PreviewProbe]::GetDlgItem($h,108))
+   if(-not $dialogOpen){
      $shown=Status $h
+     $observed=Crash-Observation $shown
+   }
+   if(-not $dialogOpen -and $ready){
+     # A different terminal state is a real test failure, not a reason to
+     # extend the timeout. Distinguish it from an unchanged preceding result.
+     if($observed -ne $prior -and $observed -notin @('queued','working','other') -and -not $shown.Contains($expected)){
+       throw "Diagnostic unexpected terminal state case=$case observed=$observed"
+     }
      if($shown.Contains($expected)){
        if($required -and -not $shown.Contains($required)){throw 'Diagnostic aggregate/disclaimer missing'}
        if($shown.Contains($file) -or $shown.Contains([IO.Path]::GetFileName($file)) -or $shown.Contains('12345678') -or $shown.Contains('3fc80000')){throw 'Diagnostic raw payload/path exposed'}
@@ -226,8 +265,9 @@ function Select-Crash([IntPtr]$h,[string]$file,[int]$index,[string]$expected,[st
    }
    Start-Sleep -Milliseconds 100
  }
- if(-not $accepted){throw 'Diagnostic worker result not displayed'}
+ if(-not $accepted){throw "Diagnostic worker result not displayed case=$case prior=$prior observed=$observed dialog_open=$dialogOpen ready=$ready"}
  Assert-CrashIdle $h
+ Write-Output "F044_PROCESS_CASE_PASS case=$case observed=$observed"
 }
 function Cancel-CrashDialog([IntPtr]$h){
  $before=Status $h
@@ -308,6 +348,18 @@ try {
  if($measure){$startupMs=[math]::Round($watch.Elapsed.TotalMilliseconds,3);$beforeIdle=Measure-Idle 'startup_idle'}
  $smallReview=Select-Local $h $good 'Package catalog mismatch'
  if(-not $ClientOffline -and -not $measure){
+   # Verify classifier ordering on synthetic strings before any diagnostic UI actions.
+   $stateChecks=@(
+     @('Local crash dump: ELF32 + CRC32','crc32'),
+     @('Local crash dump: ELF32 + SHA-256','sha256'),
+     @('Local crash dump: ELF32','elf'),
+     @('Selection rejected','selection_rejected'),
+     @('Review pending','working'),
+     @('Local crash dump: Unsupported or review unavailable','unsupported'),
+     @('unrecognized synthetic status','other')
+   )
+   foreach($check in $stateChecks){if((Crash-Observation $check[0]) -cne $check[1]){throw 'Diagnostic observation classifier self-test'}}
+   Write-Output "F044_PROCESS_OBSERVATION_SELF_TEST_PASS cases=$($stateChecks.Count)"
    # Synthetic fixture bytes match the existing independently assembled host
    # parser vectors. No real crash dump, firmware or external input.
    $elfPath=Join-Path $fixture 'synthetic-core.elf'
@@ -326,13 +378,13 @@ try {
    [IO.File]::WriteAllBytes($shortPath,[byte[]]($raw[0..138]))
    $identities=@{}
    foreach($file in @($elfPath,$crcPath,$shaPath,$badPath,$shortPath)){$identities[$file]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
-   Select-Crash $h $elfPath 1 'Local crash dump: ELF32' 'Declared B: 140'
+   Select-Crash $h $elfPath 1 'Local crash dump: ELF32' 'Declared B: 140' 'raw'
    if(-not (Status $h).Contains('structure only; cause not verified') -or -not (Status $h).Contains('Load / note segments / notes: 1 / 1 / 1')){throw 'Raw ELF summary mismatch'}
-   Select-Crash $h $crcPath 2 'Local crash dump: ELF32 + CRC32' 'Declared B: 196'
-   Select-Crash $h $shaPath 3 'Local crash dump: ELF32 + SHA-256' 'Declared B: 224'
-   Select-Crash $h $badPath 2 'Local crash dump: Checksum mismatch' ''
-   Select-Crash $h $shortPath 1 'Local crash dump: Malformed structure' ''
-   Select-Crash $h $elfPath 2 'Local crash dump: Unsupported or review unavailable' ''
+   Select-Crash $h $crcPath 2 'Local crash dump: ELF32 + CRC32' 'Declared B: 196' 'crc'
+   Select-Crash $h $shaPath 3 'Local crash dump: ELF32 + SHA-256' 'Declared B: 224' 'sha'
+   Select-Crash $h $badPath 2 'Local crash dump: Checksum mismatch' '' 'bad_crc'
+   Select-Crash $h $shortPath 1 'Local crash dump: Malformed structure' '' 'truncated'
+   Select-Crash $h $elfPath 2 'Local crash dump: Unsupported or review unavailable' '' 'wrong_profile'
    Cancel-CrashDialog $h
    foreach($file in $identities.Keys){if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $identities[$file]){throw 'Diagnostic input modified'}}
    Write-Output "F044_HOSTED_PROCESS_PASS positive=3 denials=3 dialog_cancel=1 input_hashes=5 no_package_authority=1 sha256=$hash"
