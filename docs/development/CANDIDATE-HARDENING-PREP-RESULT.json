@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "25fba80612794a8d0bccd6d43180bd4f144be472",
+  "reviewedHead": "fdb4bb2a954900318bdf22a82a62075cfb3d643b",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F021 upstream log chain now recorded; actual binary provenance, toolchain and linked-object license closure remain open. No stub enablement. Avoid repetitive review; resolve missing qualified inputs and external acceptance conditions.",
+  "nextAction": "F021 reference package and decoded segment identities recorded. Do not enable stub: actual target layout, plugin constraints, linked-object provenance and rights remain unqualified. Avoid repeated identical audits; resolve external acceptance inputs.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1129,5 +1129,95 @@
     ],
     "formalAdmission": false,
     "status": "REFERENCE_BUILD_RELEASE_LOG_CHAIN_VERIFIED"
+  },
+  "stubPackageCrosscheck": {
+    "scope": "Reference-only in-memory static inspection of upstream npm CI artifact, not npm registry acquisition, no execution, no payload imported into product or repository",
+    "upstreamRun": 49818162902,
+    "artifact": {
+      "id": 17015560245,
+      "bytes": 93581,
+      "sha256": "c0eda3d6df9ed7fe72fb2eb554ee674f91e69aa84d04d439402d2d635374ec2e",
+      "localDigestMatched": true,
+      "zipCrcPassed": true
+    },
+    "tar": {
+      "name": "esp-flasher-stub-2.2.0.tgz",
+      "bytes": 93419,
+      "sha256": "971abd5325bc179bbebf5297c64f810c46feb84b88d00406d7e43caffe210983",
+      "boundedMemberReview": true,
+      "noLinks": true,
+      "extractedToDisk": false
+    },
+    "package": {
+      "name": "esp-flasher-stub",
+      "version": "2.2.0",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "dependenciesFieldAbsentOrNull": true,
+      "scriptsFieldAbsentOrNull": true
+    },
+    "member": {
+      "name": "package/stubs/esp32c3.json",
+      "bytes": 10652,
+      "sha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+      "matchesPreviouslyVerifiedReleaseAssetDigest": true,
+      "duplicateKeysRejected": true,
+      "pluginNames": [
+        "spi"
+      ]
+    },
+    "licenses": [
+      {
+        "name": "LICENSE-APACHE",
+        "gitBlob": "d11f8e7ae81a61d117dcb9624240250778f1af93",
+        "sha256": "3caf7db4e38f3b3a5e6eb3d7004473188e03f2e18129a0da6289a02c012d7277",
+        "matchesSourceBlob": true
+      },
+      {
+        "name": "LICENSE-MIT",
+        "gitBlob": "73068b768c59810784f26b00b6e1f5caed4aade8",
+        "sha256": "de9c9e7b2f939f909b27eea39630893885604c8cde7de4a822b53cb37d0036a0",
+        "matchesSourceBlob": true
+      }
+    ],
+    "decodedSegments": [
+      {
+        "component": "base",
+        "segment": "text",
+        "bytes": 6316,
+        "sha256": "9d8eab9b2972bf2548f717675b2f271004a9478e3cac5a4c953d2c330ab3fa61"
+      },
+      {
+        "component": "base",
+        "segment": "data",
+        "bytes": 216,
+        "sha256": "f0013ed27a652ce14f3fd031383e01d4dcba0c0c26d8850ef17281e731c5f6b3"
+      },
+      {
+        "component": "spi",
+        "segment": "text",
+        "bytes": 1124,
+        "sha256": "10017658a4bacc7886c52d85577c1d81f12f4713ad4e09afce81a132e94d5a5b"
+      },
+      {
+        "component": "spi",
+        "segment": "data",
+        "bytes": 16,
+        "sha256": "777a87ccece037289194bff45e31ae49846dc9ed0762f1c41e5478b443ce8d85"
+      }
+    ],
+    "checks": {
+      "canonicalBase64": 4,
+      "representableAddressRanges": 4,
+      "entryWithinOwnText": 2,
+      "intraComponentNonoverlap": 2
+    },
+    "limitations": [
+      "Same upstream build channel, not independent compilation or cryptographic attestation",
+      "No target RAM window, BSS, cross-component placement, stack/ROM reservations, plugin slot semantics or executable capability validation",
+      "No linked-object inventory, compiler runtime or transitive redistribution rights closure",
+      "No registry package acquisition, installation, execution, device access or product admission"
+    ],
+    "status": "REFERENCE_PACKAGE_AND_DECODED_IDENTITIES_VERIFIED",
+    "formalAdmission": false
   }
 }
