@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Confirm exact F044 CRC32 and brand hygiene CI; targeted independent upstream F021 rebuild to resolve exact binary and linked-object evidence. No stub enablement, physical/device or formal claim.",
+  "nextAction": "Finish exact CRC32 benchmark/package and isolated reference rebuild verification; review emitted linked-source evidence; native brand integration remains blocked pending visual/EXE evidence. No formal acceptance or source import.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1410,7 +1410,23 @@
     "ownerPublicStorageAuthorized": true,
     "flashingToolPath": "assets/branding/thermion-logo.webp",
     "nativeIntegrated": false,
-    "formalAdmission": false
+    "formalAdmission": false,
+    "hygieneCandidate": "9864fdc7aca979b01c642bacb64f88c1dee308dd",
+    "verifiedRuns": [
+      {
+        "id": 51910887738,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51910887758,
+        "name": "Host foundation and recovery",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "repositoryTreeIdentityVerified": true
   },
   "pendingCrashEnvelopeCrc32": {
     "scope": "Original read-only explicit ESP-IDF v5.3.5 C3 ELF CRC32 flash image profile based on exact public producer-format facts; no reference source imported",
@@ -1445,7 +1461,67 @@
     "profile": "LE six 32-bit fields, C3 chip id/version 0x00050102, zero unused fields, declared length includes CRC, header+ELF+zero padding to 32-byte boundary covered, CRC-32/ISO-HDLC LE, ignore unused partition tail; no magic scanning",
     "oracle": "Python stdlib zlib.crc32 constants independently computed on synthetic positive and rechecksummed malformed samples",
     "limits": "Not producer or installed firmware identity, SHA256 variant unsupported, no symbols/semantics, private data export, hardware operation or final feature admission",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "hostValidation": {
+      "testedCommit": "10994590f35de3c6fa7e56339b5d0552772917e9",
+      "windows": {
+        "job": 160496793410,
+        "passed": 24
+      },
+      "linux": {
+        "job": 160496793189,
+        "passed": 22
+      },
+      "sanitizer": {
+        "job": 160496793489,
+        "passed": 22
+      },
+      "positivePerProfile": 3,
+      "denialsPerProfile": 209,
+      "newExecutions": 636,
+      "totalDumpExecutions": 1212,
+      "regressionPassed": 68,
+      "hygieneAssertions": 53
+    },
+    "reproValidation": {
+      "run": 51911242767,
+      "compareJob": 160497086661,
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+      "conclusion": "success"
+    },
+    "observedRuns": [
+      {
+        "id": 51911242800,
+        "name": "Synthetic local packaging preparation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51911242839,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51911242767,
+        "name": "Reproducible preview preparation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51911242817,
+        "name": "Host foundation and recovery",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51911242760,
+        "name": "Preview resource benchmark preparation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
   },
   "pendingStubReferenceRebuild": {
     "scope": "Public reference-only independent hosted compilation for exact C3 release comparison and source/ELF/map evidence, no device execution or product import",
@@ -1463,6 +1539,30 @@
     "expectedReleaseSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
     "workflowBlob": "f433c07f488fe2a9cf46eebca6b208933adc90fa",
     "limitations": "Public hosted Linux temp checkout, read-only token, no secrets passed to subprocesses, no artifact upload, no target execution; exact JSON match and link map evidence still require actual CI. No formal feature or legal acceptance.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "testedCommit": "a3de4c69d32f75877bcff4121c7a5263251b1799",
+    "observedRuns": [
+      {
+        "id": 51911502765,
+        "name": "Host foundation and recovery",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 51911502717,
+        "name": "Architecture and workflow consistency",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51911502712,
+        "name": "Targeted stub reference integrity",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "run": 51911502712,
+    "referenceJob": 160497624595,
+    "rebuildJob": 160497624825
   }
 }
