@@ -1,5 +1,7 @@
-param([Parameter(Mandatory=$true)][string]$Exe,[switch]$ClientOffline,[string]$ExpectedSha256)
+param([Parameter(Mandatory=$true)][string]$Exe,[switch]$ClientOffline,[string]$ExpectedSha256,[string]$PerformanceReport,[int]$Trial=0)
 $ErrorActionPreference='Stop'
+$measure= -not [string]::IsNullOrEmpty($PerformanceReport)
+if($measure -and ($ClientOffline -or $Trial -notin @(1,2,3) -or $env:GITHUB_SHA -notmatch '^[a-f0-9]{40}$' -or (Test-Path -LiteralPath $PerformanceReport))){throw 'Performance mode is scoped to a fresh hosted trial record'}
 $exe=(Resolve-Path -LiteralPath $Exe).Path
 $tempRoot=if($ClientOffline){[IO.Path]::GetTempPath()}else{$env:RUNNER_TEMP}
 if(-not $tempRoot -or -not (Test-Path -LiteralPath $tempRoot -PathType Container)){throw 'Temp directory missing'}
@@ -54,6 +56,16 @@ using System.Runtime.InteropServices;
 public static class PreviewProbe {
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+ [StructLayout(LayoutKind.Sequential)] public struct MemoryCounters {
+   public uint cb, faults;
+   public UIntPtr peakWorking, working, peakPagedPool, pagedPool, peakNonPagedPool, nonPagedPool, pagefile, peakPagefile, privateUsage;
+ }
+ [DllImport("psapi.dll", SetLastError=true)] static extern bool GetProcessMemoryInfo(IntPtr process, ref MemoryCounters counters, uint size);
+ public static ulong[] Memory(IntPtr process) {
+   var m=new MemoryCounters(); m.cb=(uint)Marshal.SizeOf(typeof(MemoryCounters));
+   if(!GetProcessMemoryInfo(process,ref m,m.cb))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+   return new ulong[]{m.privateUsage.ToUInt64(),m.peakPagefile.ToUInt64(),m.working.ToUInt64(),m.peakWorking.ToUInt64()};
+ }
  public delegate bool Enumerator(IntPtr h,IntPtr l);
  [DllImport("user32.dll")] static extern bool EnumWindows(Enumerator f,IntPtr l);
  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent,Enumerator f,IntPtr l);
@@ -91,6 +103,11 @@ $fixture=Join-Path $tempRoot ('thermion-fixture-'+[Guid]::NewGuid().ToString('N'
 New-Item -ItemType Directory -Path $fixture|Out-Null
 $good=Join-Path $fixture 'untrusted.bin';[IO.File]::WriteAllBytes($good,[byte[]](0xe9,1,2,3))
 $archive=Join-Path $fixture 'archive.bin';[IO.File]::WriteAllBytes($archive,[byte[]](0x50,0x4b,3,4))
+if($measure){
+ $large=Join-Path $fixture 'large-untrusted.bin'
+ $data=New-Object byte[] (8*1024*1024);$data[0]=0xe9
+ [IO.File]::WriteAllBytes($large,$data);$data=$null
+}
 $copy=Join-Path $dir 'THERMION-Offline-Preview.exe'
 Copy-Item -LiteralPath $exe -Destination $copy
 $oldPath=$env:PATH;$proc=$null
@@ -103,6 +120,7 @@ function Status([IntPtr]$h){
  return $buffer.ToString()
 }
 function Select-Local([IntPtr]$h,[string]$file,[string]$expected){
+ $whole=[Diagnostics.Stopwatch]::StartNew()
  $browse=[PreviewProbe]::GetDlgItem($h,107)
  if(-not [PreviewProbe]::IsWindowEnabled($browse) -or -not [PreviewProbe]::Post($h,0x111,[UIntPtr]107,$browse)){throw 'Browse notification failed'}
  $clock=[Diagnostics.Stopwatch]::StartNew();$dialog=[IntPtr]::Zero;$edit=[IntPtr]::Zero
@@ -125,11 +143,33 @@ function Select-Local([IntPtr]$h,[string]$file,[string]$expected){
  }
  if(-not $accepted){throw 'Worker result not displayed'}
  if([PreviewProbe]::IsWindowEnabled([PreviewProbe]::GetDlgItem($h,103))){throw 'Review authority changed'}
+ if($measure){return [ordered]@{dialogAndReviewMs=[math]::Round($whole.Elapsed.TotalMilliseconds,3);submitToResultMs=[math]::Round($clock.Elapsed.TotalMilliseconds,3)}}
+}
+function Measure-Idle([string]$Phase){
+ # Actual elapsed time; CPU percentage normalized to one logical processor.
+ # Avoid window messages during the idle measurement.
+ Start-Sleep -Seconds 2
+ $proc.Refresh()
+ $startCpu=$proc.TotalProcessorTime.TotalMilliseconds
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ $samples=@()
+ for($i=0;$i -le 20;++$i){
+   if($i -ne 0){Start-Sleep -Seconds 1}
+   $proc.Refresh();if($proc.HasExited){throw 'Preview exited during measurement'}
+   $m=[PreviewProbe]::Memory($proc.Handle)
+   if($m[0] -eq 0 -or $m[1] -lt $m[0]){throw 'Invalid memory counters'}
+   $samples+=[ordered]@{privateBytes=$m[0];peakPrivateCommitBytes=$m[1];workingSetBytes=$m[2];peakWorkingSetBytes=$m[3];threads=$proc.Threads.Count;handles=$proc.HandleCount}
+ }
+ $cpu=$proc.TotalProcessorTime.TotalMilliseconds-$startCpu
+ $ms=$clock.Elapsed.TotalMilliseconds
+ if($ms -lt 20000 -or $cpu -lt 0){throw 'Invalid idle interval'}
+ $max=($samples|ForEach-Object {$_.privateBytes}|Measure-Object -Maximum).Maximum
+ return [ordered]@{phase=$Phase;elapsedMs=[math]::Round($ms,3);cpuMs=[math]::Round($cpu,3);cpuOneCorePercent=[math]::Round(100*$cpu/$ms,6);privateMaxBytes=[long]$max;privateBudgetMet=($max -lt 20000000);cpuBudgetMet=(100*$cpu/$ms -lt 1);samples=$samples}
 }
 try {
  $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
- $proc=Start-Process -FilePath $copy -WorkingDirectory $dir -PassThru
  $watch=[Diagnostics.Stopwatch]::StartNew()
+ $proc=Start-Process -FilePath $copy -WorkingDirectory $dir -PassThru
  $h=[IntPtr]::Zero
  while($watch.ElapsedMilliseconds -lt 20000){
    $proc.Refresh();if($proc.HasExited){throw "Preview exited early: $($proc.ExitCode)"}
@@ -143,17 +183,28 @@ try {
  $browse=[PreviewProbe]::GetDlgItem($h,107)
  $review=[PreviewProbe]::GetDlgItem($h,103)
  if($browse -eq [IntPtr]::Zero -or $review -eq [IntPtr]::Zero -or -not [PreviewProbe]::IsWindowEnabled($browse) -or [PreviewProbe]::IsWindowEnabled($review)){throw 'Offline control authority'}
- Select-Local $h $good 'Package catalog mismatch'
+ if($measure){$startupMs=[math]::Round($watch.Elapsed.TotalMilliseconds,3);$beforeIdle=Measure-Idle 'startup_idle'}
+ $smallReview=Select-Local $h $good 'Package catalog mismatch'
  $language=[PreviewProbe]::GetDlgItem($h,102);$result=[UIntPtr]::Zero
  if([PreviewProbe]::Message($h,0x111,[UIntPtr]102,$language,2,3000,[ref]$result) -eq [IntPtr]::Zero){throw 'Language notification timeout'}
  $turkishStartup=[regex]::Unescape('ba\u015flang\u0131\u00e7 testi ba\u015far\u0131l\u0131')
  if((Status $h) -notlike "*$turkishStartup*"){throw 'Turkish status missing'}
- Select-Local $h $archive ([regex]::Unescape('Dosya okuma g\u00fcvenlik kontrol\u00fc ba\u015far\u0131s\u0131z'))
+ $archiveReview=Select-Local $h $archive ([regex]::Unescape('Dosya okuma g\u00fcvenlik kontrol\u00fc ba\u015far\u0131s\u0131z'))
+ if($measure){
+   $largeReview=Select-Local $h $large ([regex]::Unescape('Paket katalogla e\u015fle\u015fmedi'))
+   $afterIdle=Measure-Idle 'post_review_idle'
+   $lastMemory=[PreviewProbe]::Memory($proc.Handle)
+ }
  if([PreviewProbe]::Message($h,0x10,[UIntPtr]::Zero,[IntPtr]::Zero,2,3000,[ref]$result) -eq [IntPtr]::Zero){throw 'Close notification timeout'}
  if(-not $proc.WaitForExit(10000) -or $proc.ExitCode -ne 0){throw 'Preview did not exit cleanly'}
  $files=@(Get-ChildItem -LiteralPath $dir -Force)
  if($files.Count -ne 1 -or $files[0].Name -ne 'THERMION-Offline-Preview.exe'){throw 'Unexpected sidecar'}
  if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Executable changed'}
+ if($measure){
+   $record=[ordered]@{schema=1;scope='P06-03_PREPARATION_ONLY';commit=$env:GITHUB_SHA;trial=$Trial;runner='windows-2022';image=$env:ImageVersion;exeSha256=$hash;exeBytes=$bytes.Length;startupMs=$startupMs;idle=@($beforeIdle,$afterIdle);reviews=@($smallReview,$archiveReview,$largeReview);largeSyntheticBytes=8388608;peakPrivateCommitBytes=$lastMemory[1];peakWorkingSetBytes=$lastMemory[3];exitCode=0;sidecars=0;actualClientRuns=0;physicalAccess=$false;embeddedFactoryData=$false}
+   $record|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $PerformanceReport -Encoding utf8
+   Write-Output "P06_03_TRIAL trial=$Trial sha256=$hash bytes=$($bytes.Length) startup_ms=$startupMs idle_private=$($beforeIdle.privateMaxBytes) idle_cpu=$($beforeIdle.cpuOneCorePercent) post_private=$($afterIdle.privateMaxBytes) post_cpu=$($afterIdle.cpuOneCorePercent) peak_private=$($lastMemory[1]) peak_working=$($lastMemory[3]) large_review_ms=$($largeReview.submitToResultMs)"
+ }
  if($ClientOffline){
    if((Assert-OfflineClient) -ne $clientBuild){throw 'Client profile changed'}
    Write-Output "P06_01_CLIENT_SMOKE_PASS build=$clientBuild bytes=$($bytes.Length) sha256=$hash single_file=1 startup_self_test=1 languages=2 worker_reviews=2 exit=0 sidecars=0 native_device_calls=0"

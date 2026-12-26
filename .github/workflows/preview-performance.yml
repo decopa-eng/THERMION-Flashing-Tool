@@ -1,0 +1,39 @@
+name: Preview resource benchmark preparation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/core/portable-smoke.ps1'
+      - 'tests/core/aggregate-performance.ps1'
+      - '.github/workflows/preview-performance.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      REPRO_SLOT: a
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          path: canonical-source
+      - name: Exact canonical build and baseline smoke
+        shell: cmd
+        working-directory: canonical-source
+        run: call tests\core\run-repro.cmd
+      - name: Three independent process launches and resource measurements
+        shell: cmd
+        working-directory: canonical-source
+        run: call tests\core\run-performance.cmd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: preview-performance-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/thermion-performance/*.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
