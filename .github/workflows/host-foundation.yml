@@ -158,6 +158,8 @@ jobs:
       - shell: pwsh
         run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+          node tools/check_candidate_hygiene.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate hygiene check failed' }
           node tools/check_core.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Boundary check failed' }
           node tools/check_inspector.cjs

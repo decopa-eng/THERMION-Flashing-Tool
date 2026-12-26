@@ -1,8 +1,7 @@
 'use strict';
-// P06-05 preparation: repository hygiene and exact CI action identity screen.
+// P06-05 preparation: repository hygiene and reviewed workflow blob identities.
 // This is not a secret scanner, YAML parser, SBOM or release authorization.
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const cp=require('node:child_process');
 const {TextDecoder}=require('node:util');
 const pins=new Set([
@@ -10,12 +9,54 @@ const pins=new Set([
   'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
   'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333',
 ]);
+// Exact reviewed workflow identities cover alternate YAML syntax.
+// Review semantic changes before updating a pin. Not a trust boundary
+// against a contributor able to modify the checker itself.
+const reviewedWorkflows=new Map([
+  [
+    ".github/workflows/client-qualification.yml",
+    "29347488a8dd9a976250af69bd631f4d6d4dcdba"
+  ],
+  [
+    ".github/workflows/design-consistency.yml",
+    "2b950561a28d7f1d6558abd3a3c1e70b73b4c407"
+  ],
+  [
+    ".github/workflows/host-foundation.yml",
+    "767892fc9d53286ec3ea9fc44f92b7c57ee4c86f"
+  ],
+  [
+    ".github/workflows/local-runner-check.yml",
+    "c2a109a3d99db42dae61cb443e41df02de7a68e6"
+  ],
+  [
+    ".github/workflows/preview-performance.yml",
+    "7ac087d2c75ce560978c7294ffdfc9ab9cb40947"
+  ],
+  [
+    ".github/workflows/reproducible-preview.yml",
+    "522409b5a77507daa43867c37041c37158600387"
+  ],
+  [
+    ".github/workflows/stub-reference.yml",
+    "5f9275a982e17c1630a06a5fbf3e3cc804b7d2c1"
+  ],
+  [
+    ".github/workflows/synthetic-packaging.yml",
+    "858af0797e2f1788dbf1d149f248c108d906c9bb"
+  ],
+  [
+    ".github/workflows/toolchain-probe.yml",
+    "8c931526975f8b905ad278d582d3c355fa337dcb"
+  ]
+]);
 const suffixes=new Set(['.cpp','.hpp','.cjs','.py','.ps1','.cmd','.txt','.md','.json','.manifest','.yml']);
 function pathAllowed(path,mode,stage='0'){
   if(!['100644','100755'].includes(mode)||stage!=='0')return false;
   if(!/^[A-Za-z0-9._/-]+$/.test(path))return false;
   const parts=path.split('/');
   if(parts.some(p=>!p||p==='.'||p==='..'||/^(private|local|backups|dist|out|vendor|dumps|secrets|\.git)$/i.test(p)))return false;
+  if(parts.some(p=>/[. ]$/.test(p)||/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p)))return false;
   if(parts.length===1)return ['.gitignore','AGENTS.md','PROJECT-STATE.md','README.md','CMakeLists.txt'].includes(path);
   if(!['.github','docs','evidence','research-fixtures','src','tests','tools'].includes(parts[0]))return false;
   if(parts[0]==='.github')return /^\.github\/workflows\/[A-Za-z0-9_-]+\.yml$/.test(path);
@@ -40,6 +81,12 @@ function actionsAllowed(s){
   }
   return true;
 }
+function workflowAllowed(path,sha,bytes,reviewed=reviewedWorkflows){
+  return reviewed.get(path)===sha&&actionsAllowed(bytes.toString('utf8'));
+}
+function workflowSetAllowed(seen,reviewed=reviewedWorkflows){
+  return seen.size===reviewed.size&&[...reviewed.keys()].every(p=>seen.has(p));
+}
 function selfTest(){
   let n=0;
   const yes=(x)=>{assert.equal(x,true);n++};
@@ -57,11 +104,25 @@ function selfTest(){
   no(actionsAllowed('  - uses: actions/checkout@v6'));
   no(actionsAllowed('  uses: unknown/repo@de0fac2e4500dabe0009e67214ff5f5447ce83dd'));
   no(actionsAllowed('  - uses: ./local'));
+  for(const p of ['src/CON.cpp','src/aux/a.cpp','src/LPT9.md','src/a./x.cpp','src/NUL.txt'])no(pathAllowed(p,'100644'));
+  const path='.github/workflows/test.yml', sha='a'.repeat(40);
+  const fixture=new Map([[path,sha]]);
+  const good=Buffer.from('  - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd');
+  yes(workflowAllowed(path,sha,good,fixture));
+  no(workflowAllowed(path,'b'.repeat(40),good,fixture));
+  no(workflowAllowed('.github/workflows/new.yml',sha,good,fixture));
+  no(workflowAllowed(path,'b'.repeat(40),Buffer.from('steps: [{uses: unknown/repo@main}]'),fixture));
+  no(workflowAllowed(path,'b'.repeat(40),Buffer.from('  - "uses": unknown/repo@main'),fixture));
+  no(workflowAllowed(path,sha,Buffer.from('  - uses: unknown/repo@main'),fixture));
+  yes(workflowSetAllowed(new Set([path]),fixture));
+  no(workflowSetAllowed(new Set(),fixture));
+  no(workflowSetAllowed(new Set([path,'.github/workflows/new.yml']),fixture));
+  no(workflowSetAllowed(new Set(['.github/workflows/renamed.yml']),fixture));
   return n;
 }
 const cases=selfTest();
 const entries=cp.execFileSync('git',['ls-files','--stage','-z'],{maxBuffer:16*1024*1024}).toString('utf8').split('\0').filter(Boolean);
-const seen=new Set();let workflows=0;
+const seen=new Set();const workflows=new Set();
 for(const entry of entries){
   const m=entry.match(/^([0-7]{6}) ([a-f0-9]{40}) ([0-3])\t([\s\S]+)$/);
   if(!m||!pathAllowed(m[4],m[1],m[3]))throw new Error('Disallowed tracked path or mode (path omitted)');
@@ -72,9 +133,9 @@ for(const entry of entries){
   const bytes=cp.execFileSync('git',['cat-file','blob',m[2]],{maxBuffer:1024*1024});
   if(!textAllowed(bytes))throw new Error('Disallowed tracked blob at '+path);
   if(path.startsWith('.github/workflows/')){
-    workflows++;
-    if(!actionsAllowed(bytes.toString('utf8')))throw new Error('Unreviewed action identity at '+path);
+    workflows.add(path);
+    if(!workflowAllowed(path,m[2],bytes))throw new Error('Unreviewed workflow blob or action identity at '+path);
   }
 }
-if(!entries.length||!workflows)throw new Error('Empty audit scope');
-console.log('P06-05 hygiene screen: '+entries.length+' indexed blobs, '+workflows+' workflows, '+cases+' self-test assertions; PASS (bounded lexical check only)');
+if(!entries.length||!workflowSetAllowed(workflows))throw new Error('Missing, renamed or unreviewed workflow inventory');
+console.log('P06-05 hygiene screen: '+entries.length+' indexed blobs, '+workflows.size+' workflows, '+cases+' self-test assertions; PASS (reviewed workflow identities; bounded content screen)');
