@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "9987a27a0cc444d8881382b7e31a597f4a839427",
+  "reviewedHead": "eb4ae1be7a402d4603f9a9d1ccf06df583b0fa48",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_REVALIDATED",
-  "nextAction": "No repeated unchanged hosted checks; resolve external clean-client, original brand, security and rights conditions before formal admission. Investigate timeout only if recurring or additional evidence available.",
+  "nextAction": "Validate the new file-backed mixed-attempt fixture and denial cases on the exact comparison script; no production source change or formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -600,5 +600,13 @@
     "inputs": 63,
     "tools": 7,
     "limits": "Mixed attempt selection fixture verified, not a full mixed-attempt live rerun on the fixed commit. Original status timeout cause remains unresolved."
+  },
+  "pendingReproFileFixture": {
+    "scope": "CI-only file-backed synthetic mixed-attempt verification",
+    "previousCandidate": "9987a27a0cc444d8881382b7e31a597f4a839427",
+    "positivePlanned": 1,
+    "denialsPlanned": 9,
+    "exactRevalidationRequired": true,
+    "liveMixedAttempt": false
   }
 }
