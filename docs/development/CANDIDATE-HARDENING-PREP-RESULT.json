@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Keep exact F044 host preparation evidence and test-only cancellation result separate from final acceptance. Next materially useful work: scoped source/security and rights review or a deterministic actual M20 worker integration fixture without production test hooks; no repetitive unchanged CI, no formal advancement until clean Windows 11 x64 offline evidence and other gates are satisfied.",
+  "nextAction": "M20 shutdown correction and repin preparation are revalidated. Prefer materially useful remaining software work: deterministic actual M20 worker integration without a production hook, or scoped security/rights evidence; no unchanged CI repetition or formal advancement while clean client and other external gates are open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6632,5 +6632,126 @@
     },
     "remaining": "Windows/sanitizer and benchmark completion; new exact packaging run including readback, smoke and negative cases. Same-agent log review, not actual native wait failure or disk cancellation injection.",
     "formalAdmission": false
+  },
+  "shutdownRevalidation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "2453f59e6950e064e4fa3a2b29105371fa05b35a",
+    "repinCommit": "2ec100b575b14cd167e29d3439937b921798c6af",
+    "designRuns": [
+      51977701405,
+      51977978336
+    ],
+    "hostRun": 51977701360,
+    "hostJobs": {
+      "windows": 160706759625,
+      "linux": 160706759661,
+      "sanitizer": 160706759313
+    },
+    "ctest": {
+      "windows": "24/24",
+      "linux": "22/22",
+      "sanitizer": "22/22"
+    },
+    "shutdownStructuralDenials": 5,
+    "reproRun": 51977701379,
+    "compareJob": 160707156535,
+    "benchmarkRun": 51977701344,
+    "benchmarkJob": 160706759727,
+    "packagingRun": 51977978358,
+    "packagingJob": 160707646927,
+    "conclusion": "success",
+    "initialPackagingFailureRetained": 51977701270,
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "builds": 2,
+      "inputs": 66,
+      "tools": 7,
+      "comparisonDenials": 12
+    },
+    "linked": {
+      "bytes": 1737216,
+      "sha256": "f6953fbe3489c67681c0b69bde7aafefe0659e53c1868d5b4f1948c04477b0ab",
+      "builds": 2,
+      "roles": 5,
+      "payloadBytes": 1371568,
+      "resourceBytes": 1371804,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416",
+      "negativeCases": 24,
+      "imports": 149,
+      "directDlls": 8,
+      "inventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304"
+    },
+    "artifacts": [
+      {
+        "id": 17923767185,
+        "bytes": 4521,
+        "sha256": "40763420fa983dd84a1a642855b5fbe92c2d5f4ba1756e6944d143b0f2dc1c24"
+      },
+      {
+        "id": 17923787441,
+        "bytes": 3195,
+        "sha256": "60430e5346fed1084fa4311f00c64601374fd526ab44e0b6e0da48e02eaefe55"
+      },
+      {
+        "id": 17923546798,
+        "bytes": 304445,
+        "sha256": "5eeefa5b08976acd88d33afa25cc729dbdfebfaab57742fcaad57eabb28384c2"
+      },
+      {
+        "id": 17923742127,
+        "bytes": 4704,
+        "sha256": "6886aec22057fc95af6c05b3ff05f53d0da093121a7650210bfdcad64ff48269"
+      },
+      {
+        "id": 17923671565,
+        "bytes": 4703,
+        "sha256": "31125490d1cd9267850ade845ae355876b05fd82ab1bf8890e2e7af0b1e5d6e7"
+      }
+    ],
+    "localVerification": {
+      "zipSha256Crc": true,
+      "reproRecordsEqualExceptSlot": true,
+      "syntheticResourceRegenerated": true,
+      "trials": 6,
+      "idleWindows": 12,
+      "samples": 252,
+      "reviewTimings": 24,
+      "perWindowMaxAndCpuRatioRecomputed": true,
+      "aggregateMetricsRecomputed": true,
+      "allSixBudgetFlagsRecomputed": true,
+      "hostExe": {
+        "bytes": 364544,
+        "sha256": "d7e37d5770d1da9a78ca9908d51d492b2d9375112f4e8f84d4bf341f2e6131b3"
+      },
+      "pngIdentitiesMatchPrevious": true,
+      "pngDimensions": [
+        776,
+        589
+      ],
+      "runtimeMitigations": {
+        "depFlags": 3,
+        "depPermanent": true,
+        "aslrFlags": 5,
+        "cfgFlags": 1
+      },
+      "normal": {
+        "maxIdlePrivateBytes": 18501632,
+        "maxIdleCpuOneCorePercent": 0,
+        "peakPrivateCommitBytes": 21692416,
+        "maxStartupMs": 175.513,
+        "maxLargeSubmitToResultMs": 126.777
+      },
+      "packaged": {
+        "maxIdlePrivateBytes": 18247680,
+        "maxIdleCpuOneCorePercent": 0,
+        "peakPrivateCommitBytes": 21536768,
+        "maxStartupMs": 168.18,
+        "maxLargeSubmitToResultMs": 141.588
+      }
+    },
+    "limits": "Same-agent local ZIP/member/receipt checks, not independent reviewer acceptance. Canonical and linked actual binaries not in these ZIPs; their exact identities and readback are CI observations, not locally mapped PE bytes. Actual host EXE separate profile. PNG identity/dimensions checked, no new pixel review. No native wait-failure injection or active disk cancellation latency. No full security scan, clean Windows client, vendor data, device, release or formal acceptance.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
