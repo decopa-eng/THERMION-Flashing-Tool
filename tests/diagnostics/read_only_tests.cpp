@@ -147,6 +147,48 @@ void dump_boundary_checks(){
     CHECK(positives==8&&denials==5);
     std::cout<<"F044_BOUNDARY_PASS positive="<<positives<<" denials="<<denials<<"\n";
 }
+// Reference format numbers verified against ESP-IDF v5.3.5; oracle CRC values
+// independently generated with Python stdlib zlib.crc32, no vendor data.
+void dump_envelope_checks(const c::CancellationToken& token){
+    using S=d::DumpStatus;
+    std::vector<std::byte> good(196);
+    fixture_put(good,0,196);fixture_put(good,4,0x00050102u);fixture_put(good,20,101);
+    const auto elf=core_fixture();
+    std::copy(elf.begin(),elf.end(),good.begin()+24);
+    fixture_put(good,192,0x3b858dc9u);
+    unsigned positives=0,denials=0;
+    const auto accept=[&](const std::vector<std::byte>& x){
+        CHECK(d::inspect_esp_idf_v535_crc32_dump(x,token)==S::esp_idf_crc32_structure_only);++positives;
+    };
+    const auto reject=[&](std::span<const std::byte> x,S expected){
+        CHECK(d::inspect_esp_idf_v535_crc32_dump(x,token)==expected);++denials;
+    };
+    accept(good);
+    auto partition=good;partition.resize(4096,std::byte{0xff});accept(partition);
+    partition[200]=std::byte{0x55};accept(partition); // tail is outside declared image
+    reject({},S::empty);
+    for(std::size_t n=1;n<good.size();++n){
+        const auto expected=S::malformed;
+        reject(std::span(good).first(n),expected);
+    }
+    auto corrupt=good;corrupt[160]^=std::byte{1};reject(corrupt,S::checksum_mismatch);
+    corrupt=good;corrupt[195]^=std::byte{1};reject(corrupt,S::checksum_mismatch);
+    corrupt=good;fixture_put(corrupt,4,0x00050103u);reject(corrupt,S::unsupported);
+    corrupt=good;fixture_put(corrupt,4,0x00000102u);reject(corrupt,S::unsupported);
+    corrupt=good;fixture_put(corrupt,0,195);reject(corrupt,S::malformed);
+    corrupt=good;fixture_put(corrupt,0,0xffffffffu);reject(corrupt,S::malformed);
+    // Recomputed CRCs prove invalid geometry cannot be rescued by a valid checksum.
+    corrupt=good;corrupt[191]=std::byte{1};fixture_put(corrupt,192,0x4c82bd5fu);reject(corrupt,S::malformed);
+    corrupt=good;corrupt[42]=std::byte{94};fixture_put(corrupt,192,0x65cdd4b1u);reject(corrupt,S::unsupported);
+    corrupt=good;corrupt[144]=std::byte{255};fixture_put(corrupt,192,0x482a9e11u);reject(corrupt,S::malformed);
+    corrupt=good;corrupt[8]=std::byte{1};fixture_put(corrupt,192,0xce61014cu);reject(corrupt,S::malformed);
+    corrupt=good;corrupt[24]=std::byte{};fixture_put(corrupt,192,0xd3fe4825u);reject(corrupt,S::unsupported);
+    partition.resize(b::geometry+1);reject(partition,S::too_large);
+    auto cancellation=c::CancellationSource::create();CHECK(cancellation&&cancellation->request_cancel());
+    CHECK(d::inspect_esp_idf_v535_crc32_dump(good,cancellation->token())==S::cancelled);++denials;
+    CHECK(positives==3&&denials==209);
+    std::cout<<"F044_ESP_IDF_CRC32_PASS positive="<<positives<<" denials="<<denials<<"\n";
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -173,6 +215,7 @@ int main(){
     CHECK(d::inspect_crash_dump({})==d::DumpStatus::empty&&d::inspect_crash_dump(bytes("ELF"))==d::DumpStatus::unsupported);
     const auto dump_denials=dump_checks();
     dump_boundary_checks();
+    dump_envelope_checks(token);
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);

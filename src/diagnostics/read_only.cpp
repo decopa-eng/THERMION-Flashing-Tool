@@ -53,7 +53,13 @@ LogSummary LogMonitor::finish(std::uint64_t gen,const core::CancellationToken& t
     else (void)stop(used_||malformed_?InputStatus::incomplete:InputStatus::complete);
     return report_;
 }
-DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
+namespace {
+std::uint32_t little(std::span<const std::byte> data,std::size_t at,unsigned n)noexcept{
+    std::uint32_t value=0;
+    for(unsigned i=0;i<n;++i)value|=std::to_integer<std::uint32_t>(data[at+i])<<(i*8u);
+    return value;
+}
+DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexcept{
     if(data.empty())return DumpStatus::empty;
     if(data.size()>backup::geometry)return DumpStatus::too_large;
     // Narrow sectionless, little-endian ELF32 ET_CORE / EM_RISCV profile.
@@ -62,11 +68,7 @@ DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
        data[2]!=std::byte{0x4c}||data[3]!=std::byte{0x46})return DumpStatus::unsupported;
     constexpr std::size_t eh=52,ph=32;
     if(data.size()<eh)return DumpStatus::malformed;
-    const auto le=[&](std::size_t at,unsigned n)noexcept{
-        std::uint32_t value=0;
-        for(unsigned i=0;i<n;++i)value|=std::to_integer<std::uint32_t>(data[at+i])<<(i*8u);
-        return value;
-    };
+    const auto le=[&](std::size_t at,unsigned n)noexcept{return little(data,at,n);};
     if(le(4,1)!=1||le(5,1)!=1||le(6,1)!=1||le(16,2)!=4||le(18,2)!=243||
        le(20,4)!=1)return DumpStatus::unsupported;
     if(le(32,4)!=0||le(48,2)!=0||le(50,2)!=0||
@@ -113,8 +115,45 @@ DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
         }
         note=true;
     }
-    if(!load||!note||max_end!=data.size())return DumpStatus::unsupported;
+    if(!load||!note)return DumpStatus::unsupported;
+    if(max_end!=data.size()){
+        if(!flash_padding)return DumpStatus::unsupported;
+        // Only the zero-fill required by the producer's 32-byte cache is allowed.
+        const auto padding=data.subspan(max_end);
+        if(padding.size()>31||!std::all_of(padding.begin(),padding.end(),[](std::byte v){return v==std::byte{};}))
+            return DumpStatus::malformed;
+    }
     return DumpStatus::elf32_riscv_structure_only;
+}
+}
+DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
+    return inspect_elf(data,false);
+}
+DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
+    constexpr std::size_t header=24,crc_bytes=4,cache=32;
+    constexpr std::uint32_t version=0x00050102u;
+    if(data.empty())return DumpStatus::empty;
+    if(data.size()>backup::geometry)return DumpStatus::too_large;
+    if(token.cancelled())return DumpStatus::cancelled;
+    if(data.size()<header)return DumpStatus::malformed;
+    if(little(data,4,4)!=version)return DumpStatus::unsupported;
+    const std::size_t total=little(data,0,4);
+    if(total<header+52+crc_bytes||total>data.size()||(total-crc_bytes)%cache!=0||
+       little(data,8,4)!=0||little(data,12,4)!=0||little(data,16,4)!=0)return DumpStatus::malformed;
+    const auto covered=total-crc_bytes;
+    // CRC-32/ISO-HDLC, reflected polynomial, init/final XOR all ones.
+    // Bounded linear scan; no copy, external decoder or device access.
+    std::uint32_t crc=0xffffffffu;
+    for(std::size_t i=0;i<covered;++i){
+        if(i%4096u==0&&token.cancelled())return DumpStatus::cancelled;
+        crc^=std::to_integer<std::uint32_t>(data[i]);
+        for(unsigned bit=0;bit<8;++bit)crc=(crc>>1)^((crc&1u)?0xedb88320u:0u);
+    }
+    if(token.cancelled())return DumpStatus::cancelled;
+    if((crc^0xffffffffu)!=little(data,covered,4))return DumpStatus::checksum_mismatch;
+    const auto status=inspect_elf(data.subspan(header,covered-header),true);
+    if(token.cancelled())return DumpStatus::cancelled;
+    return status==DumpStatus::elf32_riscv_structure_only?DumpStatus::esp_idf_crc32_structure_only:status;
 }
 backup::Result<FlashReadReport> compare_read_samples(const backup::Receipt& a,backup::StoreModel& sa,
     const backup::Receipt& b,backup::StoreModel& sb,const core::CancellationToken& t)noexcept{

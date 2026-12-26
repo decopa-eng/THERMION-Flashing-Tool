@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact owner-approved asset admission in repository hygiene/design/host CI; prepare native icon and UI derivatives without changing original source. F021/F044 actual producer/device and rights evidence remains open.",
+  "nextAction": "Validate fresh exact CRC32 envelope parser and original brand source hygiene in triggered hosted CI. No claim about actual installed Panda Breath producer or formal acceptance.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1410,6 +1410,41 @@
     "ownerPublicStorageAuthorized": true,
     "flashingToolPath": "assets/branding/thermion-logo.webp",
     "nativeIntegrated": false,
+    "formalAdmission": false
+  },
+  "pendingCrashEnvelopeCrc32": {
+    "scope": "Original read-only explicit ESP-IDF v5.3.5 C3 ELF CRC32 flash image profile based on exact public producer-format facts; no reference source imported",
+    "plannedPositive": 3,
+    "plannedDenials": 209,
+    "producerEvidence": [
+      {
+        "path": "Kconfig",
+        "sha": "3b6fe05cb115cf3a22d7ecac338466f0c4421439"
+      },
+      {
+        "path": "components/espcoredump/include_core_dump/esp_core_dump_types.h",
+        "sha": "79a92d59e4874215f674522cbede5eef3c088398"
+      },
+      {
+        "path": "components/espcoredump/src/core_dump_flash.c",
+        "sha": "e72a23b46831d499a97859d092f04f59e3d237cc"
+      },
+      {
+        "path": "components/espcoredump/src/core_dump_elf.c",
+        "sha": "9d0037249ee74f8ba2dab5e66836d571ee1d5ce3"
+      },
+      {
+        "path": "components/espcoredump/src/core_dump_crc.c",
+        "sha": "02065f4e2ad823ecce2b26f4a4fa6d9e825a8c4d"
+      },
+      {
+        "path": "components/esp_rom/include/esp_rom_crc.h",
+        "sha": "39787ed14027854f6d27b53d15237e074a3e5183"
+      }
+    ],
+    "profile": "LE six 32-bit fields, C3 chip id/version 0x00050102, zero unused fields, declared length includes CRC, header+ELF+zero padding to 32-byte boundary covered, CRC-32/ISO-HDLC LE, ignore unused partition tail; no magic scanning",
+    "oracle": "Python stdlib zlib.crc32 constants independently computed on synthetic positive and rechecksummed malformed samples",
+    "limits": "Not producer or installed firmware identity, SHA256 variant unsupported, no symbols/semantics, private data export, hardware operation or final feature admission",
     "formalAdmission": false
   }
 }
