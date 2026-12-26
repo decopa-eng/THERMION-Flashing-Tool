@@ -25,6 +25,7 @@ struct View {
     std::optional<std::uint64_t> transferred,bytes_per_second;
     std::optional<d::Diagnostic> diagnostic;
     std::optional<d::ReportSummary> report;
+    std::optional<d::CrashSummary> crash;
     Help guidance{Help::idle};
     // UI requests review/cancel only; never enables physical mutation/reset.
     bool review_request{},cancel_request{};

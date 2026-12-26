@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F021/F044 scoped host preparations and portable prelaunch identity complete. Continue only material defects or new evidence. Stub notice and rights, actual provider, F044 producer compatibility and UI semantics, full source scan and formal client/physical/visual gates remain open.",
+  "nextAction": "Verify exact F044 model projection and native text fixtures plus candidate regression; no public intake widening, actual device or rights acceptance.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5454,5 +5454,21 @@
       "budgetsPassed": 3
     },
     "localReview": "Actual downloaded archives checked using Python SHA256 and zipfile.testzip; six trial identities, exit/isolation fields, 12 windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, budget flags, five linked role byte totals and non-admission flags checked. 252 raw samples. No new screenshot pixel or payload body regeneration claim."
+  },
+  "pendingCrashDisplayProjection": {
+    "scope": "F044 M15/M17/M18 and Win32 descriptive model-only projection; no public preview input widening",
+    "priorDesignRun": 51953044737,
+    "change": "Typed aggregate states, shared bounded shape validation, explicit offline frame, immutable until review close, failure counters zero, bilingual native text and offline-only rejection",
+    "fixtures": {
+      "projectionPositive": 4,
+      "projectionDenials": 3,
+      "presentationPositive": 4,
+      "presentationDenials": 13,
+      "nativeLanguages": 2,
+      "nativeRetirement": 1,
+      "offlineOnlyDenial": 1
+    },
+    "limits": "No actual crash file selection or native provider, no raw bytes/addresses, no cause/symbol/producer authentication, no physical or formal acceptance. Public preview still factory catalog only.",
+    "formalAdmission": false
   }
 }

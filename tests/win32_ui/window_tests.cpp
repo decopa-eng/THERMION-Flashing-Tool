@@ -65,6 +65,18 @@ int main(){
     paint(h);const auto count=window->stats().paints;CHECK(window->ingest(f)==p::Update::stale&&!GetUpdateRect(h,nullptr,FALSE)&&window->stats().paints==count);
     // Cross-thread feed rejected, no UI/device operation.
     p::Update result=p::Update::accepted;std::thread other([&]{result=window->ingest(f);});other.join();CHECK(result==p::Update::rejected);
+    // Descriptive offline result is rendered in both languages and retired on close.
+    ++f.sequence;f.phase=d::Phase::offline;
+    f.crash=d::CrashSummary{d::CrashState::elf,1,1,1,4,140,0,140};
+    CHECK(window->ingest(f)==p::Update::accepted);
+    CHECK(text(GetDlgItem(h,ui::status_id)).find(L"yalnızca yapı; arıza nedeni doğrulanmadı")!=std::wstring::npos);
+    CHECK(!IsWindowEnabled(GetDlgItem(h,ui::review_id))&&!IsWindowEnabled(GetDlgItem(h,ui::browse_id)));
+    click(h,ui::language_id);
+    CHECK(text(GetDlgItem(h,ui::status_id)).find(L"structure only; cause not verified")!=std::wstring::npos);
+    click(h,ui::language_id);
+    f.crash.reset();next(*window,f,d::Phase::idle);
+    CHECK(text(GetDlgItem(h,ui::status_id)).find(L"Çökme kaydı (model)")==std::wstring::npos);
+    std::cout<<"F044_NATIVE_SUMMARY_PASS languages=2 retired=1 no_authority=1\n";
     for(auto phase:{d::Phase::import_review,d::Phase::passive,d::Phase::isolation,d::Phase::inspection})next(*window,f,phase);
     f.map.known=true;f.map.marks.fill(d::Mark::expected_retained);f.map.marks[16]=d::Mark::planned_write;f.reconciled=0;
     f.connected=f.package_trusted=f.isolated=f.preflight=d::Fact::yes;next(*window,f,d::Phase::plan_review);
@@ -103,6 +115,8 @@ int main(){
     CHECK(IsWindowEnabled(GetDlgItem(offline->handle(),ui::browse_id))&&!IsWindowEnabled(GetDlgItem(offline->handle(),ui::review_id)));
     ++initial.sequence;initial.connected=d::Fact::yes;CHECK(offline->ingest(initial)==p::Update::rejected);
     initial.connected=d::Fact::no;initial.phase=d::Phase::passive;CHECK(offline->ingest(initial)==p::Update::rejected);
+    initial.phase=d::Phase::idle;initial.crash=d::CrashSummary{d::CrashState::elf,1,1,1,4,140,0,140};
+    CHECK(offline->ingest(initial)==p::Update::rejected);
     offline.reset();SetThreadDpiAwarenessContext(prior);CoUninitialize();
     std::cout<<"P06_01_OFFLINE_UI_PASS positive_device_denials=2\n";
 }

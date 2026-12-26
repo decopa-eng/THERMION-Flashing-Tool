@@ -284,6 +284,17 @@ void provider_integration(unsigned fault){
 #include "ui_integration.hpp"
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--ui-integration"){ui_integration();return 0;}
+    {using S=thermion::diagnostics::DumpStatus;using D=w::display::CrashState;
+     using Summary=thermion::diagnostics::DumpSummary;
+     const auto good=w::display_crash(Summary{S::elf32_riscv_structure_only,1,1,1,4,140,0,140});
+     CHECK(good.state==D::elf&&good.notes==1&&good.declared_bytes==140);
+     CHECK(w::display_crash(Summary{S::esp_idf_crc32_structure_only,1,1,1,4,140,28,196}).state==D::crc32);
+     CHECK(w::display_crash(Summary{S::esp_idf_sha256_structure_only,1,1,1,4,140,28,224}).state==D::sha256);
+     CHECK(w::display_crash(Summary{S::checksum_mismatch}).state==D::checksum_mismatch);
+     CHECK(w::display_crash(Summary{S::cancelled,1}).state==D::malformed);
+     CHECK(w::display_crash(Summary{S::elf32_riscv_structure_only,1,1,0,4,140,0,140}).state==D::malformed);
+     CHECK(w::display_crash(Summary{static_cast<S>(255)}).state==D::unsupported);
+     std::cout<<"F044_PROJECTION_PASS positive=4 denials=3\n";}
     factory();for(unsigned b=0;b<4;++b)no_write(b);
     for(unsigned n=0;n<13;++n)denial(n);
     restart(false,0);restart(true,0);

@@ -86,6 +86,8 @@ bool valid(const d::Frame& f)noexcept{
            a.malformed_lines>a.lines-a.boot_markers-a.panic_markers)return false;
         if(a.state==d::LogState::unavailable&&a.lines)return false;
     }
+    if(f.crash&&(f.phase!=P::offline||!d::crash_valid(*f.crash)||f.map.known||f.reconciled||
+       f.transfer||f.report||f.storage!=S::unknown||f.boot!=B::not_tested))return false;
     if(f.report){
         const auto& r=*f.report;using R=d::ReportState;using J=d::JournalState;
         if(r.state>R::no_write_verified||r.boot>B::observed||r.journal>J::complete||
@@ -143,7 +145,7 @@ Update Model::ingest(const d::Frame& f)noexcept{
             if(fault_||last_.phase!=P::boot_observing||f.phase!=P::boot_observed||
                f.storage!=last_.storage||f.map!=last_.map||f.reconciled!=last_.reconciled)return reject();
         }else{
-            if(f.phase!=P::idle||f.storage!=S::unknown||f.boot!=B::not_tested||f.map.known||f.reconciled||f.transfer||f.report||f.diagnostic)return reject();
+            if(f.phase!=P::idle||f.storage!=S::unknown||f.boot!=B::not_tested||f.map.known||f.reconciled||f.transfer||f.report||f.diagnostic||f.crash)return reject();
             if(has_&&((fault_&&f.prior_retired!=F::yes)||(!fault_&&!terminal(last_.phase)&&last_.phase!=P::idle)))return reject();
             used_=0;
         }
@@ -155,6 +157,7 @@ Update Model::ingest(const d::Frame& f)noexcept{
         if(last_.report&&f.phase!=last_.phase)return reject();
         if(!d::transition_allowed(last_.phase,f.phase))return reject();
         const bool review_closed=f.phase==P::idle&&(last_.phase==P::dry_run||last_.phase==P::read_only||last_.phase==P::offline);
+        if(last_.crash&&!review_closed&&f.crash!=last_.crash)return reject();
         if(!review_closed&&last_.map.known&&f.map!=last_.map)return reject();
         if(!review_closed&&last_.reconciled&&(!f.reconciled||*f.reconciled<*last_.reconciled))return reject();
         if(review_closed)high_.reset();
@@ -186,7 +189,7 @@ View Model::view()const noexcept{
     v.isolated=last_.isolated;v.preflight=last_.preflight;v.storage=last_.storage;v.boot=last_.boot;
     v.map=last_.map;if(v.map.known)v.planned=count(v.map);v.reconciled=last_.reconciled;
     if(last_.transfer){v.transferred=last_.transfer->bytes;v.bytes_per_second=rate_;}
-    v.diagnostic=last_.diagnostic;v.report=last_.report;
+    v.diagnostic=last_.diagnostic;v.report=last_.report;v.crash=last_.crash;
     v.guidance=guide(last_);v.cancel_request=busy(last_.phase);
     v.review_request=(last_.phase==P::plan_review||last_.phase==P::boot_review)&&last_.connected==F::yes&&
         last_.package_trusted==F::yes&&last_.isolated==F::yes&&last_.preflight==F::yes&&last_.map.known;

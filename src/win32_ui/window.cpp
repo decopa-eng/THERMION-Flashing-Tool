@@ -141,6 +141,28 @@ struct Window::State {
                 b.number(std::optional(a.panic_markers),unknown);b.add(L" / ");b.number(std::optional(a.malformed_lines),unknown);
             }b.add(L"\r\n");
         }
+        if(v.crash){
+            using C=p::d::CrashState;const auto& a=*v.crash;
+            b.add(tr?L"Çökme kaydı (model): ":L"Crash dump (model): ");
+            switch(a.state){
+            case C::empty:b.add(tr?L"Boş":L"Empty");break;
+            case C::too_large:b.add(tr?L"Boyut sınırı":L"Size limit");break;
+            case C::unsupported:b.add(tr?L"Desteklenmiyor":L"Unsupported");break;
+            case C::malformed:b.add(tr?L"Bozuk yapı":L"Malformed structure");break;
+            case C::checksum_mismatch:b.add(tr?L"Sağlama toplamı uyuşmuyor":L"Checksum mismatch");break;
+            case C::cancelled:b.add(tr?L"İptal edildi":L"Cancelled");break;
+            case C::elf:b.add(L"ELF32");break;
+            case C::crc32:b.add(L"ELF32 + CRC32");break;
+            case C::sha256:b.add(L"ELF32 + SHA-256");break;
+            }
+            if(a.state>=C::elf){
+                b.add(tr?L" — yalnızca yapı; arıza nedeni doğrulanmadı":L" — structure only; cause not verified");
+                b.add(tr?L" | Yük / not bölümü / not: ":L" | Load / note segments / notes: ");
+                b.number(std::optional(a.load_segments),unknown);b.add(L" / ");b.number(std::optional(a.note_segments),unknown);
+                b.add(L" / ");b.number(std::optional(a.notes),unknown);
+                b.add(tr?L" | Bildirilen B: ":L" | Declared B: ");b.number(std::optional(a.declared_bytes),unknown);
+            }b.add(L"\r\n");
+        }
         if(v.report){
             using R=p::d::ReportState;using J=p::d::JournalState;
             const auto& r=*v.report;
@@ -251,7 +273,7 @@ RenderStats Window::stats()const noexcept{return state_->renderer.stats;}
 bool Window::reduced_motion()const noexcept{return state_->reduced;}
 p::Update Window::ingest(const p::d::Frame& f)noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return p::Update::rejected;
-    if(state_->offline_only&&(f.phase!=p::d::Phase::idle||f.connected==p::d::Fact::yes||f.preflight==p::d::Fact::yes||f.package_trusted==p::d::Fact::yes||f.isolated==p::d::Fact::yes||f.report||f.diagnostic))return p::Update::rejected;
+    if(state_->offline_only&&(f.phase!=p::d::Phase::idle||f.connected==p::d::Fact::yes||f.preflight==p::d::Fact::yes||f.package_trusted==p::d::Fact::yes||f.isolated==p::d::Fact::yes||f.report||f.diagnostic||f.crash))return p::Update::rejected;
     const auto result=state_->model.ingest(f);
     if(result!=p::Update::stale){
         const bool changed=result==p::Update::accepted&&(state_->import_operation!=f.operation||state_->import_generation!=f.generation);

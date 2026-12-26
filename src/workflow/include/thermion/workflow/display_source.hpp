@@ -9,5 +9,6 @@ namespace thermion::workflow {
 [[nodiscard]] core::Result<display::FlashMap> display_plan(const planner::Plan&)noexcept;
 [[nodiscard]] core::Result<display::Phase> display_phase(policy::State)noexcept;
 [[nodiscard]] display::Diagnostic display_log(const diagnostics::LogSummary&)noexcept;
+[[nodiscard]] display::CrashSummary display_crash(const diagnostics::DumpSummary&)noexcept;
 [[nodiscard]] display::ReportSummary display_report(const reporting::Snapshot&)noexcept;
 }

@@ -55,6 +55,25 @@ display::Diagnostic display_log(const diagnostics::LogSummary& r)noexcept{
     if(r.status!=S::complete&&r.status!=S::incomplete)return {};
     return {r.status==S::complete?D::complete:D::incomplete,r.lines,r.boot_markers,r.panic_markers,r.malformed_lines};
 }
+display::CrashSummary display_crash(const diagnostics::DumpSummary& r)noexcept{
+    using S=diagnostics::DumpStatus;using D=display::CrashState;
+    D state=D::unsupported;
+    switch(r.status){
+    case S::empty:state=D::empty;break;
+    case S::too_large:state=D::too_large;break;
+    case S::unsupported:break;
+    case S::malformed:state=D::malformed;break;
+    case S::checksum_mismatch:state=D::checksum_mismatch;break;
+    case S::cancelled:state=D::cancelled;break;
+    case S::elf32_riscv_structure_only:state=D::elf;break;
+    case S::esp_idf_crc32_structure_only:state=D::crc32;break;
+    case S::esp_idf_sha256_structure_only:state=D::sha256;break;
+    default:return {};
+    }
+    const display::CrashSummary result{state,r.load_segments,r.note_segments,r.notes,r.load_file_bytes,
+        r.elf_bytes,r.padding_bytes,r.declared_bytes};
+    return display::crash_valid(result)?result:display::CrashSummary{D::malformed};
+}
 display::ReportSummary display_report(const reporting::Snapshot& r)noexcept{
     using S=reporting::Storage;using D=display::ReportState;
     D state=D::unknown;

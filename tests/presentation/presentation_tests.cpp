@@ -103,6 +103,40 @@ int main(){
     z.report=d::ReportSummary{d::ReportState::blocked,d::Boot::not_tested,d::JournalState::not_supplied,0,0,false};
     CHECK(q.ingest(z)==p::Update::accepted&&q.view().guidance==p::Help::inspect_history);
     ++z.sequence;z.report.reset();CHECK(q.ingest(z)==p::Update::rejected);++summary_denials;}
+    using C=d::CrashState;
+    const d::CrashSummary summary{C::elf,1,1,1,4,140,0,140};
+    unsigned crash_positive=0,crash_denials=0;
+    for(const auto result:{summary,d::CrashSummary{C::crc32,1,1,1,4,140,28,196},
+         d::CrashSummary{C::sha256,1,1,1,4,140,28,224},d::CrashSummary{C::cancelled}}){
+        p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);
+        next(z,d::Phase::offline);z.crash=result;
+        CHECK(q.ingest(z)==p::Update::accepted&&q.view().crash==z.crash&&!q.view().review_request&&!q.view().cancel_request);
+        CHECK(q.ingest(z)==p::Update::stale);
+        next(z,d::Phase::idle);z.crash.reset();CHECK(q.ingest(z)==p::Update::accepted&&!q.view().crash);++crash_positive;
+    }
+    for(unsigned i=0;i<12;++i){
+        p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);
+        next(z,d::Phase::offline);z.crash=summary;
+        switch(i){
+        case 0:z.crash->state=static_cast<C>(255);break;
+        case 1:z.crash->state=C::cancelled;break;
+        case 2:z.crash->load_segments=0;break;
+        case 3:z.crash->note_segments=128;break;
+        case 4:z.crash->notes=4097;break;
+        case 5:z.crash->notes=0;break;
+        case 6:z.crash->elf_bytes=100;break;
+        case 7:z.crash->declared_bytes=141;break;
+        case 8:z.crash->padding_bytes=1;break;
+        case 9:z.phase=d::Phase::idle;break;
+        case 10:z.transfer=d::Transfer{0,0};break;
+        default:z.crash->state=C::sha256;break;
+        }
+        CHECK(q.ingest(z)==p::Update::rejected&&q.view().stream_error&&!q.view().crash&&!q.view().review_request);++crash_denials;
+    }
+    {p::Model q;auto z=initial();CHECK(q.ingest(z)==p::Update::accepted);next(z,d::Phase::offline);z.crash=summary;
+     CHECK(q.ingest(z)==p::Update::accepted);++z.sequence;z.crash.reset();
+     CHECK(q.ingest(z)==p::Update::rejected&&!q.view().crash);++crash_denials;}
+    std::cout<<"F044_PRESENTATION_PASS positive="<<crash_positive<<" denials="<<crash_denials<<" no_authority=1\n";
     CHECK(!m.preferences(static_cast<p::Mode>(255),p::Language::en));
     std::cout<<"P05_03_PRESENTATION_PASS resources="<<resources<<" mode_combinations="<<combos<<" invalid_frames="<<faults<<" timeline_cap="<<p::timeline_cap<<" no_authority=1 duplicate_conflict=1 zero_sequence=1 no_write=1 dry_run_close=1 summary_denials="<<summary_denials<<"\n";
 }
