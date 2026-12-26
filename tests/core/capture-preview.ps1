@@ -17,6 +17,18 @@ foreach($name in $names){if(Test-Path -LiteralPath (Join-Path $artifact $name)){
 $dir=Join-Path $env:RUNNER_TEMP ('thermion-visual-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir|Out-Null
 $proc=$null
+# Only explicitly typed capture-backend failures may be optional. PowerShell
+# wraps managed exceptions; inspect a bounded inner chain, never message-match.
+function Capture-UnavailableReason([Exception]$ErrorObject){
+ for($depth=0;$null -ne $ErrorObject -and $depth -lt 8;++$depth){
+   if($ErrorObject.GetType().FullName -ceq 'ThermionCaptureUnavailable'){
+     if($ErrorObject.Message -cin @('PRINTWINDOW_UNAVAILABLE','INCOMPLETE_CAPTURE')){return $ErrorObject.Message}
+     return $null
+   }
+   $ErrorObject=$ErrorObject.InnerException
+ }
+ return $null
+}
 $result=[ordered]@{schema=1;scope='HOSTED_WINDOW_VISUAL_PREPARATION_ONLY';commit=$env:GITHUB_SHA;exeSha256=$hash;status='UNAVAILABLE';capture='PrintWindow owned application HWND only';ownerVisualAccepted=$false;cleanWindows11Verified=$false;physicalAccess=$false;images=@()}
 try{
  Add-Type -AssemblyName System.Drawing
@@ -26,6 +38,9 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
+public sealed class ThermionCaptureUnavailable : Exception {
+ public ThermionCaptureUnavailable(string reason) : base(reason) {}
+}
 public static class ThermionVisual {
  [StructLayout(LayoutKind.Sequential)] struct Rect {public int L,T,R,B;}
  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect r);
@@ -66,7 +81,7 @@ public static class ThermionVisual {
        g.Clear(Color.Black);
        var dc=g.GetHdc();bool ok;
        try{ok=PrintWindow(h,dc,2);}finally{g.ReleaseHdc(dc);}
-       if(!ok)throw new InvalidOperationException("Application PrintWindow unavailable");
+       if(!ok)throw new ThermionCaptureUnavailable("PRINTWINDOW_UNAVAILABLE");
      }
      int cyan=0,amber=0;var colors=new System.Collections.Generic.HashSet<int>();
      // Bounded nonblank/brand signal only; not pixel-perfect visual acceptance.
@@ -76,13 +91,27 @@ public static class ThermionVisual {
        if(c.R<100&&c.G>120&&c.B>120)cyan++;
        if(c.R>160&&c.G>65&&c.G<220&&c.B<110)amber++;
      }
-     if(colors.Count<24||cyan<12||amber<12)throw new InvalidOperationException("Blank or incomplete branded capture");
+     if(colors.Count<24||cyan<12||amber<12)throw new ThermionCaptureUnavailable("INCOMPLETE_CAPTURE");
      bmp.Save(path,ImageFormat.Png);
      return new int[]{w,ht,colors.Count,cyan,amber};
    }
  }
 }
 '@
+ # Verify fail-closed classification before launching the application.
+ $optional=[ThermionCaptureUnavailable]::new('PRINTWINDOW_UNAVAILABLE')
+ $wrapped=[InvalidOperationException]::new('wrapped',$optional)
+ $blank=[ThermionCaptureUnavailable]::new('INCOMPLETE_CAPTURE')
+ $unexpected=[ThermionCaptureUnavailable]::new('UNREVIEWED_REASON')
+ $lookalike=[InvalidOperationException]::new('PRINTWINDOW_UNAVAILABLE')
+ $identity=[InvalidOperationException]::new('Window identity or state')
+ if((Capture-UnavailableReason $optional) -cne 'PRINTWINDOW_UNAVAILABLE' -or
+    (Capture-UnavailableReason $wrapped) -cne 'PRINTWINDOW_UNAVAILABLE' -or
+    (Capture-UnavailableReason $blank) -cne 'INCOMPLETE_CAPTURE' -or
+    $null -ne (Capture-UnavailableReason $unexpected) -or
+    $null -ne (Capture-UnavailableReason $lookalike) -or
+    $null -ne (Capture-UnavailableReason $identity)){throw 'Visual failure classification self-test'}
+ Write-Output 'BRAND_VISUAL_CLASSIFICATION_PASS optional=3 denied=3'
  $copy=Join-Path $dir 'THERMION-Offline-Preview.exe'
  Copy-Item -LiteralPath $source -Destination $copy
  if((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'Copy identity'}
@@ -114,16 +143,18 @@ public static class ThermionVisual {
  $result.status='CAPTURED_NOT_OWNER_ACCEPTED'
  Write-Output "BRAND_VISUAL_CAPTURE_PASS images=2 exe_sha256=$hash"
 }catch{
- # Hosted composition/PrintWindow can be unsupported. Keep that explicit; do not
- # publish incomplete images or confuse capture availability with host regression.
+ # Never publish incomplete images. Identity, localization, setup, I/O and
+ # all unexpected errors fail CI; only the two typed backend outcomes are optional.
  foreach($name in @('preview-en.png','preview-tr.png')){
    $path=Join-Path $artifact $name
    if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -Force}
  }
  $result.images=@()
+ $reason=Capture-UnavailableReason $_.Exception
+ if($null -eq $reason){throw}
  $result.status='UNAVAILABLE'
- $result.reason=$_.Exception.GetType().Name
- Write-Output "BRAND_VISUAL_CAPTURE_UNAVAILABLE reason=$($result.reason)"
+ $result.reason=$reason
+ Write-Output "BRAND_VISUAL_CAPTURE_UNAVAILABLE reason=$reason"
 }finally{
  if($null -ne $proc){if(-not $proc.HasExited){$proc.Kill();$proc.WaitForExit()};$proc.Dispose()}
  Remove-Item -LiteralPath $dir -Recurse -Force

@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Owner may review actual hosted visual evidence; only new concrete defects or evidence justify further preparation. F021 rights/physical provider, actual dump producer, full security and clean client gates remain open. No repeated unchanged capture or tests.",
+  "nextAction": "Verify exact visual failure-classification candidate and actual capture outcome; owner visual acceptance remains separate. No repeated unchanged audits; F021/physical/rights/security/client gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4545,5 +4545,16 @@
     "ownerVisualAccepted": false,
     "cleanWindows11Verified": false,
     "physicalAccess": false
+  },
+  "pendingVisualFailureClassification": {
+    "scope": "Test-only hardening of hosted visual evidence classification; prior verified images remain valid for their exact candidate",
+    "defect": "Broad catch classified unexpected window identity, language, setup and output failures as optional backend unavailability",
+    "correction": "Sealed managed exception with two fixed backend reasons, bounded typed inner-chain classification, rethrow all other errors after partial image cleanup",
+    "plannedSelfTests": {
+      "optional": 3,
+      "denied": 3
+    },
+    "productionSourceDelta": "none",
+    "formalAdmission": false
   }
 }
