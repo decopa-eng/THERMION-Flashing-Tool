@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Actual M20 worker fixture passed. Complete current exact candidate benchmark and synthetic packaging evidence; then only materially useful source/security or rights work while external gates remain open. Do not repeat unchanged blocked tests.",
+  "nextAction": "Revalidate strengthened performance receipt validator on hosted PowerShell, including 13 negative cases. No production binary change intended. Full source security and entitlement/rights remain open; no formal advancement.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6819,5 +6819,61 @@
     "limits": "Actual production Worker code compiled into isolated test-only console fixture; real thread, native local synthetic file capture and parser, deterministic signalled-thread cancellation before publication, early request scheduling unspecified, stale ticket denial, close, discard and immutability verified. Does not demonstrate in-flight native disk cancellation latency or injected OS wait failure. Same-agent review. Host archive verified locally, canonical receipt identity from CI; test executable hash from CI log, its bytes not included. No clean Windows client, device, vendor package, release or formal acceptance.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
+  },
+  "actualCompositionWorkerPackageClosure": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "7fb368c239860b3d79b802b55181bc2dd5f77fc6",
+    "designFollowupRun": 51981178684,
+    "benchmarkRun": 51980722294,
+    "benchmarkJob": 160716312118,
+    "packagingRun": 51980722326,
+    "packagingJob": 160716312494,
+    "conclusion": "success",
+    "normal": {
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "maxIdlePrivateBytes": 18075648,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 21622784,
+      "maxStartupMs": 164.196,
+      "maxLargeReviewMs": 125.205
+    },
+    "linked": {
+      "bytes": 1737216,
+      "sha256": "f6953fbe3489c67681c0b69bde7aafefe0659e53c1868d5b4f1948c04477b0ab",
+      "maxIdlePrivateBytes": 18243584,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 21565440,
+      "maxStartupMs": 163.729,
+      "maxLargeReviewMs": 140.152,
+      "negativeCases": 24,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416"
+    },
+    "artifacts": [
+      {
+        "id": 17924044758,
+        "bytes": 4504,
+        "sha256": "e05f8b1c4c8b02861113887a935ae80b40ba66062aa2e97432d22ecbcd9c8287"
+      },
+      {
+        "id": 17924697553,
+        "bytes": 3194,
+        "sha256": "62c30df3e6e0bca8f54b9698771708fb914adee368766796ab09f09ed73a7f4f"
+      }
+    ],
+    "localVerification": {
+      "zipSha256Crc": true,
+      "trials": 6,
+      "windows": 12,
+      "samples": 252,
+      "reviewTimings": 24,
+      "aggregatesRecomputed": true,
+      "syntheticResourceRegenerated": true,
+      "allBudgetFlagsChecked": true
+    },
+    "limits": "Same-agent local Python verification of actual downloaded ZIPs and JSON, not independent qualification or local PE resource mapping. No canonical/linked executable bytes in these ZIPs. No native wait failure injection, disk latency, actual vendor package, clean client, device or release acceptance.",
+    "formalAdmission": false
   }
 }
