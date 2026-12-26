@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "33d6733d0d1150ffe83a012b4205f2643e52bd2f",
+  "reviewedHead": "0bd099eb19af64e7b9606795f986fbca943a4c81",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -90,7 +90,14 @@
       "peakPrivateCommitBytes": 21348352,
       "startupMaxMs": 174.616,
       "largeReviewMaxMs": 121.608,
-      "budgetsMet": 3
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17893146115,
+        "sha256": "e1b685c554877f3f44573fcfb2a68330a8cdc7d8318c6ce6e74094a3fcd36056",
+        "rawSamplesRecomputed": 126,
+        "zipCrcVerified": true,
+        "summaryMatched": true
+      }
     },
     "syntheticPackaging": {
       "run": 51898732131,
@@ -103,7 +110,14 @@
       "idlePrivateMaxBytes": 17879040,
       "idleCpuRecordedMaxPercent": 0,
       "budgetsMet": 3,
-      "exactImportAuditOfLinkedOutputs": false
+      "exactImportAuditOfLinkedOutputs": false,
+      "receiptArchive": {
+        "id": 17893096811,
+        "sha256": "4994a07086aa0ac32780fe2217fcdb34c19ba3226c44bbb2a7b962a2e1d7fd46",
+        "rawSamplesRecomputed": 126,
+        "zipCrcVerified": true,
+        "summaryMatched": true
+      }
     }
   },
   "packagingAuditUpdate": {
@@ -112,14 +126,14 @@
     "productionSourceChanged": false,
     "workflows": [
       {
-        "name": "Synthetic local packaging preparation",
-        "run": 51899191216,
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
         "name": "Architecture and workflow consistency",
         "run": 51899191195,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Synthetic local packaging preparation",
+        "run": 51899191216,
         "status": "completed",
         "conclusion": "success"
       }
@@ -140,18 +154,48 @@
       },
       {
         "name": "Two clean synthetic link builds and readback",
-        "conclusion": null
+        "conclusion": "success"
       },
       {
         "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-        "conclusion": null
+        "conclusion": "success"
       },
       {
         "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
-        "conclusion": null
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
       }
     ],
-    "linkedOutputAuditVerified": false
+    "linkedOutputAuditVerified": true,
+    "result": {
+      "sameHostCleanBuilds": 2,
+      "linkedOutputImportAudits": 2,
+      "peSelfTestAssertionsPerAudit": 42,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "resourceBytes": 1371804,
+      "roles": 5,
+      "denials": 20,
+      "launches": 3,
+      "samples": 126,
+      "idlePrivateMaxBytes": 18214912,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21663744,
+      "startupMaxMs": 169.135,
+      "largeReviewMaxMs": 124.383,
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17893540678,
+        "sha256": "368996fee2c7cb9fa9346699c27c5030b50d1a6e65d1aeadda7c4fc8292b1935",
+        "rawSamplesRecomputed": 126,
+        "zipCrcVerified": true,
+        "summaryMatched": true
+      }
+    }
   },
   "trace": {
     "primaryScopedFeatureClaims": 61,
@@ -174,11 +218,6 @@
   },
   "remaining": [
     {
-      "id": "PACKAGED_OUTPUT_IMPORT_AUDIT",
-      "status": "PENDING_EXACT_JOB_LOG",
-      "run": 51899191216
-    },
-    {
       "id": "P06-01",
       "status": "DEFERRED_CLEAN_WINDOWS_11",
       "reason": "Owner deferred runner/client setup; no eligible clean client evidence"
@@ -186,7 +225,7 @@
     {
       "id": "P05-06",
       "status": "BLOCKED_EXACT_ASSET_TRANSFER_AND_INTEGRATION",
-      "reason": "Original WebP identity recorded, exact bytes not available here or verified in repository"
+      "reason": "Original WebP identity recorded, exact bytes absent from local working files; canonical THERMION assets/branding directory checked again and contains metadata only."
     },
     {
       "id": "SOURCE_SECURITY",
@@ -204,5 +243,7 @@
       "reason": "Physical and release review depend on formal prerequisites and separate approvals"
     }
   ],
-  "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites."
+  "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_CHECKS_ONLY",
+  "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission."
 }
