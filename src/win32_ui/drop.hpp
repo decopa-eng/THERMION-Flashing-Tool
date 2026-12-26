@@ -4,6 +4,8 @@
 #include <oleidl.h>
 namespace thermion::ui {
 inline constexpr UINT intake_message=WM_APP+37;
+// Fixed descriptive reason only; no native error data, paths or authority.
+enum class CrashSelectionIssue : std::uint8_t {none,dialog,profile,shape,offsets,path,unavailable};
 // UI thread only; independent lifetime from HWND for reentrant OLE calls.
 class Mailbox final{
     bool allowed_{},dead_{},notification_pending_{};HWND hwnd_{};
@@ -13,11 +15,14 @@ class Mailbox final{
     std::optional<CrashJob> crash_queued_;
     std::optional<CrashProfile> active_crash_;
     std::optional<p::d::CrashSummary> crash_result_;
+    CrashSelectionIssue crash_issue_{CrashSelectionIssue::none};
     IntakeStatus status_{IntakeStatus::idle};IntakeOutcome outcome_{IntakeOutcome::not_reported};
 public:
     void attach(HWND h)noexcept{hwnd_=h;}
     void consume_notification()noexcept{notification_pending_=false;}
     void reject(std::uint64_t)noexcept;
+    void reject_crash(std::uint64_t,CrashSelectionIssue)noexcept;
+    [[nodiscard]] CrashSelectionIssue crash_issue()const noexcept{return crash_issue_;}
     void allow(bool)noexcept;
     void retire()noexcept;
     [[nodiscard]] bool ready()const noexcept{return allowed_&&!dead_&&!queued_&&!crash_queued_&&!active_;}

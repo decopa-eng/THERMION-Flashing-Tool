@@ -31,6 +31,7 @@ struct Window::State {
     std::shared_ptr<Mailbox> mailbox=std::make_shared<Mailbox>();DropRegistration drop;
     std::uint64_t import_operation{},import_generation{};
     std::optional<p::d::CrashSummary> last_crash_result;
+    CrashSelectionIssue last_crash_issue{CrashSelectionIssue::none};
     IntakeStatus last_intake_status{IntakeStatus::idle};IntakeOutcome last_outcome{IntakeOutcome::not_reported};bool last_intake_ready{},last_intake_working{};
     explicit State(Requests& r,bool software,bool offline):requests(r),offline_only(offline),renderer(software){}
     ~State(){if(GetCurrentThreadId()!=thread)std::terminate();if(hwnd)DestroyWindow(hwnd);mailbox->retire();drop.close();if(font)DeleteObject(font);}
@@ -85,9 +86,9 @@ struct Window::State {
         const bool same_timeline=last_timeline_size==timeline.size()&&last_timeline_generation==gen&&last_timeline_sequence==seq;
         mailbox->allow(v.available&&!v.stream_error&&v.phase==p::d::Phase::idle&&!v.report);
         const auto intake_status=mailbox->status();const bool intake_ready=mailbox->ready(),intake_working=mailbox->working();const auto outcome=mailbox->outcome();
-        const auto crash_result=mailbox->crash_result();
-        if(has_view&&!force&&crash_result==last_crash_result&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready&&last_intake_working==intake_working&&last_outcome==outcome)return;
-        last_crash_result=crash_result;last_intake_status=intake_status;last_intake_ready=intake_ready;last_intake_working=intake_working;last_outcome=outcome;
+        const auto crash_result=mailbox->crash_result();const auto crash_issue=mailbox->crash_issue();
+        if(has_view&&!force&&crash_result==last_crash_result&&crash_issue==last_crash_issue&&v==last&&same_timeline&&last_intake_status==intake_status&&last_intake_ready==intake_ready&&last_intake_working==intake_working&&last_outcome==outcome)return;
+        last_crash_result=crash_result;last_crash_issue=crash_issue;last_intake_status=intake_status;last_intake_ready=intake_ready;last_intake_working=intake_working;last_outcome=outcome;
         last_timeline_size=timeline.size();last_timeline_generation=gen;last_timeline_sequence=seq;
         last=v;has_view=true;const bool tr=v.language==p::Language::tr;
         if(!v.cancel_request&&!intake_working)close_requested=false;
@@ -121,7 +122,18 @@ struct Window::State {
         switch(intake_status){
         case IntakeStatus::queued:b.add(tr?L"İnceleme isteği sırada":L"Review request queued");break;
         case IntakeStatus::working:b.add(tr?L"İnceleme bekleniyor":L"Review pending");break;
-        case IntakeStatus::rejected:b.add(tr?L"Dosya seçimi reddedildi":L"Selection rejected");break;
+        case IntakeStatus::rejected:
+            b.add(tr?L"Dosya seçimi reddedildi":L"Selection rejected");
+            switch(crash_issue){
+            case CrashSelectionIssue::dialog:b.add(tr?L" — dosya seçicisi hatası":L" — diagnostic dialog failed");break;
+            case CrashSelectionIssue::profile:b.add(tr?L" — çökme kaydı biçimini seçin":L" — choose a diagnostic format");break;
+            case CrashSelectionIssue::shape:b.add(tr?L" — tek dosya sonucu gerekli":L" — single diagnostic path required");break;
+            case CrashSelectionIssue::offsets:b.add(tr?L" — dosya seçicisi çıktı alanları uyuşmuyor":L" — diagnostic dialog offsets inconsistent");break;
+            case CrashSelectionIssue::path:b.add(tr?L" — yerel dosya yolu kurallara uymuyor":L" — diagnostic path not permitted");break;
+            case CrashSelectionIssue::unavailable:b.add(tr?L" — inceleme isteği alınamadı":L" — diagnostic request unavailable");break;
+            case CrashSelectionIssue::none:break;
+            }
+            break;
         case IntakeStatus::retired:b.add(tr?L"Eski istek iptal edildi":L"Request retired");break;
         case IntakeStatus::finished:
             switch(outcome){

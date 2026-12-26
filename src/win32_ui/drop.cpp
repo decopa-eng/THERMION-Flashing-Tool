@@ -7,20 +7,26 @@
 #include <algorithm>
 namespace thermion::ui {
 void Mailbox::notify()noexcept{if(hwnd_&&!notification_pending_)notification_pending_=PostMessageW(hwnd_,intake_message,0,0)!=FALSE;}
-void Mailbox::reject(std::uint64_t epoch)noexcept{if(ready()&&epoch==epoch_){status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();}}
+void Mailbox::reject(std::uint64_t epoch)noexcept{reject_crash(epoch,CrashSelectionIssue::none);}
+void Mailbox::reject_crash(std::uint64_t epoch,CrashSelectionIssue issue)noexcept{
+    if(ready()&&epoch==epoch_){
+        status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();
+        crash_issue_=issue<=CrashSelectionIssue::unavailable?issue:CrashSelectionIssue::unavailable;notify();
+    }
+}
 void Mailbox::allow(bool yes)noexcept{
     if(dead_||allowed_==yes)return;
     allowed_=yes;++epoch_;
-    if(!yes){outcome_=IntakeOutcome::not_reported;crash_result_.reset();queued_.reset();crash_queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
+    if(!yes){crash_issue_=CrashSelectionIssue::none;outcome_=IntakeOutcome::not_reported;crash_result_.reset();queued_.reset();crash_queued_.reset();if(active_||status_==IntakeStatus::queued)status_=IntakeStatus::retired;}
     notify();
 }
 void Mailbox::retire()noexcept{allow(false);dead_=true;queued_.reset();crash_queued_.reset();crash_result_.reset();hwnd_=nullptr;}
 bool Mailbox::submit(std::uint64_t epoch,std::span<const std::wstring> paths)noexcept{
     if(!ready()||epoch!=epoch_)return false;
     auto s=intake::select(paths);
-    if(!s){status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return false;}
+    if(!s){reject(epoch);return false;}
     if(next_==std::numeric_limits<std::uint64_t>::max())return false;
-    crash_result_.reset();queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
+    crash_issue_=CrashSelectionIssue::none;crash_result_.reset();queued_.emplace(ImportJob{next_++,std::move(*s)});status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;++epoch_;notify();return true;
 }
 std::optional<ImportJob> Mailbox::take()noexcept{
     if(dead_||!allowed_||!queued_||active_)return std::nullopt;
@@ -36,13 +42,12 @@ bool Mailbox::finish(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
 }
 bool Mailbox::submit_crash(std::uint64_t epoch,CrashProfile profile,std::wstring_view path)noexcept{
     if(!ready()||epoch!=epoch_)return false;
-    if(profile>CrashProfile::esp_idf_v535_sha256||!intake::validate_crash_path(path)){
-        status_=IntakeStatus::rejected;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return false;
-    }
+    if(profile>CrashProfile::esp_idf_v535_sha256){reject_crash(epoch,CrashSelectionIssue::profile);return false;}
+    if(!intake::validate_crash_path(path)){reject_crash(epoch,CrashSelectionIssue::path);return false;}
     if(next_==std::numeric_limits<std::uint64_t>::max())return false;
     try{
         crash_queued_.emplace(CrashJob{next_,profile,std::wstring(path)});
-        ++next_;++epoch_;status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;crash_result_.reset();notify();return true;
+        ++next_;++epoch_;status_=IntakeStatus::queued;outcome_=IntakeOutcome::not_reported;crash_issue_=CrashSelectionIssue::none;crash_result_.reset();notify();return true;
     }catch(const std::bad_alloc&){return false;}
     catch(const std::length_error&){return false;}
 }
@@ -169,18 +174,24 @@ bool submit_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,std::span<c
 }
 bool submit_native_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,
     std::span<const wchar_t> buffer,WORD file_offset,WORD extension_offset,bool single_selection)noexcept{
-    if(!single_selection||!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>intake::path_cap+1)return false;
+    if(!q.ready()||epoch!=q.epoch())return false;
+    using I=CrashSelectionIssue;
+    const auto deny=[&](I issue){q.reject_crash(epoch,issue);return false;};
+    if(filter<2||filter>4)return deny(I::profile);
+    if(!single_selection||buffer.empty()||buffer.size()>intake::path_cap+1)return deny(I::shape);
     const auto end=std::find(buffer.begin(),buffer.end(),L'\0');
-    if(end==buffer.end()||end==buffer.begin())return false;
+    if(end==buffer.end()||end==buffer.begin())return deny(I::shape);
     const auto length=static_cast<std::size_t>(end-buffer.begin());
     const std::wstring_view path(buffer.data(),length);
     const auto separator=path.rfind(L'\\'),dot=path.rfind(L'.');
     if(separator==path.npos||dot==path.npos||dot<=separator+1||dot+1>=length||
-       file_offset!=separator+1||extension_offset!=dot+1)return false;
+       file_offset!=separator+1||extension_offset!=dot+1)return deny(I::offsets);
+    if(!intake::validate_crash_path(path))return deny(I::path);
     // OPENFILENAMEW without OFN_ALLOWMULTISELECT returns one terminated
     // string. Capacity after its NUL is not part of the returned path.
     // Bind native offsets, then pass only that one string to strict admission.
-    return submit_crash_browse(q,epoch,filter,buffer.first(length+1));
+    if(!submit_crash_browse(q,epoch,filter,buffer.first(length+1)))return deny(I::unavailable);
+    return true;
 }
 void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
     if(!q.ready())return;
@@ -195,9 +206,9 @@ void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
     f.lpstrFilter=turkish?tr:en;f.nFilterIndex=1;
     f.lpstrFile=buffer.data();f.nMaxFile=static_cast<DWORD>(buffer.size());
     f.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
-    if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject(epoch);return;}
+    if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject_crash(epoch,CrashSelectionIssue::dialog);return;}
     if(!q.ready()||epoch!=q.epoch())return;
-    if(!submit_native_crash_browse(q,epoch,f.nFilterIndex,buffer,f.nFileOffset,f.nFileExtension,(f.Flags&OFN_ALLOWMULTISELECT)==0))q.reject(epoch);
+    (void)submit_native_crash_browse(q,epoch,f.nFilterIndex,buffer,f.nFileOffset,f.nFileExtension,(f.Flags&OFN_ALLOWMULTISELECT)==0);
 }
 bool submit_browse(Mailbox& q,std::uint64_t epoch,std::span<const wchar_t> buffer)noexcept{
     if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>max_chars)return false;

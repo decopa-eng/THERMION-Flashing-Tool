@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Run exact hosted process and new native single-selection fixtures; determine whether observed selection rejection is resolved. If not, distinguish actual returned filter and offset shape from automation behavior without logging raw paths. Requalify exact package identity only after observed builds.",
+  "nextAction": "Inspect actual fixed reason from fresh hosted native runs; correct proven remaining defect; complete exact package identity requalification only from observed builds.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -6296,6 +6296,29 @@
         "https://learn.microsoft.com/en-us/windows/win32/api/commdlg/nf-commdlg-getopenfilenamew"
       ],
       "correction": "For successful native single selection only, require no multi-select flag, bounded first NUL, matching filename/extension offsets and then strict admission of exactly one terminated path. Generic strict buffer, profile/epoch/path and actual M02 read checks unchanged. 2 positive/9 negative fixtures.",
+      "formalAdmission": false
+    },
+    "nativeAdapterRevalidation": {
+      "commit": "a5b63498c685c9e981401f022d816670c9c1ee4c",
+      "designRun": 51963922453,
+      "hostRun": 51963922436,
+      "hostJob": 160663220630,
+      "hostCtestPassed": [
+        24,
+        22,
+        22
+      ],
+      "nativeSelectionPositive": 2,
+      "nativeSelectionDenials": 9,
+      "failedHostedJobs": [
+        160663220774,
+        160663221195,
+        160663220878,
+        160663221137,
+        160663220630
+      ],
+      "observed": "All five first raw cases selection_rejected. Native adapter tests passed but actual selection failure persists.",
+      "correction": "Add bounded bilingual diagnostic selection rejection reason to mailbox and UI, including profile, shape, offsets, path, native dialog error and unavailable. Fixed label only; stale epoch does not modify reason; reset on accepted request and generic selection. Extend existing fixtures with reason assertions and classifier to 13 cases. No acceptance relaxation or test timeout change.",
       "formalAdmission": false
     }
   }

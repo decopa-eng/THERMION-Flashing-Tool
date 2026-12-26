@@ -202,7 +202,19 @@ function Assert-CrashIdle([IntPtr]$h){
 # Only fixed state labels are emitted. Never log the native status buffer,
 # file name, path, payload, or dialog text (even on a failed test).
 function Crash-Observation([string]$shown){
- if($shown.Contains('Selection rejected')){return 'selection_rejected'}
+ if($shown.Contains('Selection rejected')){
+   foreach($issue in @(
+      @('diagnostic dialog failed','dialog'),
+      @('choose a diagnostic format','profile'),
+      @('single diagnostic path required','shape'),
+      @('diagnostic dialog offsets inconsistent','offsets'),
+      @('diagnostic path not permitted','path'),
+      @('diagnostic request unavailable','unavailable')
+   )){
+     if($shown.Contains($issue[0])){return ('selection_'+$issue[1])}
+   }
+   return 'selection_rejected'
+ }
  if($shown.Contains('Review request queued')){return 'queued'}
  if($shown.Contains('Review pending')){return 'working'}
  if($shown.Contains('Request retired')){return 'retired'}
@@ -354,6 +366,12 @@ try {
      @('Local crash dump: ELF32 + SHA-256','sha256'),
      @('Local crash dump: ELF32','elf'),
      @('Selection rejected','selection_rejected'),
+     @('Selection rejected — diagnostic dialog failed','selection_dialog'),
+     @('Selection rejected — choose a diagnostic format','selection_profile'),
+     @('Selection rejected — single diagnostic path required','selection_shape'),
+     @('Selection rejected — diagnostic dialog offsets inconsistent','selection_offsets'),
+     @('Selection rejected — diagnostic path not permitted','selection_path'),
+     @('Selection rejected — diagnostic request unavailable','selection_unavailable'),
      @('Review pending','working'),
      @('Local crash dump: Unsupported or review unavailable','unsupported'),
      @('unrecognized synthetic status','other')

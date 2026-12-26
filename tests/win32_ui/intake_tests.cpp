@@ -169,19 +169,19 @@ int main(){
      unsigned positive=0,denials=0;
      const auto epoch=native_queue.epoch();
      CHECK(!ui::submit_crash_browse(native_queue,epoch,2,tail));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,tail,8,15,false));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,1,full,8,15,true));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,7,15,true));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,14,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,tail,8,15,false)&&native_queue.crash_issue()==ui::CrashSelectionIssue::shape);++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,1,full,8,15,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::profile);++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,7,15,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::offsets);++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,14,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::offsets);++denials;
      CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,directory_list,8,15,true));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,no_end,3,4,true));++denials;
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,remote_native,13,20,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,no_end,3,4,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::shape);++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,remote_native,13,20,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::path);++denials;
      for(const auto buffer:{std::span<const wchar_t>(full),std::span<const wchar_t>(tail)}){
-         CHECK(ui::submit_native_crash_browse(native_queue,native_queue.epoch(),2,buffer,8,15,true));
+         CHECK(ui::submit_native_crash_browse(native_queue,native_queue.epoch(),2,buffer,8,15,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::none);
          auto native_job=native_queue.take_crash();CHECK(native_job&&native_job->path==full);
          CHECK(native_queue.finish_crash(native_job->ticket,ui::p::d::CrashSummary{Crash::cancelled}));++positive;
      }
-     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,15,true));++denials;
+     CHECK(!ui::submit_native_crash_browse(native_queue,epoch,2,full,8,15,true)&&native_queue.crash_issue()==ui::CrashSelectionIssue::none);++denials;
      CHECK(positive==2&&denials==9);
      std::cout<<"F044_NATIVE_SINGLE_SELECTION_PASS positive="<<positive<<" denials="<<denials<<" strict_generic=1\n";}
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
