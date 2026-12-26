@@ -57,7 +57,72 @@ def one(root, name):
         raise RuntimeError("missing or duplicate reference output: " + name)
     return files[0]
 
-def report(root, src, env):
+def parse_ninja_deps(output):
+    # Ninja's deps log, not a source-tree guess. Require complete counted records.
+    records = []
+    current = None
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"(.+): #deps (\d+), deps mtime \d+ \(VALID\)", line)
+        if match:
+            if current is not None and len(current[2]) != current[1]:
+                raise RuntimeError("incomplete Ninja dependency record")
+            current = (match[1], int(match[2]), [])
+            records.append(current)
+            if len(records) > 256 or current[1] > 1024:
+                raise RuntimeError("dependency inventory cap")
+        elif line.startswith("    ") and current is not None:
+            current[2].append(line.strip())
+        else:
+            raise RuntimeError("unexpected Ninja dependency record")
+    if not records or len(current[2]) != current[1] or len({r[0] for r in records}) != len(records):
+        raise RuntimeError("incomplete or duplicate Ninja dependency inventory")
+    return records
+
+def dependency_report(root, src, tools, env, compiled):
+    records = parse_ninja_deps(run(["ninja", "-C", str(root), "-t", "deps"], src, env, capture=True))
+    scopes = (("generated", root.resolve()), ("source", src.resolve()), ("toolchain", tools.resolve()))
+    def classify(path):
+        for label, base in scopes:
+            if path.is_relative_to(base):
+                return label, path.relative_to(base).as_posix()
+        raise RuntimeError("dependency outside pinned public inputs")
+    files = set()
+    for _, _, deps in records:
+        for name in deps:
+            p = Path(name)
+            p = (p if p.is_absolute() else root / p).resolve(strict=True)
+            classify(p)
+            files.add(p)
+    if not files or len(files) > 2048:
+        raise RuntimeError("dependency file count")
+    # Linker scripts generated under the build root may not be compiler deps.
+    generated_ld = set(p.resolve(strict=True) for p in root.rglob("*.ld"))
+    if len(generated_ld) > 32:
+        raise RuntimeError("generated linker script cap")
+    files.update(generated_ld)
+    totals = {label: 0 for label, _ in scopes}
+    for path in sorted(files):
+        label, relative = classify(path)
+        if len(relative) > 512 or not re.fullmatch(r"[A-Za-z0-9_./+@-]+", relative):
+            raise RuntimeError("unexpected dependency path")
+        data = bounded_file(path, 2*1024*1024)
+        head = data[:16384].decode("utf-8", errors="replace")
+        notices = re.findall(r"SPDX-License-Identifier:\s*([^\r\n*]+)", head)
+        # A missing marker is not evidence of absence of copyright or obligations.
+        copyright_marker = bool(re.search(r"copyright|public domain|permission is hereby granted", head, re.I))
+        print("STUB_DEP_NOTICE", json.dumps({"scope": label, "path": relative,
+              "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+              "spdx": notices[:4], "noticeMarker": copyright_marker,
+              "generatedLinker": path in generated_ld}, sort_keys=True), flush=True)
+        totals[label] += 1
+    missing = sorted(classify(p)[1] for p in compiled - files)
+    print("STUB_DEP_SUMMARY", json.dumps({"records": len(records), "files": len(files),
+          "scopes": totals, "compiledSourcesNotInDeps": missing,
+          "generatedLinkerScripts": len(generated_ld)}, sort_keys=True), flush=True)
+
+def report(root, src, tools, env):
     payload = bounded_file(root / "esp32c3.json", 64 * 1024)
     digest = hashlib.sha256(payload).hexdigest()
     print("STUB_REBUILD_JSON", len(payload), digest, flush=True)
@@ -103,6 +168,7 @@ def report(root, src, env):
         print("STUB_COMPILED_SOURCE_NOTICE", str(p.relative_to(src)), hashlib.sha256(data).hexdigest(),
               json.dumps(notices[:4]), flush=True)
     print("STUB_COMPILED_SOURCE_COUNT", len(files), flush=True)
+    dependency_report(root, src, tools, env, files)
     if len(payload) != 10652 or digest != RELEASE_SHA:
         raise RuntimeError("reference rebuild differs from release: no equivalence claim")
     print("STUB_RELEASE_REBUILD_MATCH: exact JSON bytes; not device or redistribution acceptance", flush=True)
@@ -144,7 +210,7 @@ def main():
         run(["cmake", "-G", "Ninja", "-B", str(build), "-DTARGET_CHIP=esp32c3",
              "--fresh", "-Wno-dev", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"], src, env)
         run(["ninja", "-C", str(build)], src, env, timeout=180)
-        report(build, src, env)
+        report(build, src, tools, env)
 
 if __name__ == "__main__":
     main()

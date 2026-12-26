@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate packaging pin correction and full-logo native rendering on exact new commit; preserve actual prior failure and no formal acceptance until qualified evidence.",
+  "nextAction": "Verify full-brand corrected packaging and targeted stub compiler-dependency inventory, preserve prior failures. No admission until actual results.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -2315,5 +2315,12 @@
     },
     "preserved": "No caller-controlled pin, no broadening size cap, existing modified-base/resource denials remain. Require exact brand-resource audit in canonical and both synthetic images.",
     "status": "PENDING_FRESH_CI"
+  },
+  "pendingStubDependencyNoticeReview": {
+    "scope": "Actual Ninja compiler dependency records and generated linker scripts of exact reference-only build; no new product dependency",
+    "priorExactReleaseSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+    "checks": "Counted VALID deps records, bounded per-record and total inventory, only resolved public source/generated/pinned toolchain roots, SHA256, SPDX and copyright-marker metadata, explicit compiled-source coverage and generated linker count",
+    "limits": "No raw header/payload export, no legal conclusion, no complete link/LTO or runtime proof. No physical access. CI pending.",
+    "formalAdmission": false
   }
 }
