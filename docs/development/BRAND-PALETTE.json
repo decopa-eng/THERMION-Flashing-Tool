@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "scope": "DERIVED_FROM_OWNER_SUPPLIED_LOGO_NOT_HISTORICAL_HEX_APPROVAL",
+  "method": "Per-channel median of 5x5 decoded RGB pixels centered at zero-based x,y; no resampling. Integer RGB values.",
+  "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+  "colors": [
+    {
+      "name": "dark_anthracite",
+      "hex": "#070D14",
+      "rgb": [
+        7,
+        13,
+        20
+      ],
+      "center": [
+        100,
+        100
+      ]
+    },
+    {
+      "name": "deep_background",
+      "hex": "#060C11",
+      "rgb": [
+        6,
+        12,
+        17
+      ],
+      "center": [
+        150,
+        650
+      ]
+    },
+    {
+      "name": "turquoise",
+      "hex": "#00ECF5",
+      "rgb": [
+        0,
+        236,
+        245
+      ],
+      "center": [
+        625,
+        179
+      ]
+    },
+    {
+      "name": "thermal_orange",
+      "hex": "#FE9207",
+      "rgb": [
+        254,
+        146,
+        7
+      ],
+      "center": [
+        943,
+        860
+      ]
+    },
+    {
+      "name": "thermal_amber",
+      "hex": "#FDAF0D",
+      "rgb": [
+        253,
+        175,
+        13
+      ],
+      "center": [
+        625,
+        714
+      ]
+    },
+    {
+      "name": "silver",
+      "hex": "#EBEAEF",
+      "rgb": [
+        235,
+        234,
+        239
+      ],
+      "center": [
+        590,
+        145
+      ]
+    },
+    {
+      "name": "titanium",
+      "hex": "#727C84",
+      "rgb": [
+        114,
+        124,
+        132
+      ],
+      "center": [
+        688,
+        170
+      ]
+    }
+  ],
+  "limitations": "Image gradients and lighting produce many colors; samples are derived brand tokens, not recovered historical numeric values. UI contrast and implementation verification remain separate."
+}

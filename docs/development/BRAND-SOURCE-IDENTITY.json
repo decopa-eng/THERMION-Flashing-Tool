@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "asset": "THERMION canonical owner-supplied logo",
+  "approvalDate": "2026-12-24",
+  "receivedDate": "2026-12-26",
+  "ownerDirection": "Reuse approved THERMION logo in THERMION and THERMION-Flashing-Tool; save to repository.",
+  "sourceFilename": "Thermion Hexagonal Thermal Core Logo.webp",
+  "targetPath": "assets/branding/thermion-logo.webp",
+  "mimeType": "image/webp",
+  "width": 1254,
+  "height": 1254,
+  "bytes": 58178,
+  "sha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+  "gitBlobSha1": "b11f2cb6be917f92aa817d6b4824456a2d546865",
+  "status": "EXACT_ORIGINAL_SOURCE_COMMITTED_NATIVE_INTEGRATION_PENDING",
+  "usage": "Owner authorizes project reuse and repository storage; no broader trademark/licensing grant asserted.",
+  "limitations": "Exact original WebP bytes stored at targetPath; executable integration and acceptance separate. No broader license grant.",
+  "sourceRepo": "decopa-eng/THERMION",
+  "sourceCommit": "beeafa183af96758a739bef470df7117cd0a283d"
+}

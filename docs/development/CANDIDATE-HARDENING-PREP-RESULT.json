@@ -224,8 +224,8 @@
     },
     {
       "id": "P05-06",
-      "status": "BLOCKED_EXACT_ASSET_TRANSFER_AND_INTEGRATION",
-      "reason": "Original WebP identity recorded, exact bytes absent from local working files; canonical THERMION assets/branding directory checked again and contains metadata only."
+      "status": "BLOCKED_NATIVE_INTEGRATION_AND_VISUAL_ACCEPTANCE",
+      "reason": "Exact owner-approved WebP recovered, exact hash and Git blob matched; source stored in both repositories with targeted binary hygiene exception. Native icon/UI derivatives and visual evidence remain unqualified."
     },
     {
       "id": "SOURCE_SECURITY",
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact F044 boundary fixture candidate in actual triggered host/design CI. No formal feature claim.",
+  "nextAction": "Verify exact owner-approved asset admission in repository hygiene/design/host CI; prepare native icon and UI derivatives without changing original source. F021/F044 actual producer/device and rights evidence remains open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -733,12 +733,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
-    "workflowsPassed": 3,
-    "workflowsTotal": 3,
-    "reference": "reproFileFixtureRevalidation",
-    "productionSourceChanged": false,
-    "formalAdmission": false
+    "testedCommit": "4ab239ebb16ced5daf8446f7e950a0d4d17c3328",
+    "reference": "crashBoundaryFixtureRevalidation",
+    "workflowsPassed": 2,
+    "workflowsTotal": 2,
+    "productionSourceDelta": "none (test-only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -1350,7 +1349,7 @@
     "status": "SOURCE_LINK_GRAPH_AND_SELECTED_NOTICES_REVIEWED",
     "formalAdmission": false
   },
-  "pendingCrashBoundaryFixtures": {
+  "crashBoundaryFixtureRevalidation": {
     "scope": "F044 M15 existing structure-only contract; test-only exact resource-limit and padding fixtures",
     "plannedPositive": 8,
     "plannedDenials": 5,
@@ -1362,6 +1361,55 @@
       "one/three byte fields with valid padding and truncated final padding",
       "reordered program headers"
     ],
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_BOUNDARY_FIXTURES",
+    "testedCommit": "4ab239ebb16ced5daf8446f7e950a0d4d17c3328",
+    "runs": [
+      {
+        "id": 51910138019,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51910138040,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "jobs": [
+      {
+        "id": 160493284235,
+        "profile": "linux",
+        "passed": 22
+      },
+      {
+        "id": 160493284528,
+        "profile": "windows",
+        "passed": 24
+      },
+      {
+        "id": 160493284685,
+        "profile": "sanitizer",
+        "passed": 22
+      }
+    ],
+    "positivePerProfile": 8,
+    "denialsPerProfile": 5,
+    "additionalExecutions": 39,
+    "totalStructureExecutions": 576,
+    "regressionPassed": 68
+  },
+  "brandSourceTransfer": {
+    "sourceCommit": "beeafa183af96758a739bef470df7117cd0a283d",
+    "sourcePath": "assets/branding/thermion-logo.webp",
+    "gitBlob": "b11f2cb6be917f92aa817d6b4824456a2d546865",
+    "sha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+    "bytes": 58178,
+    "width": 1254,
+    "height": 1254,
+    "ownerPublicStorageAuthorized": true,
+    "flashingToolPath": "assets/branding/thermion-logo.webp",
+    "nativeIntegrated": false,
     "formalAdmission": false
   }
 }
