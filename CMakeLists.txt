@@ -1,11 +1,15 @@
 cmake_minimum_required(VERSION 3.25)
 project(THERMIONFlashingTool LANGUAGES CXX)
+option(THERMION_REPRO_PREVIEW "Experimental reproducible unsigned preview build" OFF)
 # M01 is an isolated, header-only production contract target.
 # Native offline preview only; no admitted active device entry.
 add_library(thermion_core INTERFACE)
 target_include_directories(thermion_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/core/include")
 if(MSVC)
   target_compile_options(thermion_core INTERFACE /std:c++23preview /Zc:__cplusplus /permissive- /guard:cf)
+  if(THERMION_REPRO_PREVIEW)
+    target_compile_options(thermion_core INTERFACE /Brepro)
+  endif()
 else()
   target_compile_features(thermion_core INTERFACE cxx_std_23)
 endif()
@@ -216,7 +220,6 @@ if(WIN32)
   set_target_properties(thermion_preview PROPERTIES CXX_EXTENSIONS OFF MSVC_RUNTIME_LIBRARY "MultiThreaded" OUTPUT_NAME "THERMION-Offline-Preview")
   target_compile_options(thermion_preview PRIVATE /W4 /WX /EHsc /utf-8)
   target_link_options(thermion_preview PRIVATE /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA /guard:cf)
-  option(THERMION_REPRO_PREVIEW "Experimental reproducible unsigned preview build" OFF)
   if(THERMION_REPRO_PREVIEW)
     # Scoped to the admitted MSVC linker; actual two-builder proof required.
     target_link_options(thermion_preview PRIVATE /Brepro /INCREMENTAL:NO /WX)

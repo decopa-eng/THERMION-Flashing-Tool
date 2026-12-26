@@ -10,7 +10,7 @@ function Assert-Pair($a,$b){
         if($r.schema -ne 1 -or $r.scope -cne 'P06-02_PREPARATION_ONLY' -or $r.commit -cne $env:GITHUB_SHA -or $r.smoke -cne 'PASS' -or $r.exe.sha256 -notmatch '^[a-f0-9]{64}$' -or $r.exe.bytes -le 0 -or $r.signed -or $r.embeddedFactoryData -or $r.physicalAccess -or $r.cleanClientVerified){throw 'Invalid scoped build record'}
     }
     if($a.slot -cne 'a' -or $b.slot -cne 'b'){throw 'Independent slot identities required'}
-    foreach($key in @('commit','tree','runner','image','toolset','sdk','ucrt','configuration','tools','inputs','exe')){
+    foreach($key in @('sections','commit','tree','runner','image','toolset','sdk','ucrt','configuration','tools','inputs','exe')){
         if(($a.$key|ConvertTo-Json -Compress -Depth 6) -cne ($b.$key|ConvertTo-Json -Compress -Depth 6)){throw "Reproducibility mismatch: $key"}
     }
 }

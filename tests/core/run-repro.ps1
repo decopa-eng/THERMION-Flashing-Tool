@@ -41,11 +41,31 @@ Invoke-Checked cmake.exe @('-S','.','-B',$b,'-G','Ninja','-DCMAKE_BUILD_TYPE=Rel
 Invoke-Checked node.exe @('tools/check_foundation.cjs',$b,'OFF')
 Invoke-Checked cmake.exe @('--build',$b,'--target','thermion_preview','--verbose','--parallel','2')
 $commands=Get-Content -Raw -LiteralPath (Join-Path $b 'compile_commands.json')
-if($commands -notmatch '(?i)[/-]MT\b' -or $commands -match '(?i)[/-]MDd?\b' -or $commands -notmatch 'std:c\+\+23preview'){throw 'Language/CRT profile mismatch'}
+if($commands -notmatch '/Brepro' -or $commands -notmatch '(?i)[/-]MT\b' -or $commands -match '(?i)[/-]MDd?\b' -or $commands -notmatch 'std:c\+\+23preview'){throw 'Language/CRT profile mismatch'}
 $ninja=Get-Content -Raw -LiteralPath (Join-Path $b 'build.ninja')
 if($ninja -notmatch '/Brepro' -or $ninja -notmatch '/INCREMENTAL:NO'){throw 'Repro link flags missing'}
 $exe=Join-Path $b 'THERMION-Offline-Preview.exe'
 $before=Hash $exe
+# Diagnostic hashes only, never rewrite the PE or disclose checkout paths.
+$raw=[IO.File]::ReadAllBytes($exe)
+$pe=[BitConverter]::ToInt32($raw,0x3c)
+if($pe -lt 64 -or $pe -gt $raw.Length-264 -or [BitConverter]::ToUInt32($raw,$pe) -ne 0x4550){throw 'PE diagnostic header'}
+$count=[BitConverter]::ToUInt16($raw,$pe+6)
+$optional=[BitConverter]::ToUInt16($raw,$pe+20)
+$sectionOffset=$pe+24+$optional
+if($count -lt 1 -or $count -gt 96 -or $sectionOffset+$count*40 -gt $raw.Length){throw 'PE section table bounds'}
+$sections=@()
+for($i=0;$i -lt $count;++$i){
+  $off=$sectionOffset+$i*40
+  $name=[Text.Encoding]::ASCII.GetString($raw,$off,8).TrimEnd([char]0)
+  $size=[BitConverter]::ToUInt32($raw,$off+16);$start=[BitConverter]::ToUInt32($raw,$off+20)
+  if([uint64]$start+$size -gt $raw.Length){throw 'PE section bounds'}
+  $alg=[Security.Cryptography.SHA256]::Create()
+  try{$hash=([BitConverter]::ToString($alg.ComputeHash($raw,[int]$start,[int]$size))).Replace('-','').ToLowerInvariant()}finally{$alg.Dispose()}
+  $sections+=[ordered]@{name=$name;bytes=$size;sha256=$hash}
+  Write-Output "REPRO_SECTION $name bytes=$size sha256=$hash"
+}
+Write-Output "REPRO_PE timestamp=$([BitConverter]::ToUInt32($raw,$pe+8)) checksum=$([BitConverter]::ToUInt32($raw,$pe+24+64))"
 & ./tests/core/portable-smoke.ps1 -Exe $exe
 if(-not $? -or (Hash $exe) -cne $before){throw 'Smoke failed or changed binary'}
 $record=[ordered]@{
@@ -53,7 +73,7 @@ $record=[ordered]@{
  runner='windows-2022';image=$env:ImageVersion;toolset=$env:VCToolsVersion;sdk=$p.sdk;ucrt=$p.ucrt
  configuration='Release; Ninja; BUILD_TESTING=OFF; THERMION_REPRO_PREVIEW=ON'
  tools=$tools;inputs=$inputs;exe=[ordered]@{bytes=(Get-Item -LiteralPath $exe).Length;sha256=$before}
- smoke='PASS';signed=$false;embeddedFactoryData=$false;physicalAccess=$false;cleanClientVerified=$false
+ sections=$sections;smoke='PASS';signed=$false;embeddedFactoryData=$false;physicalAccess=$false;cleanClientVerified=$false
 }
 $out=Join-Path $env:RUNNER_TEMP 'thermion-repro-record'
 New-Item -ItemType Directory -Path $out|Out-Null
