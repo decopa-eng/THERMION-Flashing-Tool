@@ -153,6 +153,37 @@ void browse(HWND hwnd,Mailbox& q)noexcept{
     }catch(const std::bad_alloc&){}
     catch(const std::length_error&){}
 }
+bool submit_crash_browse(Mailbox& q,std::uint64_t epoch,DWORD filter,std::span<const wchar_t> buffer)noexcept{
+    if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>intake::path_cap+1)return false;
+    CrashProfile profile;
+    switch(filter){
+    case 2:profile=CrashProfile::elf32_riscv;break;
+    case 3:profile=CrashProfile::esp_idf_v535_crc32;break;
+    case 4:profile=CrashProfile::esp_idf_v535_sha256;break;
+    default:return false;
+    }
+    const auto end=std::find(buffer.begin(),buffer.end(),L'\0');
+    if(end==buffer.end()||end==buffer.begin()||
+       !std::all_of(end,buffer.end(),[](wchar_t ch){return ch==0;}))return false;
+    return q.submit_crash(epoch,profile,std::wstring_view(buffer.data(),static_cast<std::size_t>(end-buffer.begin())));
+}
+void browse_crash(HWND hwnd,Mailbox& q,bool turkish)noexcept{
+    if(!q.ready())return;
+    const auto epoch=q.epoch();
+    std::array<wchar_t,intake::path_cap+1> buffer{};
+    // The initial filter intentionally has no usable format. A typed filename
+    // under that filter is also rejected. The selected profile is never guessed.
+    constexpr wchar_t en[]=L"Choose a dump format\0*.no-format-selected\0ELF32 RISC-V\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 CRC32\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 SHA-256\0*.elf;*.dump;*.bin\0";
+    constexpr wchar_t tr[]=L"Çökme kaydı biçimini seçin\0*.no-format-selected\0ELF32 RISC-V\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 CRC32\0*.elf;*.dump;*.bin\0ESP-IDF 5.3.5 SHA-256\0*.elf;*.dump;*.bin\0";
+    OPENFILENAMEW f{};f.lStructSize=static_cast<DWORD>(sizeof(f));f.hwndOwner=hwnd;
+    f.lpstrTitle=turkish?L"Yerel çökme kaydı — biçimi seçin":L"Local crash dump — choose format";
+    f.lpstrFilter=turkish?tr:en;f.nFilterIndex=1;
+    f.lpstrFile=buffer.data();f.nMaxFile=static_cast<DWORD>(buffer.size());
+    f.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_NODEREFERENCELINKS|OFN_NONETWORKBUTTON|OFN_DONTADDTORECENT;
+    if(!GetOpenFileNameW(&f)){if(CommDlgExtendedError())q.reject(epoch);return;}
+    if(!q.ready()||epoch!=q.epoch())return;
+    if(!submit_crash_browse(q,epoch,f.nFilterIndex,buffer))q.reject(epoch);
+}
 bool submit_browse(Mailbox& q,std::uint64_t epoch,std::span<const wchar_t> buffer)noexcept{
     if(!q.ready()||epoch!=q.epoch()||buffer.empty()||buffer.size()>max_chars)return false;
     try{

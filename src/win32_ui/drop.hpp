@@ -61,4 +61,8 @@ public:
 // Only bounded path selection. No file reads or package parsing here.
 [[nodiscard]] bool submit_browse(Mailbox&,std::uint64_t,std::span<const wchar_t>)noexcept;
 void browse(HWND,Mailbox&)noexcept;
+// Diagnostic picker: explicit format filter, one path, same epoch admission.
+// Filter 1 is deliberately unselected; no extension-based profile inference.
+[[nodiscard]] bool submit_crash_browse(Mailbox&,std::uint64_t,DWORD,std::span<const wchar_t>)noexcept;
+void browse_crash(HWND,Mailbox&,bool turkish)noexcept;
 }

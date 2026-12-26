@@ -120,6 +120,43 @@ int main(){
      CHECK(!q.take_crash()&&!q.crash_result()&&!q.ready());++denials;
      CHECK(positive==5&&denials==11);
      std::cout<<"F044_REQUEST_LANE_PASS positive="<<positive<<" denials="<<denials<<" package_separate=1 stale_denied=1\n";}
+    // Dialog output admission: explicit filter, single terminated path, epoch.
+    {ui::Mailbox dialog_queue;dialog_queue.allow(true);using Profile=ui::CrashProfile;using Crash=ui::p::d::CrashState;
+     constexpr wchar_t selected[]=L"C:\\safe\\sample.bin";
+     constexpr wchar_t multiple[]=L"C:\\safe\\sample.bin\0other.bin\0";
+     constexpr wchar_t missing[]{L'C',L':',L'\\',L'x'};
+     constexpr wchar_t remote[]=L"\\\\host\\share\\sample.bin";
+     constexpr wchar_t manifest_path[]=L"C:\\safe\\manifest.txt";
+     unsigned accepts=0,rejects=0;
+     const auto initial_epoch=dialog_queue.epoch();
+     for(const DWORD filter:{0ul,1ul,5ul,0xfffffffful}){
+         CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,filter,selected));++rejects;
+     }
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,multiple));++rejects;
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,missing));++rejects;
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,{}));++rejects;
+     std::array<wchar_t,p::path_cap+2> oversized{};
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,oversized));++rejects;
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,remote));++rejects;
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,manifest_path));++rejects;
+     for(const DWORD filter:{2ul,3ul,4ul}){
+         const auto epoch=dialog_queue.epoch();
+         CHECK(ui::submit_crash_browse(dialog_queue,epoch,filter,selected));
+         auto diagnostic_job=dialog_queue.take_crash();
+         CHECK(diagnostic_job&&diagnostic_job->path==selected&&diagnostic_job->profile==static_cast<Profile>(filter-2));
+         CHECK(dialog_queue.finish_crash(diagnostic_job->ticket,ui::p::d::CrashSummary{Crash::cancelled}));
+         ++accepts;
+     }
+     CHECK(!ui::submit_crash_browse(dialog_queue,initial_epoch,2,selected));++rejects;
+     const std::array pkg_paths{std::wstring(L"C:\\safe\\one.bin")};
+     CHECK(dialog_queue.submit(dialog_queue.epoch(),pkg_paths));
+     CHECK(!ui::submit_crash_browse(dialog_queue,dialog_queue.epoch(),2,selected));++rejects;
+     auto pending_package=dialog_queue.take();CHECK(pending_package);
+     CHECK(dialog_queue.finish(pending_package->ticket,ui::IntakeOutcome::catalog_rejected));
+     dialog_queue.retire();
+     CHECK(!ui::submit_crash_browse(dialog_queue,dialog_queue.epoch(),2,selected));++rejects;
+     CHECK(accepts==3&&rejects==13);
+     std::cout<<"F044_DIALOG_ADMISSION_PASS positive="<<accepts<<" denials="<<rejects<<" explicit_profile=1 single_path=1\n";}
     wchar_t temp[1024]{};const auto len=GetTempPathW(static_cast<DWORD>(std::size(temp)),temp);CHECK(len>0&&len<std::size(temp));
     wchar_t long_temp[1024]{};const auto long_len=GetLongPathNameW(temp,long_temp,static_cast<DWORD>(std::size(long_temp)));CHECK(long_len>0&&long_len<std::size(long_temp));
     const auto dir=fs::path(long_temp)/(L"thermion-intake-"+std::to_wstring(GetCurrentProcessId()));CHECK(fs::create_directory(dir));

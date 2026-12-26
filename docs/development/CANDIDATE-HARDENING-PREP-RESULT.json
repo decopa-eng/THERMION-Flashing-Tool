@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 typed mailbox and exact packaging correction validated. Next preparation: connect explicit profile/single-file dialog and joined worker, keep package/device boundaries and stale cancellation suppression. Actual producer/device, semantic diagnosis, F021 rights/provider, full source scan and formal gates remain open.",
+  "nextAction": "Validate exact F044 dialog admission candidate, repin if identity changes; then connect public diagnostic control and joined worker with typed completion, cancellation and close handling.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -5922,5 +5922,16 @@
       "budgetsPassed": 3
     },
     "localReview": "Both actual downloaded ZIPs verified locally using Python SHA256 and zipfile.testzip. Six trial IDs, commit/EXE identity, exit/sidecar/client/physical/embedded flags, 12 idle windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and all recorded budget flags checked. Reconstructed five deterministic synthetic bodies and complete 1371804-byte resource SHA256 9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416 against receipt. No local EXE mapping or screenshot pixel review."
+  },
+  "pendingCrashDialogAdmission": {
+    "scope": "M19 private native dialog and bounded output admission; public button and joined worker not yet wired",
+    "priorDesignRun": 51958350866,
+    "change": "Separate bilingual single-file common dialog; initial unselected format filter; explicit filter index mapped to three profiles; reject missing NUL, multi-string, oversized, invalid path, stale/occupied/retired queue; no package browse change.",
+    "fixtures": {
+      "positive": 3,
+      "denials": 13
+    },
+    "limits": "Fixtures exercise dialog output admission, not interactive native dialog. Shell browsing itself is not a guarantee of no network namespace enumeration; subsequent M02 capture remains local NTFS only. No worker/file read, device access, formal acceptance or public UI enablement.",
+    "formalAdmission": false
   }
 }
