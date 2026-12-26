@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "69687f295bab0877c9e2a89d000320a4ef60cf18",
+  "reviewedHead": "63983d06df4ca0600e70bc516fb3fb9fb2833181",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,8 +244,8 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "HOST_REGRESSION_AND_REPRO_PASS_PACKAGING_BENCHMARK_PENDING",
-  "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_CHECKS_ONLY",
+  "nextAction": "Do not rerun unchanged passing tests without a material defect or new acceptance condition. Resolve open external evidence and revalidate the exact eventual admitted candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -263,7 +263,7 @@
     "distributionRightsVerified": false,
     "securityServicingStatusVerified": false
   },
-  "pendingModelFix": {
+  "modelFixRevalidation": {
     "module": "M11",
     "finding": "An adapter reporting the requested count while leaving output bytes untouched can match zero-initialized or stale scratch bytes during confirming reads.",
     "scope": "Serialized synthetic backup model; no native device/storage provider",
@@ -285,20 +285,20 @@
         "conclusion": "success"
       },
       {
-        "name": "Synthetic local packaging preparation",
-        "run": 51900130278,
-        "status": "in_progress",
-        "conclusion": null
+        "name": "Host foundation and recovery",
+        "run": 51900130156,
+        "status": "completed",
+        "conclusion": "success"
       },
       {
         "name": "Preview resource benchmark preparation",
         "run": 51900130138,
-        "status": "in_progress",
-        "conclusion": null
+        "status": "completed",
+        "conclusion": "success"
       },
       {
-        "name": "Host foundation and recovery",
-        "run": 51900130156,
+        "name": "Synthetic local packaging preparation",
+        "run": 51900130278,
         "status": "completed",
         "conclusion": "success"
       }
@@ -320,7 +320,7 @@
       "conclusion": "success",
       "previewIdentityUnchanged": true
     },
-    "hostAndPackagedRevalidationRequired": true,
+    "hostAndPackagedRevalidationRequired": false,
     "scopeReview": {
       "changedProductionModules": [
         "M11"
@@ -358,6 +358,71 @@
       }
     },
     "hostRevalidationRequired": false,
-    "packagingAndBenchmarkRevalidationRequired": true
+    "packagingAndBenchmarkRevalidationRequired": false,
+    "status": "PASS_SCOPED_SYNTHETIC_HOST_REGRESSION",
+    "testDenialsVerifiedPerEnvironment": 8,
+    "performanceRevalidation": {
+      "run": 51900130138,
+      "job": 160461416126,
+      "conclusion": "success",
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+      "launches": 3,
+      "windows": 6,
+      "samples": 126,
+      "idlePrivateMaxBytes": 18239488,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21135360,
+      "startupMaxMs": 191.706,
+      "largeReviewMaxMs": 127.895,
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17892154986,
+        "sha256": "065e060928267331da20720eed0b95e614725a84d2edfcd92a9d5cb2a3dc2e9e",
+        "zipCrcVerified": true,
+        "rawSamplesRecomputed": 126,
+        "summaryMatched": true
+      }
+    },
+    "packagingRevalidation": {
+      "run": 51900130278,
+      "job": 160461416764,
+      "conclusion": "success",
+      "sameHostCleanBuilds": 2,
+      "linkedOutputImportAudits": 2,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "resourceBytes": 1371804,
+      "roles": 5,
+      "denials": 20,
+      "launches": 3,
+      "windows": 6,
+      "samples": 126,
+      "idlePrivateMaxBytes": 17981440,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21176320,
+      "startupMaxMs": 178.531,
+      "largeReviewMaxMs": 108.603,
+      "budgetsMet": 3,
+      "receiptArchive": {
+        "id": 17893062505,
+        "sha256": "24eb9b1808861b025bc1b7f75ab8a915aa33cf70a0e0289d661016731e0868d8",
+        "zipCrcVerified": true,
+        "rawSamplesRecomputed": 126,
+        "summaryMatched": true,
+        "roleGeometryMatched": true
+      }
+    },
+    "rawSamplesRecomputedTotal": 252,
+    "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
+  },
+  "latestScopedCandidate": {
+    "testedCommit": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
+    "workflowsPassed": 5,
+    "workflowsTotal": 5,
+    "reference": "modelFixRevalidation",
+    "productionSourceDelta": "M11 only",
+    "formalAdmission": false
   }
 }
