@@ -32,7 +32,9 @@ try{
         # its own VERBOSE environment variable is present. The Ninja -v
         # command echo alone does not enable this wrapper output.
         $env:VERBOSE='1'
-        $env:_LINK_='/VERBOSE:LIB'
+        # This exact hosted MSVC profile produced searches but no member
+        # events with /VERBOSE:LIB. Try full diagnostic verbosity instead.
+        $env:_LINK_='/VERBOSE'
         $cmake=(Get-Command cmake.exe).Source
         $process=Start-Process -FilePath $cmake -ArgumentList @('--build',('"'+$b+'"'),'--target','thermion_preview','--verbose','--parallel','2') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -NoNewWindow -Wait -PassThru
         if($process.ExitCode -ne 0){throw 'Diagnostic relink failed'}
