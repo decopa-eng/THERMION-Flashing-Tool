@@ -5294,6 +5294,16 @@
       "entitlementVerified": false,
       "distributionRightsVerified": false
     },
-    "formalAdmission": false
+    "formalAdmission": false,
+    "firstCandidateGuardFailure": {
+      "commit": "ae9c61e087ba56e71aa6f95ad877ecbacbebec78",
+      "run": 51952038841,
+      "jobs": [
+        160625877093,
+        160625877513
+      ],
+      "reason": "Existing lexical M07 guard required direct engine!=Engine::rom condition; both host jobs failed before compilation",
+      "correction": "Retain direct ROM-only guard independently of capability projection; do not relax guard or admit stub."
+    }
   }
 }

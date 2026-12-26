@@ -5,7 +5,9 @@ Result<Proposal> Negotiation::begin(Engine engine,Facts f,std::uint64_t gen,unsi
     core::Tick now,core::Tick duration,const core::CancellationToken& token)noexcept{
     if(begun_||retired_)return std::unexpected(Error::retired);
     if(token.cancelled())return std::unexpected(Error::cancelled);
-    if(availability(engine)!=EngineAvailability::rom_host_model_only||f.security!=Evidence::yes||f.geometry!=Evidence::yes||
+    // Keep the direct ROM-only admission independent of the descriptive matrix.
+    if(engine!=Engine::rom||availability(engine)!=EngineAvailability::rom_host_model_only||
+       f.security!=Evidence::yes||f.geometry!=Evidence::yes||
        f.identity!=Evidence::yes||f.isolation!=Evidence::yes||f.link_profile!=Evidence::yes)
         return std::unexpected(Error::denied);
     const auto end=core::add(now,duration);
