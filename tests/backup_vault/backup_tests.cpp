@@ -13,8 +13,8 @@ constexpr std::array full{b::Range{0,b::geometry}};
 constexpr std::array selected{b::Range{1,7},b::Range{65535,65538},b::Range{b::geometry-1,1}};
 std::byte pattern(std::uint32_t off){return static_cast<std::byte>((off*37u+off/13u)&255u);}
 struct Source final:b::ReadModel{
-    bool live=true,pre=true,short_read=false,corrupt_second=false;
-    unsigned reads{},revoke_at{};
+    bool live=true,pre=true,short_read=false,corrupt_second=false,zero=false,ack_only=false;
+    unsigned reads{},revoke_at{},partial_ack_at{};
     c::CancellationSource* cancel{};
     b::StorageFacts* revoke_storage_on_qualification{};
     bool qualified(const b::Identity& x,b::Kind k)const noexcept override{
@@ -23,14 +23,16 @@ struct Source final:b::ReadModel{
     }
     b::Result<std::size_t> read(const b::Identity&,std::uint32_t off,std::span<std::byte> out)noexcept override{
         ++reads;
-        for(std::size_t j=0;j<out.size();++j)out[j]=pattern(off+static_cast<std::uint32_t>(j));
+        if(ack_only)return out.size();
+        const auto count=partial_ack_at==reads?out.size()-1:out.size();
+        for(std::size_t j=0;j<count;++j)out[j]=zero?std::byte{}:pattern(off+static_cast<std::uint32_t>(j));
         if(corrupt_second&&reads==65)out[0]^=std::byte{1};
         if(revoke_at==reads)live=false;
         if(cancel)(void)cancel->request_cancel();
         return short_read?out.size()-1:out.size();
     }
 };
-enum class Fault{none,begin,short_append,seal,torn,stage_corrupt,publish_lost,publish_ack_only,committed_corrupt,acl_lost};
+enum class Fault{none,begin,short_append,seal,torn,stage_corrupt,publish_lost,publish_ack_only,committed_corrupt,acl_lost,stage_ack_only,stage_partial_ack,committed_ack_only,committed_partial_ack};
 struct Store final:b::StoreModel{
     std::map<std::uint64_t,std::vector<std::byte>> saved;
     std::vector<std::byte> staged;
@@ -68,7 +70,9 @@ struct Store final:b::StoreModel{
     b::Result<std::size_t> staged_size()const noexcept override{return staged.size();}
     b::Result<std::size_t> read_staged(std::size_t off,std::span<std::byte> out)noexcept override{
         if(off>staged.size()||out.size()>staged.size()-off)return std::unexpected(b::Error::io);
-        std::copy_n(staged.begin()+static_cast<std::ptrdiff_t>(off),out.size(),out.begin());return out.size();
+        if(fault==Fault::stage_ack_only)return out.size();
+        const auto count=fault==Fault::stage_partial_ack?out.size()-1:out.size();
+        std::copy_n(staged.begin()+static_cast<std::ptrdiff_t>(off),count,out.begin());return out.size();
     }
     b::Result<void> publish_new()noexcept override{
         CHECK(active);++publishes;
@@ -86,7 +90,9 @@ struct Store final:b::StoreModel{
     }
     b::Result<std::size_t> read_committed(std::uint64_t k,std::size_t off,std::span<std::byte> out)noexcept override{
         auto it=saved.find(k);if(it==saved.end()||off>it->second.size()||out.size()>it->second.size()-off)return std::unexpected(b::Error::io);
-        std::copy_n(it->second.begin()+static_cast<std::ptrdiff_t>(off),out.size(),out.begin());return out.size();
+        if(fault==Fault::committed_ack_only)return out.size();
+        const auto count=fault==Fault::committed_partial_ack?out.size()-1:out.size();
+        std::copy_n(it->second.begin()+static_cast<std::ptrdiff_t>(off),count,out.begin());return out.size();
     }
 };
 int main(){
@@ -158,5 +164,25 @@ int main(){
     reject(b::capture({id,91,b::Kind::selected,selected},src,store,late->token()),b::Error::uncertain);
     CHECK(store.saved.contains(91)&&!store.active);store.cancel_on_publish=nullptr;
     CHECK(store.saved.at(1)==old&&b::recheck(*first,store,token));
-    std::cout<<"P04_05_BACKUP_PASS storage_denials=31 fault_cases="<<faults<<" full_bytes="<<b::geometry<<" retained=1\n";
+    // A provider can accidentally report a full count without filling its
+    // output. Use a single small all-zero range to make stale bytes equal.
+    constexpr std::array zeros{b::Range{0,7}};
+    const b::Request request{id,1,b::Kind::selected,zeros};
+    unsigned false_acks=0;
+    {Source s;Store m;s.ack_only=true;
+        reject(b::capture(request,s,m,token),b::Error::integrity);CHECK(m.begins==0&&m.saved.empty());++false_acks;}
+    {Source s;Store m;s.zero=true;s.partial_ack_at=2;
+        reject(b::capture(request,s,m,token),b::Error::integrity);CHECK(m.begins==0&&m.saved.empty());++false_acks;}
+    for(auto f:{Fault::stage_ack_only,Fault::stage_partial_ack,Fault::committed_ack_only,Fault::committed_partial_ack}){
+        Source s;Store m;s.zero=true;m.fault=f;
+        const bool published=f==Fault::committed_ack_only||f==Fault::committed_partial_ack;
+        reject(b::capture(request,s,m,token),published?b::Error::uncertain:b::Error::integrity);
+        CHECK(!m.active&&m.saved.contains(1)==published);++false_acks;
+    }
+    {Source s;Store m;s.zero=true;const auto receipt=b::capture(request,s,m,token);CHECK(receipt&&b::recheck(*receipt,m,token));
+        for(auto f:{Fault::committed_ack_only,Fault::committed_partial_ack}){
+            m.fault=f;reject(b::recheck(*receipt,m,token),b::Error::integrity);++false_acks;
+        }
+        m.fault=Fault::none;CHECK(b::recheck(*receipt,m,token));}
+    std::cout<<"P04_05_BACKUP_PASS storage_denials=31 fault_cases="<<faults<<" false_ack_denials="<<false_acks<<" full_bytes="<<b::geometry<<" retained=1\n";
 }

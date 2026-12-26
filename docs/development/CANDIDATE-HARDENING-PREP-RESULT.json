@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "814302434d69aca239bb11b42968af0a3bc5a013",
+  "reviewedHead": "d83252f9222364fd52bb67edae1ce7ad9a22d3e7",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,7 +244,7 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PASS_SCOPED_HOST_CHECKS_ONLY",
+  "hostPreparationSubresult": "PENDING_REVALIDATION_AFTER_BACKUP_MODEL_FIX",
   "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
@@ -262,5 +262,13 @@
     "entitlementVerified": false,
     "distributionRightsVerified": false,
     "securityServicingStatusVerified": false
+  },
+  "pendingModelFix": {
+    "module": "M11",
+    "finding": "An adapter reporting the requested count while leaving output bytes untouched can match zero-initialized or stale scratch bytes during confirming reads.",
+    "scope": "Serialized synthetic backup model; no native device/storage provider",
+    "testDenialsPlanned": 8,
+    "productionSourceChanged": true,
+    "canonicalPreviewIdentityRevalidationRequired": true
   }
 }

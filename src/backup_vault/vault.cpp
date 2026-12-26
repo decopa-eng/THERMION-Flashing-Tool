@@ -11,6 +11,11 @@ bool valid(const Identity& i)noexcept{
 void put(std::span<std::byte> b,std::size_t offset,std::uint64_t n,unsigned width)noexcept{
     for(unsigned k=0;k<width;++k)b[offset+k]=static_cast<std::byte>((n>>(8*k))&255u);
 }
+// Complement each expected byte before a confirming read. A successful
+// count with an untouched output byte must not pass equality.
+void poison(std::span<std::byte> dest,std::span<const std::byte> expected)noexcept{
+    for(std::size_t j=0;j<dest.size();++j)dest[j]=~expected[j];
+}
 struct Cleanup {StoreModel& store;~Cleanup(){store.abandon_staging();}};
 Result<void> ready(const Identity& id,Kind kind,ReadModel& src,StoreModel& store,const core::CancellationToken& token)noexcept{
     if(token.cancelled())return std::unexpected(Error::cancelled);
@@ -68,6 +73,7 @@ Result<Receipt> capture(const Request& r,ReadModel& src,StoreModel& store,const 
             for(std::uint32_t n=0;n<range.length;){
                 if(const auto ok=ready(identity,kind,src,store,token);!ok)return std::unexpected(ok.error());
                 const auto len=std::min(chunk,range.length-n);
+                poison(std::span(scratch).first(len),std::span<const std::byte>(data).subspan(pos,len));
                 const auto got=src.read(identity,range.offset+n,std::span(scratch).first(len));
                 if(!got)return std::unexpected(got.error());
                 if(*got!=len||!std::equal(scratch.begin(),scratch.begin()+static_cast<std::ptrdiff_t>(len),data.begin()+static_cast<std::ptrdiff_t>(pos)))
@@ -98,6 +104,7 @@ Result<Receipt> capture(const Request& r,ReadModel& src,StoreModel& store,const 
         for(std::size_t off=0;off<size;){
             if(const auto ok=ready(identity,kind,src,store,token);!ok)return std::unexpected(ok.error());
             const auto len=std::min<std::size_t>(chunk,size-off);
+            poison(std::span(scratch).first(len),std::span<const std::byte>(data).subspan(off,len));
             const auto got=store.read_staged(off,std::span(scratch).first(len));
             if(!got||*got!=len||!std::equal(scratch.begin(),scratch.begin()+static_cast<std::ptrdiff_t>(len),data.begin()+static_cast<std::ptrdiff_t>(off)))
                 return std::unexpected(Error::integrity);
@@ -115,6 +122,7 @@ Result<Receipt> capture(const Request& r,ReadModel& src,StoreModel& store,const 
         for(std::size_t off=0;off<size;){
             if(!ready(identity,kind,src,store,token))return std::unexpected(Error::uncertain);
             const auto len=std::min<std::size_t>(chunk,size-off);
+            poison(std::span(scratch).first(len),std::span<const std::byte>(data).subspan(off,len));
             const auto got=store.read_committed(record,off,std::span(scratch).first(len));
             if(!got||*got!=len||!std::equal(scratch.begin(),scratch.begin()+static_cast<std::ptrdiff_t>(len),data.begin()+static_cast<std::ptrdiff_t>(off)))
                 return std::unexpected(Error::uncertain);
@@ -134,12 +142,21 @@ Result<std::vector<std::byte>> load_record(const Receipt& r,StoreModel& store,co
     const auto size=store.committed_size(r.record());if(!size||*size!=r.bytes())return std::unexpected(Error::integrity);
     try{
         std::vector<std::byte> data(*size);
+        std::array<std::byte,chunk> scratch{};
         for(std::size_t off=0;off<*size;){
             if(token.cancelled())return std::unexpected(Error::cancelled);
             if(!safe(store))return std::unexpected(Error::unqualified);
             const auto len=std::min<std::size_t>(chunk,*size-off);
             const auto got=store.read_committed(r.record(),off,std::span(data).subspan(off,len));
             if(!got||*got!=len)return std::unexpected(Error::integrity);
+            if(token.cancelled())return std::unexpected(Error::cancelled);
+            if(!safe(store))return std::unexpected(Error::unqualified);
+            const auto expected=std::span<const std::byte>(data).subspan(off,len);
+            const auto confirm=std::span(scratch).first(len);
+            poison(confirm,expected);
+            const auto again=store.read_committed(r.record(),off,confirm);
+            if(!again||*again!=len||!std::equal(confirm.begin(),confirm.end(),expected.begin()))
+                return std::unexpected(Error::integrity);
             off+=len;
         }
         const auto digest=platform::sha256(data,token);
