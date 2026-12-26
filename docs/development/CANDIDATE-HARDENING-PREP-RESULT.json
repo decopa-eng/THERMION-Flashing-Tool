@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "317bde8249c6353d9da898a1b4c38151594035af",
+  "reviewedHead": "da0a2797362f41050b5de82685fe677a14f6cc3f",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,8 +244,8 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_CI_FIXTURES",
-  "nextAction": "Check targeted B job rerun and dependent comparison for actual A1/B2 receipts. Preserve attempt-1 evidence; do not infer live success from synthetic checks. No repeated unchanged tests after this specific condition is resolved. External prerequisites unchanged.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_LIVE_CI",
+  "nextAction": "Live mixed-attempt condition satisfied. Stop repetitive unchanged tests. Resolve deferred clean-client, original logo, full security and rights conditions; investigate prior timeout if new evidence or recurrence. Revalidate eventual admitted candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -740,7 +740,7 @@
     "productionSourceChanged": false,
     "formalAdmission": false
   },
-  "pendingLiveMixedAttempt": {
+  "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
     "testedCommit": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
     "run": 51906040314,
@@ -766,12 +766,37 @@
     "requestedRerunJob": 160480263142,
     "requestAccepted": true,
     "observedAttempt": 2,
-    "observedStatus": "in_progress",
-    "observedConclusion": null,
+    "observedStatus": "completed",
+    "observedConclusion": "success",
     "expectedPair": [
       1,
       2
     ],
-    "expectedPairVerified": false
+    "expectedPairVerified": true,
+    "actualPair": [
+      1,
+      2
+    ],
+    "newBuildJob": 160481759673,
+    "comparisonJob": 160482069202,
+    "downloadDigestChecks": 3,
+    "selectedArtifacts": [
+      17895777342,
+      17895616943
+    ],
+    "supersededArtifact": 17895264714,
+    "newArtifact": {
+      "id": 17895616943,
+      "name": "repro-record-b-2",
+      "digest": "sha256:dc64e827fa9b763d5e39191ddc50e72f9eced9c78fd0496b0e724b460e460921"
+    },
+    "canonicalBytes": 258560,
+    "canonicalSha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789",
+    "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+    "selectionChecks": 8,
+    "fileFixtureChecks": 10,
+    "pairDenials": 12,
+    "status": "PASS_LIVE_MIXED_ATTEMPT_CI",
+    "limitations": "Actual mixed attempt selected A1/B2 in same run, all three artifact digests verified by pinned action. Prior intermittent Status timeout root cause remains unknown. No formal admission, production change or actual client/physical operation."
   }
 }
