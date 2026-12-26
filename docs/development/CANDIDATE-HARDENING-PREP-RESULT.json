@@ -6918,5 +6918,71 @@
     "packagingRunAtObservation": 51982863905,
     "limits": "Local ZIP/JSON checks are same-agent, hosted 20s windows, not formal clean client or final package acceptance. Corrected benchmark passed; packaging run not yet observed complete. Next boundary correction needs its own CI.",
     "formalAdmission": false
+  },
+  "performanceValidatorPackagingClosure": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "validatorCommit": "e55509f1df0e21037db891ff0889bfabe8640c22",
+    "packagingTriggerCommit": "5698e842b03d7e145f6f96e99e556096c9ce400e",
+    "normal": {
+      "run": 51982585312,
+      "job": 160722265755,
+      "negativeCases": 13,
+      "artifactId": 17925098591,
+      "archiveSha256": "b10d93d1e6f5ec62585161e0a33e65ade35050a650e82deabd6bc41bf48eb396",
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "maxIdlePrivateBytes": 18313216,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 22048768,
+      "maxStartupMs": 158.524,
+      "maxLargeReviewMs": 109.464
+    },
+    "packaged": {
+      "run": 51982863905,
+      "job": 160723153763,
+      "negativeMeasurementCases": 13,
+      "negativePackagingCases": 24,
+      "artifactId": 17925512270,
+      "archiveBytes": 4504,
+      "archiveSha256": "e656f8b36858859f6fbb7333e812328f57d96b57ec07814604e04fcb5b600454",
+      "bytes": 1737216,
+      "sha256": "f6953fbe3489c67681c0b69bde7aafefe0659e53c1868d5b4f1948c04477b0ab",
+      "maxIdlePrivateBytes": 18223104,
+      "cpuPercent": 0,
+      "peakPrivateBytes": 21303296,
+      "maxStartupMs": 165.628,
+      "maxLargeReviewMs": 120.13,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416"
+    },
+    "localVerification": {
+      "actualArchiveSha256AndCrc": true,
+      "exactMemberSets": true,
+      "trials": 6,
+      "windows": 12,
+      "samples": 252,
+      "reviewTimings": 24,
+      "integerCounterAndLifetimeBoundsChecked": true,
+      "ratioThresholdAndBudgetFlagsChecked": true,
+      "aggregateMetricsRecomputed": true,
+      "syntheticResourceRegenerated": true
+    },
+    "latestCandidate": {
+      "commit": "be50a4ca7c70254ccb32ad9c41ff7ab38e982ba5",
+      "designRun": 51983174215,
+      "designConclusion": "success",
+      "hostRun": 51983174268,
+      "linux": "success",
+      "sanitizer": "success",
+      "windows": "in_progress",
+      "benchmarkRun": 51983174334,
+      "packagingRun": 51983174247,
+      "benchmark": "in_progress",
+      "packaging": "in_progress",
+      "expectedNegativeCases": 14
+    },
+    "limits": "Local actual ZIP/receipt and regenerated synthetic resource verification by same agent, not independent security review. Actual canonical and linked EXEs not in the receipt archives. Prior 13-case revision PASS, not proof of the newest 14-case revision. No clean client, hardware or release admission.",
+    "formalAdmission": false
   }
 }
