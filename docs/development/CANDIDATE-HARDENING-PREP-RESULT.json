@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
+  "reviewedHead": "69687f295bab0877c9e2a89d000320a4ef60cf18",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,7 +244,7 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PENDING_REVALIDATION_AFTER_BACKUP_MODEL_FIX",
+  "hostPreparationSubresult": "HOST_REGRESSION_AND_REPRO_PASS_PACKAGING_BENCHMARK_PENDING",
   "nextAction": "Stop repeating completed scoped hosted tests without a material change. Resolve listed external conditions and native security/rights evidence; revalidate exact candidate on formal admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
@@ -273,10 +273,16 @@
     "testedCommit": "a4f28baf9787ce449daaf8242ec470f8ac0e8794",
     "workflows": [
       {
-        "name": "Host foundation and recovery",
-        "run": 51900130156,
-        "status": "in_progress",
-        "conclusion": null
+        "name": "Reproducible preview preparation",
+        "run": 51900130305,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51900130247,
+        "status": "completed",
+        "conclusion": "success"
       },
       {
         "name": "Synthetic local packaging preparation",
@@ -291,14 +297,8 @@
         "conclusion": null
       },
       {
-        "name": "Architecture and workflow consistency",
-        "run": 51900130247,
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "name": "Reproducible preview preparation",
-        "run": 51900130305,
+        "name": "Host foundation and recovery",
+        "run": 51900130156,
         "status": "completed",
         "conclusion": "success"
       }
@@ -327,6 +327,37 @@
       ],
       "formalLedgerBlobUnchanged": true,
       "publicPreviewBinaryUnchanged": true
-    }
+    },
+    "hostRevalidation": {
+      "run": 51900130156,
+      "conclusion": "success",
+      "windows": {
+        "job": 160461416596,
+        "passed": 24
+      },
+      "linux": {
+        "job": 160461416216,
+        "passed": 22
+      },
+      "sanitizer": {
+        "job": 160461416647,
+        "passed": 22
+      },
+      "failed": 0,
+      "backupFalseAckDenialsPerEnvironment": 8,
+      "backupExistingStorageDenials": 31,
+      "backupExistingFaultCases": 9,
+      "fullBackupBytes": 4194304,
+      "hygieneAssertions": 47,
+      "indexedBlobs": 278,
+      "normalPreview": {
+        "bytes": 258560,
+        "sha256": "ffccadee43a2504d8a6cd645aeca925c3bc8ffeca3e69d4590f271a87f6f6087",
+        "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+        "smokePassed": true
+      }
+    },
+    "hostRevalidationRequired": false,
+    "packagingAndBenchmarkRevalidationRequired": true
   }
 }
