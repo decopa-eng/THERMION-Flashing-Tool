@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate Windows request fixtures after test-only variable rename, and complete synthetic packaging against explicitly reviewed new identities. Preserve failed original runs; no production delta or formal admission.",
+  "nextAction": "F044 typed mailbox and exact packaging correction validated. Next preparation: connect explicit profile/single-file dialog and joined worker, keep package/device boundaries and stale cancellation suppression. Actual producer/device, semantic diagnosis, F021 rights/provider, full source scan and formal gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,13 +418,13 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "fe759175dd60a0d1d07e622d8b16decd2583608c",
-    "workflowsPassed": 4,
+    "testedCommit": "5db18f7e184904f1b2dd0d2546c971215af49cf2",
+    "workflowsPassed": 3,
     "workflowsTotal": 5,
-    "packagingCorrectionCommit": "692c96f76e51682db2def68cc47da000ec537027",
-    "correctionWorkflowsPassed": 2,
-    "correctionWorkflowsTotal": 2,
-    "reference": "crashLocalCaptureRevalidation",
+    "correctionCommit": "a0a95c200b153773806aebf91add5247496ddc8d",
+    "correctionWorkflowsPassed": 3,
+    "correctionWorkflowsTotal": 3,
+    "reference": "crashRequestLaneRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -735,11 +735,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "692c96f76e51682db2def68cc47da000ec537027",
-    "reference": "crashLocalCaptureRevalidation",
-    "workflowsPassed": 2,
-    "workflowsTotal": 2,
-    "productionSourceDelta": "none in repin; preceding M02 shared read and separate diagnostic capture"
+    "testedCommit": "a0a95c200b153773806aebf91add5247496ddc8d",
+    "reference": "crashRequestLaneRevalidation",
+    "workflowsPassed": 3,
+    "workflowsTotal": 3,
+    "productionSourceDelta": "none in correction; preceding M02 lexical validation/M19 typed mailbox lane"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -5761,7 +5761,7 @@
     },
     "localReview": "Actual downloaded ZIPs checked locally with hashlib and zipfile.testzip; six trial identities, exit/sidecar/physical/vendor/client flags, 12 windows each 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, all recorded budget flags. Reconstructed five deterministic synthetic bodies, SHA256s and entire resource 1371804 bytes SHA256 9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416 against packaging receipt. No local EXE resource mapping or screenshot claim."
   },
-  "pendingCrashRequestLane": {
+  "crashRequestLaneRevalidation": {
     "scope": "M19 private request mailbox preparation, M02 lexical path validation; not wired to public dialog or worker",
     "priorDesignRun": 51956226063,
     "change": "Explicit profile and single path, shared mutual exclusion and monotonically assigned ticket, separate completion type, profile and bounded summary validation, stale/retired result suppression; package API unchanged",
@@ -5817,6 +5817,110 @@
         "budgetsPassed": 3
       },
       "formalAdmission": false
-    }
+    },
+    "status": "PASS_SCOPED_F044_REQUEST_LANE_AND_CORRECTIONS",
+    "productionTestedCommit": "5db18f7e184904f1b2dd0d2546c971215af49cf2",
+    "correctionTestedCommit": "a0a95c200b153773806aebf91add5247496ddc8d",
+    "productionRuns": [
+      {
+        "id": 51956753156,
+        "name": "Host foundation and recovery",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51956753166,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51956753121,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51956753233,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51956753149,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      }
+    ],
+    "correctionRuns": [
+      {
+        "id": 51957529990,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51957530204,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51957529977,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "jobs": [
+        160643144331,
+        160643144092,
+        160643144719
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "requestPositive": 5,
+      "requestDenials": 11,
+      "localCapturePositive": 4,
+      "localCaptureDenials": 10
+    },
+    "canonical": {
+      "bytes": 347648,
+      "sha256": "cebaae442793d389f71943bf4186e401b322a0b720fc5fbcdf58e397052d4bb4",
+      "compareJob": 160641069715,
+      "inputs": 66,
+      "tools": 7
+    },
+    "linked": {
+      "bytes": 1719808,
+      "sha256": "01acbe3d26f17d50d732bc422615a9f5cfb467eb46cad59dd0c5bf7f925c6b68",
+      "identical": 2,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "negativeCases": 24
+    },
+    "performance": {
+      "artifact": 17915517200,
+      "archiveSha256": "1c5d565476aa7cd4cf1c1ea30a31d22f4186c7a1535a3ea2ec6a4be73990b381",
+      "bytes": 3197,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18571264,
+      "peakPrivateBytes": 21491712,
+      "startupMaxMs": 176.846,
+      "largeReviewMaxMs": 127.157,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17915388419,
+      "archiveSha256": "423e56aa6c5ee730e523bd0319541a962dd62dbf7f31cc8b31609cf667dd7aa8",
+      "bytes": 4494,
+      "samples": 126,
+      "maxIdlePrivateBytes": 17408000,
+      "peakPrivateBytes": 21266432,
+      "startupMaxMs": 174.919,
+      "largeReviewMaxMs": 128.012,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Both actual downloaded ZIPs verified locally using Python SHA256 and zipfile.testzip. Six trial IDs, commit/EXE identity, exit/sidecar/client/physical/embedded flags, 12 idle windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima and all recorded budget flags checked. Reconstructed five deterministic synthetic bodies and complete 1371804-byte resource SHA256 9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416 against receipt. No local EXE mapping or screenshot pixel review."
   }
 }
