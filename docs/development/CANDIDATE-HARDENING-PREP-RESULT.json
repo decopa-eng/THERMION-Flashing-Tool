@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "task": "P06-05",
+  "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
+  "status": "OPEN",
+  "reviewedHead": "33d6733d0d1150ffe83a012b4205f2643e52bd2f",
+  "baseline": {
+    "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
+    "workflows": [
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51898732160,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reproducible preview preparation",
+        "run": 51898732144,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Host foundation and recovery",
+        "run": 51898732145,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Synthetic local packaging preparation",
+        "run": 51898732131,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preview resource benchmark preparation",
+        "run": 51898732152,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "run": 51898732145,
+      "windows": 24,
+      "linux": 22,
+      "sanitizer": 22,
+      "failed": 0,
+      "normalExeBytes": 258560,
+      "normalExeSha256": "aa3c79b93be41f567488845ae92c8ae671624a65e6193f39b509340f87c88613"
+    },
+    "hygiene": {
+      "indexedBlobs": 276,
+      "workflowBlobs": 9,
+      "assertions": 47
+    },
+    "peAudit": {
+      "positive": 4,
+      "denials": 38,
+      "directDlls": 8,
+      "namedImports": 143,
+      "ordinalImports": [
+        {
+          "dll": "d2d1.dll",
+          "ordinal": 1
+        }
+      ],
+      "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75"
+    },
+    "canonical": {
+      "run": 51898732144,
+      "independentBuilds": 2,
+      "compareDenials": 10,
+      "bytes": 258560,
+      "sha256": "35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789"
+    },
+    "staticObservation": {
+      "normalArtifact": 17892504536,
+      "sections": 7,
+      "writableExecutableSections": 0,
+      "cfgExecutableTargets": 76,
+      "tlsDirectoryPresent": false,
+      "runtimeEnforcementProven": false
+    },
+    "performance": {
+      "run": 51898732152,
+      "launches": 3,
+      "windows": 6,
+      "samples": 126,
+      "idlePrivateMaxBytes": 17965056,
+      "idleCpuRecordedMaxPercent": 0,
+      "peakPrivateCommitBytes": 21348352,
+      "startupMaxMs": 174.616,
+      "largeReviewMaxMs": 121.608,
+      "budgetsMet": 3
+    },
+    "syntheticPackaging": {
+      "run": 51898732131,
+      "sameHostCleanBuilds": 2,
+      "bytes": 1630720,
+      "sha256": "5dfbeaf8f5098cb711f8df8496cdb5d49ca4b70aca766221d292b43535572311",
+      "resourceBytes": 1371804,
+      "roles": 5,
+      "denials": 20,
+      "idlePrivateMaxBytes": 17879040,
+      "idleCpuRecordedMaxPercent": 0,
+      "budgetsMet": 3,
+      "exactImportAuditOfLinkedOutputs": false
+    }
+  },
+  "packagingAuditUpdate": {
+    "testedCommit": "e0d89eaf1bcc32e138db2b3938228a94fbc79fb7",
+    "changedExecutableTestInput": "tools/local-packaging/build-synthetic.ps1",
+    "productionSourceChanged": false,
+    "workflows": [
+      {
+        "name": "Synthetic local packaging preparation",
+        "run": 51899191216,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51899191195,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "job": 160458398814,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "conclusion": "success"
+      },
+      {
+        "name": "Exact canonical preview build and smoke",
+        "conclusion": "success"
+      },
+      {
+        "name": "Two clean synthetic link builds and readback",
+        "conclusion": null
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "conclusion": null
+      }
+    ],
+    "linkedOutputAuditVerified": false
+  },
+  "trace": {
+    "primaryScopedFeatureClaims": 61,
+    "featureCount": 69,
+    "finalFeaturesAccepted": 0,
+    "finalGatesAccepted": 0,
+    "gateCount": 13
+  },
+  "formal": {
+    "taskNext": "P06-01",
+    "taskCounts": {
+      "PASS": 33,
+      "BLOCKED": 1,
+      "IN_PROGRESS": 1,
+      "NOT_STARTED": 14
+    },
+    "releaseAccepted": false,
+    "cleanWindows11Verified": false,
+    "physicalAdmission": false
+  },
+  "remaining": [
+    {
+      "id": "PACKAGED_OUTPUT_IMPORT_AUDIT",
+      "status": "PENDING_EXACT_JOB_LOG",
+      "run": 51899191216
+    },
+    {
+      "id": "P06-01",
+      "status": "DEFERRED_CLEAN_WINDOWS_11",
+      "reason": "Owner deferred runner/client setup; no eligible clean client evidence"
+    },
+    {
+      "id": "P05-06",
+      "status": "BLOCKED_EXACT_ASSET_TRANSFER_AND_INTEGRATION",
+      "reason": "Original WebP identity recorded, exact bytes not available here or verified in repository"
+    },
+    {
+      "id": "SOURCE_SECURITY",
+      "status": "OPEN",
+      "reason": "Bounded same-agent source and static/host checks only; full native security scan unavailable"
+    },
+    {
+      "id": "RIGHTS",
+      "status": "OPEN",
+      "reason": "Static CRT/toolchain/SDK entitlement, project licensing, manufacturer/brand and unadmitted stub rights remain unresolved"
+    },
+    {
+      "id": "P07-P09",
+      "status": "NOT_ADMITTED",
+      "reason": "Physical and release review depend on formal prerequisites and separate approvals"
+    }
+  ],
+  "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites."
+}
