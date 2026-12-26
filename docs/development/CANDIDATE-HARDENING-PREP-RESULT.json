@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "246c3cbcb7efff81a40d331256adc844453774e0",
+  "reviewedHead": "25fba80612794a8d0bccd6d43180bd4f144be472",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F021 exact release tag/root-license identities recorded; linked-object/payload provenance and capability qualification still required. F044 producer profile, clean client, logo, security and rights remain open. No repetitive unchanged tests.",
+  "nextAction": "F021 upstream log chain now recorded; actual binary provenance, toolchain and linked-object license closure remain open. No stub enablement. Avoid repetitive review; resolve missing qualified inputs and external acceptance conditions.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1088,5 +1088,46 @@
     ],
     "decision": "Keep reference-only and stub_admitted=false. Preserve original S03 research identity; separate release tag identity. No formal feature or gate claim.",
     "status": "REFERENCE_TAG_AND_ROOT_LICENSE_IDENTITIES_VERIFIED"
+  },
+  "stubReleaseBuildLogReview": {
+    "scope": "Reference-only public upstream CI log evidence, not independent build or cryptographic attestation",
+    "sourceCommit": "7eb09614639193a69d17446ce15c001f9a186a2d",
+    "run": 49818162902,
+    "attempt": 1,
+    "ref": "v2.2.0",
+    "buildJob": 153492977245,
+    "releaseJob": 153519983642,
+    "checkoutAndSubmoduleMatch": true,
+    "declaredToolchainObserved": "riscv32-esp-elf-15.1.0_20250607",
+    "toolchainDownloadBytesObserved": 267310332,
+    "toolchainArchiveHashVerified": false,
+    "buildOutput": "esp32c3.json",
+    "reportedPlugins": [
+      "spi"
+    ],
+    "buildArtifact": {
+      "id": 17011754441,
+      "name": "stub-jsons",
+      "bytes": 118157,
+      "sha256": "e77faab8a5db93c50605bafdec3096957e08d85569794fd2a885df86926ae38d",
+      "releaseJobDownloadDigestMatched": true,
+      "archiveAvailableInCurrentRunArtifactList": false
+    },
+    "release": {
+      "id": 484988631,
+      "assetId": 891010874,
+      "bytes": 10652,
+      "reportedSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+      "uploadLogSuccess": true,
+      "priorIndependentContainerHashVerified": true
+    },
+    "limits": [
+      "Upstream CI logs establish observed checkout, build, artifact transfer and publication, not byte-for-byte independent reconstruction",
+      "Original build ZIP not listed as available; no local archive-member to release-asset comparison",
+      "Toolchain binary digest, linked object list, decoded segment hashes, actual layout and transitive license closure still unverified",
+      "SPI plugin reported by build log; no plugin admission, execution or payload import"
+    ],
+    "formalAdmission": false,
+    "status": "REFERENCE_BUILD_RELEASE_LOG_CHAIN_VERIFIED"
   }
 }
