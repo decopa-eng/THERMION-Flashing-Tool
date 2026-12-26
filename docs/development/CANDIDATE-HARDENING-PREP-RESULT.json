@@ -6468,5 +6468,66 @@
     "limitations": "Records compare receipts; canonical executable bytes not in the A/B record ZIPs. Actual normal preview EXE hash and PNG hashes computed from its own ZIP; distinct normal and canonical profiles must not be conflated. Hosted 20 s windows not formal 60 s client protocol. No actual producer, active-worker cancellation, private package, device, release or formal acceptance. Same-agent review.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
+  },
+  "crashExplicitProfilePackagingClosure": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "2b0d6ebd107889db41c51f541443c71bea4a1f31",
+    "repinCommit": "18c859ccd8645efcda271f81dad0ecf04a25a335",
+    "reviewedHead": "c4ba9dc567d51695b6d89df154f6eebdeeb446c4",
+    "designRun": 51975893219,
+    "packagingRun": 51975479116,
+    "job": 160699767959,
+    "conclusion": "success",
+    "base": {
+      "bytes": 365056,
+      "sha256": "200ad98bb017f5130abdbbf2c057896f7df13479dfbd81a849e2273aa4eebd6e"
+    },
+    "linked": {
+      "builds": 2,
+      "bytes": 1737216,
+      "sha256": "4bf9109597d02a6447a4735526b7ac3650df913b74ff80574a20a9acc9db7fbd",
+      "directDlls": 8,
+      "namedImports": 149,
+      "inventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "resourceBytes": 1371804,
+      "payloadBytes": 1371568,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416",
+      "roles": 5,
+      "negativeCases": 24
+    },
+    "hostedProcess": {
+      "canonicalRuns": 1,
+      "linkedRuns": 2,
+      "positivePerRun": 3,
+      "denialsPerRun": 3,
+      "dialogCancelPerRun": 1,
+      "inputHashesPerRun": 5,
+      "noPackageAuthority": true
+    },
+    "artifact": {
+      "id": 17922702436,
+      "bytes": 4488,
+      "sha256": "a0e627fa2bb114bf7a155d8577fd527e4fb6f908b55165f93175473bcd0dfb16",
+      "zipCrcVerified": true,
+      "members": 5,
+      "allFiveSyntheticBodiesAndFullResourceRegenerated": true,
+      "actualExeNotInZip": true
+    },
+    "performance": {
+      "trials": 3,
+      "windows": 6,
+      "samples": 126,
+      "reviews": 12,
+      "maxIdlePrivateBytes": 18132992,
+      "maxIdleCpuOneCorePercent": 0,
+      "peakPrivateCommitBytes": 21213184,
+      "maxStartupMs": 174.64,
+      "maxLargeSubmitToResultMs": 148.254,
+      "allThreeBudgetFlagsRecomputed": true,
+      "actualClientRuns": 0
+    },
+    "limits": "Same-agent local ZIP SHA256/CRC, exact role records, regenerated deterministic resource digest/length, per-window maxima/CPU ratios, summary, isolation flags, and final review timing checked; actual linked PE bytes not included in ZIP, no local PE mapping/readback or new visual acceptance. Hosted CI resource readback and launches are not private package or clean client acceptance. Native dialog cancel is not deterministic active worker cancellation. No device, actual producer, final release or formal gate admission.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
