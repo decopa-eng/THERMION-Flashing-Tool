@@ -15,7 +15,9 @@ DLLS = frozenset(("comdlg32.dll", "d2d1.dll", "dwrite.dll", "gdi32.dll",
 FORBIDDEN = re.compile(
     r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
     r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"
-    r"SetComm|GetComm|ClearComm|PurgeComm|EscapeComm|TransmitComm|WaitComm|"
+    r"(?:Set|Get)Comm(?:State|Timeouts|Properties|Mask|ModemStatus|Config)|"
+    r"(?:Set|Get)DefaultCommConfig|ClearCommError|ClearCommBreak|SetCommBreak|"
+    r"PurgeComm|EscapeComm|TransmitComm|WaitComm|SetupComm|"
     r"DeviceIoControl|NtDeviceIoControlFile|CreateProcess|ShellExecute)"
     , re.I)
 
@@ -144,6 +146,9 @@ def self_test():
     good = fixture()
     expected = frozenset(("kernel32.dll",))
     require(inspect(good, expected) == {"kernel32.dll": ["GetLastError"]}, "fixture")
+    command_line = good[:]
+    command_line[0x382:0x392] = b"GetCommandLineW\0"
+    require(inspect(command_line, expected) == {"kernel32.dll": ["GetCommandLineW"]}, "legitimate CRT import")
     denied = 0
     def reject(data):
         nonlocal denied
@@ -174,7 +179,7 @@ def self_test():
         reject(mutant)
     for end in (0, 63, 0x97, 0x180, 0x200, 0x300, 0x5ff):
         reject(good[:end])
-    print(f"PE_IMPORT_SELF_TEST_PASS positive=1 denials={denied}")
+    print(f"PE_IMPORT_SELF_TEST_PASS positive=2 denials={denied}")
     return denied
 
 
