@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Validate hosted mitigation observation and classification fixtures on actual Windows runner; no production change. Preserve all existing gates.",
+  "nextAction": "Hosted process mitigation observation complete. No repeated unchanged builds. Continue only concrete material defects or new external evidence; formal P06-01, visual/rights, full source security and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -732,11 +732,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "d722e67a61e0cfa8dcd119983da696514e0b468a",
-    "reference": "peRelocationPolicyRevalidation",
-    "workflowsPassed": 5,
-    "workflowsTotal": 5,
-    "productionSourceDelta": "none (static relocation test tooling only)"
+    "testedCommit": "67caecc5aaf40ce53c3c1b0765760bb73018b0a2",
+    "reference": "hostedMitigationObservationRevalidation",
+    "workflowsPassed": 2,
+    "workflowsTotal": 2,
+    "productionSourceDelta": "none (hosted test tooling only)"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -5171,7 +5171,7 @@
     },
     "localReview": "Actual downloaded archives verified using Python hashlib and zipfile.testzip. Six trial IDs/commit/EXE identities and exit/isolation flags, 12 ordered idle windows each with 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, recorded window budget flags, linked receipt identity, five role byte totals and no final/physical/vendor/brand admission checked. CI logs confirm all three budgets per profile. No new independent image pixel or resource-body regeneration claim."
   },
-  "pendingHostedMitigationObservation": {
+  "hostedMitigationObservationRevalidation": {
     "scope": "Read-only observation of own exact hosted Windows preview child; no policy changes",
     "gap": "Static PE mitigations checked but operating-system process policy not observed",
     "api": "GetProcessMitigationPolicy",
@@ -5188,6 +5188,60 @@
       "denials": 5
     },
     "limits": "Queries and checks flags only. No exploit test, entropy measurement, process policy change, broad runtime protection guarantee, clean Windows 11 evidence, or formal acceptance. API or expected-bit failure is not an optional visual capture error.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "status": "PASS_SCOPED_HOSTED_RUNTIME_POLICY_OBSERVATION",
+    "testedCommit": "67caecc5aaf40ce53c3c1b0765760bb73018b0a2",
+    "runs": [
+      {
+        "id": 51922359391,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51922359431,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "jobs": [
+        160532398874,
+        160532399233,
+        160532399185
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68
+    },
+    "fixtures": {
+      "positive": 2,
+      "denials": 5
+    },
+    "observed": {
+      "depFlags": 3,
+      "depPermanent": true,
+      "aslrFlags": 5,
+      "cfgFlags": 1,
+      "depEnabled": true,
+      "bottomUpAslr": true,
+      "highEntropyAslr": true,
+      "cfgEnabled": true
+    },
+    "artifact": {
+      "id": 17902161427,
+      "bytes": 290950,
+      "sha256": "a6190b0da4255b4557a0c2f7f8b08efc3ec3fe7ec3676f3f6d7cc04d13213312",
+      "localDigestMatched": true,
+      "zipCrcPassed": true,
+      "members": 6
+    },
+    "exe": {
+      "bytes": 344576,
+      "sha256": "5324b48941e364107114628d0054bf4052f7b8efa05a76ae95582b69ff19560d"
+    },
+    "localReview": "Actual ZIP locally checked using hashlib and zipfile.testzip; six members, both receipt commit/exe identities, actual exe and both PNG byte counts and hashes checked; raw mitigation flags match Windows CI log. PNG digests identical to prior reviewed images. No new pixel inspection or runtime exploit test."
   }
 }
