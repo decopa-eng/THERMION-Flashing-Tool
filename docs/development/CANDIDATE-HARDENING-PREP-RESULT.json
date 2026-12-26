@@ -6577,5 +6577,60 @@
     },
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
+  },
+  "crashCancellationFixtureArtifactFollowup": {
+    "artifact": 17922829771,
+    "archiveBytes": 304314,
+    "archiveSha256": "d05a77309b0bf325deaec10ff62588e50e70063ab0b3fe541560c8b70217d271",
+    "zipCrcVerified": true,
+    "members": 6,
+    "exeBytes": 365056,
+    "exeSha256": "5e9c2d2de826415c5836086c934f97a85dd0660337abad421b7e3002b0935211",
+    "screenshots": [
+      {
+        "language": "en",
+        "bytes": 58314,
+        "sha256": "a6cb2a707fafd0908a95624433beedfefe59d25c928f46a6efce47f159daeee7"
+      },
+      {
+        "language": "tr",
+        "bytes": 58802,
+        "sha256": "8f23bd14297bac3ecbc9378ba35523e652b805a60c63928e731c5c737a7d0e20"
+      }
+    ],
+    "limits": "Local ZIP SHA256/CRC and actual member identities checked; prior candidate only, no new pixel review or actual client acceptance.",
+    "formalAdmission": false
+  },
+  "shutdownRepinPreparation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "2453f59e6950e064e4fa3a2b29105371fa05b35a",
+    "designRun": 51977701405,
+    "designConclusion": "success",
+    "linuxJob": 160706759661,
+    "linuxTests": "22/22",
+    "structuralNegativeCases": 5,
+    "reproRun": 51977701379,
+    "compareJob": 160707156535,
+    "reproConclusion": "success",
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "446a217ac67f250f4c04dbf9196c1b1da8389b971e5347722136cf85d89efa00",
+      "builds": 2,
+      "inputs": 66,
+      "tools": 7,
+      "denials": 12
+    },
+    "initialPackaging": {
+      "run": 51977701270,
+      "job": 160706759029,
+      "observed": "Failed closed at obsolete base hash; two static-audited linked builds match before resource readback",
+      "linkedBytes": 1737216,
+      "linkedSha256": "f6953fbe3489c67681c0b69bde7aafefe0659e53c1868d5b4f1948c04477b0ab",
+      "directDlls": 8,
+      "namedImports": 149,
+      "inventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304"
+    },
+    "remaining": "Windows/sanitizer and benchmark completion; new exact packaging run including readback, smoke and negative cases. Same-agent log review, not actual native wait failure or disk cancellation injection.",
+    "formalAdmission": false
   }
 }
