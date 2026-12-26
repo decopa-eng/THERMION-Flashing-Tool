@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Verify exact synthetic linked identity admission and regression in triggered packaging/design CI; preserve prior accepted scoped candidate and external gates. No redundant unchanged builds.",
+  "nextAction": "Verify exact final packaging identity and resource mapping order candidate in triggered packaging/design CI; record previous run separately. External gates unchanged.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -4651,6 +4651,14 @@
       "canonical base offered as linked image (additional explicit identity assertion; prior missing-resource denial still separately exercised)"
     ],
     "limits": "Not a hostile-path TOCTOU boundary or arbitrary release verification; no current product code, new provider or formal task admission. Requalification required on legitimate binary changes.",
-    "formalAdmission": false
+    "formalAdmission": false,
+    "priorCandidate": {
+      "testedCommit": "8662793b7a567b0892307b5884cb9d81e89e3b0a",
+      "run": 51917724306,
+      "job": 160517450021,
+      "observedStatus": "in_progress",
+      "observedConclusion": null
+    },
+    "resourceAuditOrderRefinement": "Static PE import parser remains before gate (no mapping). Both brand resource-only mappings moved after fixed linked identity and receipt verification, both complete before either launch. Exact pin and all negative tests unchanged."
   }
 }

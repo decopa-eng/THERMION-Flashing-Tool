@@ -31,12 +31,10 @@ foreach($slot in @('a','b')){
     $src=Join-Path $build 'THERMION-Synthetic-Preview.exe'
     $dest=Join-Path $root "$slot.exe"
     Copy-Item -LiteralPath $src -Destination $dest
-    # Resource linking must not introduce a new direct import capability.
-    # Validate both actual packaged images before launching either smoke.
+    # Static bounded import inspection does not map or execute the image.
+    # The exact linked identity gate below precedes all resource mapping.
     & python.exe tests/core/audit_preview_pe.py $dest
     if($LASTEXITCODE -ne 0){throw 'Synthetic preview PE import audit'}
-    & python.exe tests/core/audit_brand_pe.py $dest
-    if($LASTEXITCODE -ne 0){throw 'Synthetic preview brand resource audit'}
     Remove-Item -LiteralPath $build -Recurse -Force
 }
 & python tools/local-packaging/test_synthetic_package.py (Join-Path $env:RUNNER_TEMP 'thermion-repro-build/THERMION-Offline-Preview.exe') (Join-Path $root 'a.exe') (Join-Path $root 'b.exe') $root
@@ -51,6 +49,15 @@ function Assert-LinkedReceipt([string]$Path){
        (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $identity.exeSha256){
         throw 'Synthetic preview changed after exact identity verification'
     }
+}
+# The resource-only brand audit uses LoadLibraryExW, unlike the static
+# import parser. Complete both brand audits after the exact identity gate
+# and before either executable is launched.
+foreach($slot in @('a','b')){
+    $dest=Join-Path $root "$slot.exe"
+    Assert-LinkedReceipt $dest
+    & python.exe tests/core/audit_brand_pe.py $dest
+    if($LASTEXITCODE -ne 0){throw 'Synthetic preview brand resource audit'}
 }
 foreach($slot in @('a','b')){
     $dest=Join-Path $root "$slot.exe"
