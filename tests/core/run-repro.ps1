@@ -5,7 +5,7 @@ function Invoke-Checked([string]$Exe,[string[]]$Arguments){
     if($LASTEXITCODE -ne 0){throw "$Exe failed: $LASTEXITCODE"}
 }
 function Hash([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
-if($env:REPRO_SLOT -notin @('a','b') -or $env:GITHUB_SHA -notmatch '^[a-f0-9]{40}$'){throw 'Build identity'}
+if($env:REPRO_SLOT -notin @('a','b') -or $env:GITHUB_SHA -notmatch '^[a-f0-9]{40}$' -or $env:GITHUB_RUN_ID -notmatch '^[1-9][0-9]{0,18}$' -or $env:GITHUB_RUN_ATTEMPT -notmatch '^[1-9][0-9]{0,3}$'){throw 'Build identity'}
 if((git rev-parse HEAD) -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0){throw 'Checkout mismatch'}
 if(@(git status --porcelain).Count -ne 0 -or $LASTEXITCODE -ne 0){throw 'Checkout not clean'}
 $p=Get-Content -Raw docs/research/TOOLCHAIN-PROFILE.json | ConvertFrom-Json
@@ -75,6 +75,7 @@ Invoke-Checked python.exe @('tests/core/audit_preview_pe.py',$exe)
 if(-not $? -or (Hash $exe) -cne $before){throw 'Smoke failed or changed binary'}
 $record=[ordered]@{
  schema=1;scope='P06-02_PREPARATION_ONLY';commit=$env:GITHUB_SHA;tree=$source;slot=$env:REPRO_SLOT
+ runId=$env:GITHUB_RUN_ID;attempt=[int]$env:GITHUB_RUN_ATTEMPT
  runner='windows-2022';image=$env:ImageVersion;toolset=$env:VCToolsVersion;sdk=$p.sdk;ucrt=$p.ucrt
  configuration='Release; Ninja; BUILD_TESTING=OFF; THERMION_REPRO_PREVIEW=ON'
  layoutSha256=$layoutHash;tools=$tools;inputs=$inputs;exe=[ordered]@{bytes=(Get-Item -LiteralPath $exe).Length;sha256=$before}

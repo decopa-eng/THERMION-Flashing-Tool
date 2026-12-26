@@ -35,7 +35,7 @@ const reviewedWorkflows=new Map([
   ],
   [
     ".github/workflows/reproducible-preview.yml",
-    "7a9acb7d6b641810c9f6bade6c72038657aef82a"
+    "a879bce4782a615955bcfa683c66d9c9a17bca13"
   ],
   [
     ".github/workflows/stub-reference.yml",
