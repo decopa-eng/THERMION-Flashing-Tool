@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "da0a2797362f41050b5de82685fe677a14f6cc3f",
+  "reviewedHead": "75433ec67d910af18c18d870651f8210eb96fad6",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_LIVE_CI",
-  "nextAction": "Live mixed-attempt condition satisfied. Stop repetitive unchanged tests. Resolve deferred clean-client, original logo, full security and rights conditions; investigate prior timeout if new evidence or recurrence. Revalidate eventual admitted candidate.",
+  "nextAction": "Validate six direct executor read false-count denial fixtures on exact hosted test commit; no production or formal ledger change.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -798,5 +798,17 @@
     "pairDenials": 12,
     "status": "PASS_LIVE_MIXED_ATTEMPT_CI",
     "limitations": "Actual mixed attempt selected A1/B2 in same run, all three artifact digests verified by pinned action. Prior intermittent Status timeout root cause remains unknown. No formal admission, production change or actual client/physical operation."
+  },
+  "pendingExecutorReadFixture": {
+    "scope": "M14 synthetic test-only direct read false-count coverage",
+    "plannedDenials": 6,
+    "stages": [
+      "before first mutation",
+      "after erase",
+      "after first page"
+    ],
+    "productionSourceChanged": false,
+    "formalAdmission": false,
+    "exactHostRevalidationRequired": true
   }
 }

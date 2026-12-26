@@ -81,6 +81,7 @@ bool transition(p::ModelPolicy& model,const p::Binding& b,p::Event event,c::Tick
 }
 
 enum class Fault {none,retry,retry_twice,retry_changed,uncertain,partial,ack_only,cancel,stale,corrupt_journal,deny_receipt};
+enum class ReadFault {none,ack_only,omit_last};
 struct Clock final:c::Clock {mutable c::Tick tick=1;void* context{};void(*sample)(void*)noexcept{};c::Result<c::Tick> now()const noexcept override{if(sample)sample(context);return tick++;}};
 struct Journal final:j::Store {
     Buffer data;bool exists=false,flush_ok=true;
@@ -107,12 +108,20 @@ struct Device final:x::Device,v::ReadModel,k::ReadModel{
     bool rom_live=true;
     LiveWitness* witness{};
     unsigned calls{},fault_at{};Fault fault{};
+    ReadFault read_fault{};unsigned read_fault_at_commands{};bool read_fault_seen=false;
     c::CancellationSource& cancel;Journal& journal;
     explicit Device(Buffer b,c::CancellationSource& s,Journal& j):bytes(std::move(b)),cancel(s),journal(j){}
     bool live(const p::Binding& b)const noexcept override{return online&&rom_live&&b==bound&&(!witness||witness->current(b));}
     bool qualified(const v::Binding& b)const noexcept override{return online&&b==verify_bound&&(!witness||witness->current(bound));}
     bool qualified(const k::Identity& b,k::Kind kind)const noexcept override{return online&&b==backup_bound&&kind==backup_kind&&calls==0;}
-    c::Result<std::size_t> read(const p::Binding&,std::uint32_t off,std::span<std::byte> out)noexcept override{std::copy_n(bytes.begin()+off,out.size(),out.begin());return out.size();}
+    c::Result<std::size_t> read(const p::Binding&,std::uint32_t off,std::span<std::byte> out)noexcept override{
+        if(read_fault!=ReadFault::none&&!read_fault_seen&&calls==read_fault_at_commands){
+            read_fault_seen=true;
+            if(read_fault==ReadFault::omit_last){CHECK(!out.empty());std::copy_n(bytes.begin()+off,out.size()-1,out.begin());}
+            return out.size();
+        }
+        std::copy_n(bytes.begin()+off,out.size(),out.begin());return out.size();
+    }
     c::Result<std::size_t> read(const v::Binding&,std::uint32_t off,std::span<std::byte> out)noexcept override{std::copy_n(bytes.begin()+off,out.size(),out.begin());if(final_corrupt&&off==0x3f0000)out.back()^=std::byte{1};return out.size();}
     k::Result<std::size_t> read(const k::Identity&,std::uint32_t off,std::span<std::byte> out)noexcept override{std::copy_n(bytes.begin()+off,out.size(),out.begin());return out.size();}
     x::Command mutate(std::uint32_t off,std::span<const std::byte> data)noexcept{

@@ -1,5 +1,5 @@
 #include "../verification_harness/executor_fixture.hpp"
-void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool wrong_plan=false,bool flush=false,bool two=false,bool expire=false){
+void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool wrong_plan=false,bool flush=false,bool two=false,bool expire=false,ReadFault read_fault=ReadFault::none,unsigned read_at_commands=0){
     Fixture f;auto initial=f.expected;initial[0x10000]=std::byte{0};if(two)initial[0x11000]=std::byte{0};
     auto src=c::CancellationSource::create();CHECK(src);const auto token=src->token();
     TableOracle md5;const p::PlanningFacts facts{p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,p::Observation::yes,4096};
@@ -15,11 +15,22 @@ void run(Fault fault,unsigned at,bool final_corrupt=false,bool deny=false,bool w
     oracle.bound=b;dev.bound=b;oracle.id=*identity;oracle.admitted=true;oracle.deny_initial=deny;
     const v::Binding vb{b.device,b.generation,b.operation,99,m::geometry,100000,b.plan,b.before,identity->after,v::History::reconciled};
     oracle.vb=vb;dev.verify_bound=vb;dev.fault=fault;dev.fault_at=at;dev.final_corrupt=final_corrupt;journal.flush_ok=!flush;
+    dev.read_fault=read_fault;dev.read_fault_at_commands=read_at_commands;
     auto policy=p::ModelPolicy::create(b,oracle);CHECK(policy);
     c::Tick tick=0;for(auto event:{p::Event::import,p::Event::accept_staged,p::Event::select,p::Event::open_session,p::Event::review_plan,p::Event::approve_backup})CHECK(transition(**policy,b,event,tick,token));
     Clock clock;clock.tick=tick+1;oracle.clock=&clock;oracle.expire_command=expire;
     const auto r=x::execute(*plan,b,**policy,**writer,dev,oracle,vb,dev,oracle,clock,token);
     CHECK(r.commands==dev.calls);
+    if(read_fault!=ReadFault::none){
+        CHECK(dev.read_fault_seen&&dev.calls==read_at_commands&&r.retries==0&&r.steps==0);
+        CHECK((*policy)->storage()==p::Storage::none);
+        if(read_at_commands==0){CHECK(r.outcome==x::Outcome::blocked&&(*policy)->state()==p::State::BLOCKED&&dev.bytes==initial);}
+        else{CHECK(r.outcome==x::Outcome::recovery_required&&(*policy)->state()==p::State::RECOVERY_REQUIRED);}
+        const auto calls=dev.calls;const auto again=x::execute(*plan,b,**policy,**writer,dev,oracle,vb,dev,oracle,clock,token);
+        CHECK(again.commands==0&&dev.calls==calls);
+        CHECK(std::equal(dev.bytes.begin()+0x11000,dev.bytes.end(),initial.begin()+0x11000));
+        return;
+    }
     if(expire){CHECK(r.outcome==x::Outcome::recovery_required&&dev.calls==0&&(*policy)->storage()==p::Storage::none);return;}
     if(deny||wrong_plan||flush){CHECK(r.outcome==x::Outcome::blocked&&dev.calls==0);return;}
     if((fault==Fault::none||fault==Fault::retry)&&!final_corrupt){
@@ -44,5 +55,11 @@ int main(){
     run(Fault::corrupt_journal,1);run(Fault::deny_receipt,1);run(Fault::none,0,true);
     run(Fault::none,0,false,true);run(Fault::none,0,false,false,true);run(Fault::none,0,false,false,false,true);
     run(Fault::none,0,false,false,false,false,false,true);
-    std::cout<<"P04_08_EXECUTOR_PASS fault_boundaries="<<faults<<" retry_cases=4 preflight_denials=3 final_deadline_denial=1\n";
+    unsigned read_denials=0;
+    for(auto fault:{ReadFault::ack_only,ReadFault::omit_last}){
+        for(unsigned at:{0u,1u,2u}){
+            run(Fault::none,0,false,false,false,false,false,false,fault,at);++read_denials;
+        }
+    }
+    std::cout<<"P04_08_EXECUTOR_PASS fault_boundaries="<<faults<<" retry_cases=4 preflight_denials=3 final_deadline_denial=1 read_false_ack_denials="<<read_denials<<"\n";
 }
