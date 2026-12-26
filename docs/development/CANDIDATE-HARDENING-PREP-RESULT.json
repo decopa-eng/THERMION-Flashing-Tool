@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
+  "reviewedHead": "317bde8249c6353d9da898a1b4c38151594035af",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -244,8 +244,8 @@
     }
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
-  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_REVALIDATED",
-  "nextAction": "Record final host results for the CI-only file fixture commit. No further repetitive work or production change without material evidence; actual mixed-attempt live CI, clean-client, brand, security and rights remain open.",
+  "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_AND_CI_FIXTURES",
+  "nextAction": "Stop unchanged hosted reruns and repetitive review. No known material in-scope defect after exact file-backed fixture and host revalidation. Resolve deferred clean-client, exact original logo, native security and rights conditions; investigate prior timeout only if new evidence or recurrence. Revalidate eventual admitted candidate.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -601,12 +601,12 @@
     "tools": 7,
     "limits": "Mixed attempt selection fixture verified, not a full mixed-attempt live rerun on the fixed commit. Original status timeout cause remains unresolved."
   },
-  "pendingReproFileFixture": {
+  "reproFileFixtureRevalidation": {
     "scope": "CI-only file-backed synthetic mixed-attempt verification",
     "previousCandidate": "9987a27a0cc444d8881382b7e31a597f4a839427",
     "positivePlanned": 1,
     "denialsPlanned": 9,
-    "exactRevalidationRequired": true,
+    "exactRevalidationRequired": false,
     "liveMixedAttempt": false,
     "testedCommit": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
     "comparison": {
@@ -668,6 +668,76 @@
         "hygieneAssertions": 47
       }
     },
-    "status": "FILE_FIXTURE_PASS_HOST_REVALIDATION_PENDING"
+    "status": "PASS_SCOPED_CI_FILE_FIXTURES_AND_HOST",
+    "workflows": [
+      {
+        "name": "Architecture and workflow consistency",
+        "run": 51906040351,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reproducible preview preparation",
+        "run": 51906040314,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Host foundation and recovery",
+        "run": 51906040337,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "hostRevalidation": {
+      "run": 51906040337,
+      "conclusion": "success",
+      "windows": {
+        "job": 160480263580,
+        "passed": 24
+      },
+      "linux": {
+        "job": 160480263595,
+        "passed": 22
+      },
+      "sanitizer": {
+        "job": 160480263382,
+        "passed": 22
+      },
+      "failed": 0,
+      "backupFalseAckDenialsPerEnvironment": 8,
+      "journalFalseAckDenialsPerEnvironment": 10,
+      "hygieneAssertions": 47,
+      "indexedBlobs": 278,
+      "normalPreview": {
+        "bytes": 258560,
+        "sha256": "c6db6d5509e7dc13356e46f226b0d7c0a1335f2a554fc3bccaffa176d647f38a",
+        "inventorySha256": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+        "smokePassed": true
+      }
+    },
+    "scopeReview": {
+      "changedFiles": [
+        "PROJECT-STATE.md",
+        "docs/development/CANDIDATE-HARDENING-PREP-RESULT.json",
+        "docs/development/CANDIDATE-HARDENING-PREP.md",
+        "tests/core/compare-repro.ps1"
+      ],
+      "productionSourceChanged": false,
+      "workflowYamlChanged": false,
+      "formalLedgerChanged": false,
+      "canonicalPreviewIdentityUnchanged": true,
+      "benchmarkAndPackagingEvidenceCommit": "9987a27a0cc444d8881382b7e31a597f4a839427",
+      "benchmarkAndPackagingRerun": false
+    },
+    "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
+  },
+  "latestScopedCiRefinement": {
+    "testedCommit": "91f90b9a1e6d9d373e4102a35e7dba8b8d9aae3f",
+    "workflowsPassed": 3,
+    "workflowsTotal": 3,
+    "reference": "reproFileFixtureRevalidation",
+    "productionSourceChanged": false,
+    "formalAdmission": false
   }
 }
