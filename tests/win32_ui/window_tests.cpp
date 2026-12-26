@@ -46,6 +46,13 @@ int main(){
     CHECK(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(h),DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2));
     CHECK(window->stats().paints>0&&window->stats().hardware_attempts==0);
     CHECK(window->stats().d2d_frames+window->stats().gdi_frames>0);
+    HIGHCONTRASTW hc{};hc.cbSize=sizeof(hc);
+    const bool high_contrast=SystemParametersInfoW(SPI_GETHIGHCONTRAST,static_cast<UINT>(sizeof(hc)),&hc,0)&&(hc.dwFlags&HCF_HIGHCONTRASTON)!=0;
+    CHECK(high_contrast?window->stats().brand_frames==0:window->stats().brand_frames>0);
+    // Explicit high contrast rendering is decoration-free regardless of OS preference.
+    {ui::Renderer contrast(true);const auto dc=GetDC(h);CHECK(dc);
+        contrast.draw(h,dc,window->dpi(),p::View{},true);CHECK(contrast.stats.gdi_frames==1&&contrast.stats.brand_frames==0);
+        ReleaseDC(h,dc);paint(h);}
     CHECK(window->drop_registered()&&!IsWindowEnabled(GetDlgItem(h,ui::browse_id)));
     CHECK(!IsWindowEnabled(GetDlgItem(h,ui::review_id))&&!IsWindowEnabled(GetDlgItem(h,ui::cancel_id)));
     CHECK((GetWindowLongPtrW(GetDlgItem(h,ui::status_id),GWL_STYLE)&ES_READONLY)!=0);
@@ -85,6 +92,8 @@ int main(){
     SendMessageW(h,WM_CLOSE,0,0);CHECK(!window->handle());
     auto automatic=ui::Window::create(requests,false);CHECK(automatic&&automatic->handle());ShowWindow(automatic->handle(),SW_SHOWNOACTIVATE);paint(automatic->handle());
     const auto a=automatic->stats();CHECK(a.d2d_frames+a.gdi_frames>0);
+    CHECK(high_contrast?a.brand_frames==0:a.brand_frames>0);
+    std::cout<<"BRAND_NATIVE_DRAW_PASS high_contrast="<<high_contrast<<" software_brand_frames="<<after.brand_frames<<" auto_brand_frames="<<a.brand_frames<<" explicit_high_contrast_denial=1\n";
     std::cout<<"P05_04_NATIVE_UI_PASS dpi_cases=3 accessible_names=3 close_denials=2 idle_redraw=0 injected_device_loss=1 software_frames="<<after.software_frames<<" fallback_frames="<<after.gdi_frames<<" hardware_attempts="<<a.hardware_attempts<<" auto_software_attempts="<<a.software_attempts<<" auto_hardware_frames="<<a.hardware_frames<<" auto_software_frames="<<a.software_frames<<" auto_gdi_frames="<<a.gdi_frames<<" native_device_calls=0\n";
     automatic.reset();window.reset();
     auto offline=ui::Window::create(requests,true,true);CHECK(offline&&offline->handle());

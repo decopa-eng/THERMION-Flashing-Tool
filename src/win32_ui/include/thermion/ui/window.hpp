@@ -22,7 +22,7 @@ public:
     virtual void request(Request)noexcept=0;
 };
 struct RenderStats {
-    unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{};
+    unsigned paints{},hardware_attempts{},software_attempts{},d2d_frames{},hardware_frames{},software_frames{},gdi_frames{},discards{},losses{},brand_frames{};
 };
 inline constexpr int mode_id=101,language_id=102,review_id=103,cancel_id=104,status_id=105,browse_id=107;
 class Window final {

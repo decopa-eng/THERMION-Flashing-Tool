@@ -11,8 +11,11 @@ const brandSha256='76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca728604993
 const iconPath='assets/branding/thermion-logo.ico';
 const iconSha='30fd131f057b26a618cbd87d7a8ebb18a85f01e6';
 const iconSha256='bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb';
+const pixelsPath='assets/branding/thermion-logo-128.bgra';
+const pixelsSha='1de4107dd92d78aebecde4a3372040d1a57a1029';
+const pixelsSha256='b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd';
 function brandAllowed(path,sha,bytes){
-  const expected=path===brandPath?[brandSha,58178,brandSha256]:path===iconPath?[iconSha,19633,iconSha256]:null;
+  const expected=path===brandPath?[brandSha,58178,brandSha256]:path===iconPath?[iconSha,19633,iconSha256]:path===pixelsPath?[pixelsSha,65536,pixelsSha256]:null;
   return expected!==null&&sha===expected[0]&&bytes.length===expected[1]&&createHash('sha256').update(bytes).digest('hex')===expected[2];
 }
 const {TextDecoder}=require('node:util');
@@ -69,7 +72,7 @@ function pathAllowed(path,mode,stage='0'){
   const parts=path.split('/');
   if(parts.some(p=>!p||p==='.'||p==='..'||/^(private|local|backups|dist|out|vendor|dumps|secrets|\.git)$/i.test(p)))return false;
   if(parts.some(p=>/[. ]$/.test(p)||/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p)))return false;
-  if(path===brandPath||path===iconPath)return mode==='100644';
+  if(path===brandPath||path===iconPath||path===pixelsPath)return mode==='100644';
   if(parts.length===1)return ['.gitignore','AGENTS.md','PROJECT-STATE.md','README.md','CMakeLists.txt'].includes(path);
   if(!['.github','docs','evidence','research-fixtures','src','tests','tools'].includes(parts[0]))return false;
   if(parts[0]==='.github')return /^\.github\/workflows\/[A-Za-z0-9_-]+\.yml$/.test(path);
@@ -106,6 +109,11 @@ function selfTest(){
   const no=(x)=>{assert.equal(x,false);n++};
   yes(pathAllowed(brandPath,'100644'));
   yes(pathAllowed(iconPath,'100644'));
+  yes(pathAllowed(pixelsPath,'100644'));
+  no(pathAllowed(pixelsPath,'100755'));
+  no(pathAllowed('assets/branding/other.bgra','100644'));
+  no(brandAllowed(pixelsPath,pixelsSha,Buffer.alloc(65536)));
+  no(brandAllowed(pixelsPath,iconSha,Buffer.alloc(65536)));
   no(pathAllowed(iconPath,'100755'));
   no(pathAllowed('assets/branding/other.ico','100644'));
   no(brandAllowed(iconPath,iconSha,Buffer.alloc(19633)));
@@ -155,7 +163,7 @@ for(const entry of entries){
   seen.add(folded);
   // Read indexed blobs rather than following a worktree path or symlink.
   const bytes=cp.execFileSync('git',['cat-file','blob',m[2]],{maxBuffer:1024*1024});
-  if(path===brandPath||path===iconPath){
+  if(path===brandPath||path===iconPath||path===pixelsPath){
     if(!brandAllowed(path,m[2],bytes))throw new Error('Unapproved brand asset identity');
   }else if(!textAllowed(bytes))throw new Error('Disallowed tracked blob at '+path);
   if(path.startsWith('.github/workflows/')){
@@ -163,6 +171,6 @@ for(const entry of entries){
     if(!workflowAllowed(path,m[2],bytes))throw new Error('Unreviewed workflow blob or action identity at '+path);
   }
 }
-if(!seen.has(brandPath)||!seen.has(iconPath))throw new Error('Missing approved original or derived brand asset');
+if(!seen.has(brandPath)||!seen.has(iconPath)||!seen.has(pixelsPath))throw new Error('Missing approved original or derived brand asset');
 if(!entries.length||!workflowSetAllowed(workflows))throw new Error('Missing, renamed or unreviewed workflow inventory');
 console.log('P06-05 hygiene screen: '+entries.length+' indexed blobs, '+workflows.size+' workflows, '+cases+' self-test assertions; PASS (reviewed workflow identities; bounded content screen)');

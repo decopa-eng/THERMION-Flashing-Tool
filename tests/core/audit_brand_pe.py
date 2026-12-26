@@ -12,6 +12,7 @@ import sys
 EXPECTED = "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb"
 SIZES = (16, 32, 48, 64)
 GROUP = 101
+PIXELS = "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd"
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -36,6 +37,8 @@ def read_icon(path):
 
 def verify(exe, source):
     entries = read_icon(source)
+    pixels = source.with_name("thermion-logo-128.bgra").read_bytes()
+    require(len(pixels)==65536 and hashlib.sha256(pixels).hexdigest()==PIXELS and all(v==255 for v in pixels[3::4]), "full logo identity/opacity")
     require(exe.is_file() and 0 < exe.stat().st_size <= 8*1024*1024, "PE input bounds")
     k = ctypes.WinDLL("kernel32", use_last_error=True)
     ptr = ctypes.c_void_p
@@ -75,9 +78,11 @@ def verify(exe, source):
             seen.add(key)
             ids.add(rid)
         require(seen == set(SIZES), "missing icon size")
+        require(resource(10,102,65536)==pixels, "full logo bytes differ")
     finally:
         require(free(h), "resource map release")
     print("BRAND_ICON_PE_PASS group=101 images=4 sha256="+EXPECTED)
+    print("BRAND_FULL_PE_PASS resource=102 width=128 height=128 bytes=65536 sha256="+PIXELS)
 if __name__ == "__main__":
     require(len(sys.argv)==2, "usage: audit_brand_pe.py preview.exe")
     verify(pathlib.Path(sys.argv[1]), pathlib.Path(__file__).resolve().parents[2]/"assets/branding/thermion-logo.ico")

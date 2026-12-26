@@ -16,7 +16,7 @@ ORDINALS = frozenset((("d2d1.dll", 1),))
 # Reviewed normal preview artifacts 17892970225 and 17892224285.
 # Case-normalized DLL, exact symbol; sort without deduplicating.
 # Prior verified inventory plus exactly USER32!LoadIconW for the fixed PE icon.
-INVENTORY_SHA256 = "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840"
+INVENTORY_SHA256 = "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304"
 FORBIDDEN = re.compile(
     r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
     r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"

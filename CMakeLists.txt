@@ -231,16 +231,21 @@ if(WIN32)
     message(FATAL_ERROR "Unexpected approved brand icon identity")
   endif()
   find_program(THERMION_RESOURCE_COMPILER NAMES rc.exe REQUIRED)
+  set(brand_pixels "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/thermion-logo-128.bgra")
+  file(SHA256 "${brand_pixels}" brand_pixels_digest)
+  if(NOT brand_pixels_digest STREQUAL "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd")
+    message(FATAL_ERROR "Unexpected approved full logo derivative identity")
+  endif()
   set(brand_dir "${CMAKE_CURRENT_BINARY_DIR}/brand-resource")
   file(MAKE_DIRECTORY "${brand_dir}")
-  file(WRITE "${brand_dir}/brand.rc" "LANGUAGE 0, 0\n101 ICON \"${brand_icon}\"\n")
+  file(WRITE "${brand_dir}/brand.rc" "LANGUAGE 0, 0\n101 ICON \"${brand_icon}\"\n102 RCDATA \"${brand_pixels}\"\n")
   add_custom_command(OUTPUT "${brand_dir}/brand.res"
     COMMAND "${THERMION_RESOURCE_COMPILER}" /nologo /fo "${brand_dir}/brand.res" "${brand_dir}/brand.rc"
-    DEPENDS "${brand_dir}/brand.rc" "${brand_icon}"
+    DEPENDS "${brand_dir}/brand.rc" "${brand_icon}" "${brand_pixels}"
     VERBATIM)
   set_source_files_properties("${brand_dir}/brand.res" PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   target_sources(thermion_preview PRIVATE "${brand_dir}/brand.res")
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${brand_icon}")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${brand_icon}" "${brand_pixels}")
   if(THERMION_SYNTHETIC_RESOURCE_TEST)
     # Compile generated, deterministic non-firmware resource with admitted SDK.
     # No caller-provided payload path and no post-link mutation.
@@ -497,7 +502,7 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME localized_presentation_contract COMMAND presentation_tests)
   if(WIN32)
-    add_executable(win32_ui_tests tests/win32_ui/window_tests.cpp)
+    add_executable(win32_ui_tests tests/win32_ui/window_tests.cpp "${brand_dir}/brand.res")
     target_include_directories(win32_ui_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/win32_ui")
     target_link_libraries(win32_ui_tests PRIVATE thermion_win32_ui oleacc oleaut32 ole32)
     target_compile_definitions(win32_ui_tests PRIVATE UNICODE _UNICODE WINVER=0x0A00 _WIN32_WINNT=0x0A00)

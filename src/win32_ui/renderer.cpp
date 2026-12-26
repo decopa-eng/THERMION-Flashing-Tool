@@ -4,6 +4,16 @@ namespace thermion::ui {
 namespace {
 // Brand samples from the approved original WebP; safety map colors stay unchanged.
 constexpr UINT32 background=0x070d14,foreground=0xebeaef,brand_accent=0x00ecf5,unknown=0x626a74,planned=0xe5a94d,retained=0x527f88;
+// Fixed opaque 128x128 BGRA, link-time resource, never an external input.
+constexpr UINT logo_size=128,logo_pitch=logo_size*4,logo_bytes=logo_pitch*logo_size;
+const void* logo_pixels()noexcept{
+    const auto module=GetModuleHandleW(nullptr);
+    if(!module)return nullptr;
+    const auto resource=FindResourceW(module,MAKEINTRESOURCEW(102),RT_RCDATA);
+    if(!resource||SizeofResource(module,resource)!=logo_bytes)return nullptr;
+    const auto block=LoadResource(module,resource);
+    return block?LockResource(block):nullptr;
+}
 UINT32 color(p::d::Mark m)noexcept{
     return m==p::d::Mark::planned_write?planned:m==p::d::Mark::expected_retained?retained:unknown;
 }
@@ -18,7 +28,7 @@ std::wstring_view phase(const p::View& v)noexcept{
 }
 void Renderer::discard()noexcept{
     if(target_)++stats.discards;
-    brush_.Reset();target_.Reset();hardware_target_=false;
+    logo_.Reset();brush_.Reset();target_.Reset();hardware_target_=false;
 }
 bool Renderer::result(HRESULT hr)noexcept{
     if(SUCCEEDED(hr))return true;
@@ -44,6 +54,10 @@ bool Renderer::resources(HWND hwnd,UINT dpi)noexcept{
     if(FAILED(hr)){++stats.software_attempts;hr=create(D2D1_RENDER_TARGET_TYPE_SOFTWARE);hardware_target_=false;}
     if(FAILED(hr)||!target_){discard();return false;}
     if(FAILED(target_->CreateSolidColorBrush(D2D1::ColorF(foreground),brush_.ReleaseAndGetAddressOf()))){discard();return false;}
+    if(const auto pixels=logo_pixels()){
+        const auto properties=D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE),96.0f,96.0f);
+        if(FAILED(target_->CreateBitmap(D2D1::SizeU(logo_size,logo_size),pixels,logo_pitch,properties,logo_.GetAddressOf())))logo_.Reset();
+    }
     return true;
 }
 void Renderer::resize(UINT width,UINT height,UINT dpi)noexcept{
@@ -52,11 +66,23 @@ void Renderer::resize(UINT width,UINT height,UINT dpi)noexcept{
     target_->SetDpi(static_cast<float>(dpi),static_cast<float>(dpi));
     (void)result(target_->Resize(D2D1::SizeU(width,height)));
 }
-void Renderer::gdi(HDC dc,const RECT& bounds,UINT dpi,const p::View& v)noexcept{
+void Renderer::gdi(HDC dc,const RECT& bounds,UINT dpi,const p::View& v,bool high_contrast)noexcept{
     ++stats.gdi_frames;
     FillRect(dc,&bounds,GetSysColorBrush(COLOR_WINDOW));
     const auto previous=SetTextColor(dc,GetSysColor(COLOR_WINDOWTEXT));const auto old=SetBkMode(dc,TRANSPARENT);
-    RECT text{scale(20,dpi),scale(18,dpi),bounds.right-scale(188,dpi),scale(54,dpi)};
+    int left=20;
+    if(!high_contrast&&bounds.right>=scale(520,dpi)){
+        if(const auto pixels=logo_pixels()){
+            BITMAPINFO info{};info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+            info.bmiHeader.biWidth=static_cast<LONG>(logo_size);
+            info.bmiHeader.biHeight=-static_cast<LONG>(logo_size);
+            info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;info.bmiHeader.biCompression=BI_RGB;
+            const auto n=StretchDIBits(dc,scale(16,dpi),scale(16,dpi),scale(128,dpi),scale(128,dpi),
+                0,0,static_cast<int>(logo_size),static_cast<int>(logo_size),pixels,&info,DIB_RGB_COLORS,SRCCOPY);
+            if(n>0){left=160;++stats.brand_frames;}
+        }
+    }
+    RECT text{scale(left,dpi),scale(18,dpi),bounds.right-scale(188,dpi),scale(54,dpi)};
     const auto title=heading(v);DrawTextW(dc,title.data(),static_cast<int>(title.size()),&text,DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS);
     text.top=scale(62,dpi);text.bottom=scale(152,dpi);const auto state=phase(v);
     DrawTextW(dc,state.data(),static_cast<int>(state.size()),&text,DT_WORDBREAK|DT_NOPREFIX);
@@ -73,15 +99,18 @@ void Renderer::gdi(HDC dc,const RECT& bounds,UINT dpi,const p::View& v)noexcept{
 }
 void Renderer::draw(HWND hwnd,HDC dc,UINT dpi,const p::View& v,bool high_contrast)noexcept{
     ++stats.paints;RECT bounds{};if(!GetClientRect(hwnd,&bounds)||bounds.right<=0||bounds.bottom<=0)return;
-    if(high_contrast||!resources(hwnd,dpi)){gdi(dc,bounds,dpi,v);return;}
+    if(high_contrast||!resources(hwnd,dpi)){gdi(dc,bounds,dpi,v,high_contrast);return;}
     const auto width=target_->GetSize().width;
     target_->BeginDraw();target_->Clear(D2D1::ColorF(background));
     brush_->SetColor(D2D1::ColorF(foreground));
+    const bool branded=logo_&&width>=520.0f;
+    if(branded)target_->DrawBitmap(logo_.Get(),D2D1::RectF(16,16,144,144),1.0f,D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+    const float left=branded?160.0f:20.0f;
     const auto title=heading(v),state=phase(v);
     brush_->SetColor(D2D1::ColorF(brand_accent));
-    target_->DrawText(title.data(),static_cast<UINT32>(title.size()),format_.Get(),D2D1::RectF(20,18,width-188,56),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    target_->DrawText(title.data(),static_cast<UINT32>(title.size()),format_.Get(),D2D1::RectF(left,18,width-188,56),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
     brush_->SetColor(D2D1::ColorF(foreground));
-    target_->DrawText(state.data(),static_cast<UINT32>(state.size()),format_.Get(),D2D1::RectF(20,62,width-188,152),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    target_->DrawText(state.data(),static_cast<UINT32>(state.size()),format_.Get(),D2D1::RectF(left,62,width-188,152),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
     const float start=width-178.0f;
     for(std::size_t i=0;i<v.map.marks.size();++i){
         const float x=start+static_cast<float>(i%32)*4.0f,y=18.0f+static_cast<float>(i/32)*4.0f;
@@ -90,7 +119,7 @@ void Renderer::draw(HWND hwnd,HDC dc,UINT dpi,const p::View& v,bool high_contras
         else if(v.map.marks[i]==p::d::Mark::unknown)target_->FillRectangle(D2D1::RectF(x,y,x+1,y+1),brush_.Get());
         else target_->FillRectangle(D2D1::RectF(x,y,x+3,y+3),brush_.Get());
     }
-    if(result(target_->EndDraw())){++stats.d2d_frames;if(hardware_target_)++stats.hardware_frames;else ++stats.software_frames;}
-    else gdi(dc,bounds,dpi,v);
+    if(result(target_->EndDraw())){if(branded)++stats.brand_frames;++stats.d2d_frames;if(hardware_target_)++stats.hardware_frames;else ++stats.software_frames;}
+    else gdi(dc,bounds,dpi,v,high_contrast);
 }
 }

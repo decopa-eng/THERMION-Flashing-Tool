@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Complete exact branded candidate CI (four icon group members, reviewed import delta, resource budgets and reproducibility); visual and clean-client gates remain separate. Continue F021 header/generated/runtime rights evidence; no stub enablement without admission.",
+  "nextAction": "Confirm full-logo PE, render, high-contrast and import evidence on exact candidate. Prior icon host/repro passed; prior benchmark/package receipts pending. No formal visual/clean-client/physical acceptance.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -2103,7 +2103,23 @@
         "conclusion": null
       }
     ],
-    "repositoryTreeIdentityVerified": true
+    "repositoryTreeIdentityVerified": true,
+    "hostEvidence": {
+      "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
+      "regressionPassed": 68,
+      "iconPe": "PASS 4/4 exact images",
+      "importInventory": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+      "windowsJob": 160501260167,
+      "linuxJob": 160501260506,
+      "sanitizerJob": 160501260523,
+      "canonicalRepro": {
+        "run": 51912648528,
+        "compareJob": 160501573646,
+        "bytes": 278528,
+        "sha256": "61df350ecaa55c198b7f88ca052cd08cd20e463a91f60a0ef4867bef3731db1d",
+        "inputs": 65
+      }
+    }
   },
   "crashEnvelopeSha256Revalidation": {
     "scope": "Explicit v5.3.5 C3 ELF SHA-256 flash envelope. Additive M15 result, M11 bounded sample digest facade uses existing M02 provider. No new dependency edge, full fingerprint API unchanged.",
@@ -2214,5 +2230,23 @@
       "budgetsPassed": 3
     },
     "receiptReview": "Actual CI log markers; no fresh local artifact archive verification claimed"
+  },
+  "pendingFullBrandIntegration": {
+    "path": "assets/branding/thermion-logo-128.bgra",
+    "bytes": 65536,
+    "sha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
+    "gitBlob": "1de4107dd92d78aebecde4a3372040d1a57a1029",
+    "transform": "Pillow 12.3.0 whole original 1254x1254 RGBA conversion and Lanczos 128x128 resize, top-down opaque BGRA; no crop, retouch or runtime decoder",
+    "resource": 102,
+    "native": "Cached D2D bitmap per target, GDI StretchDIBits fallback, high contrast suppresses decorative artwork. Logo at 16..144 DIP, text at 160 DIP; map and controls unchanged.",
+    "importPrediction": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+    "addedImports": [
+      "kernel32.dll FindResourceW",
+      "kernel32.dll SizeofResource",
+      "kernel32.dll LoadResource",
+      "kernel32.dll LockResource",
+      "gdi32.dll StretchDIBits"
+    ],
+    "formalAdmission": false
   }
 }

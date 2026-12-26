@@ -23,7 +23,7 @@ foreach($name in @('cl.exe','link.exe','cmake.exe','ninja.exe','lib.exe','rc.exe
 foreach($name in @('CL','_CL_','LINK','_LINK_','CXXFLAGS','LDFLAGS','CMAKE_TOOLCHAIN_FILE')){
     if([Environment]::GetEnvironmentVariable($name)){throw "Unexpected environment flag: $name"}
 }
-$paths=@(git ls-files -- CMakeLists.txt src assets/branding/thermion-logo.webp assets/branding/thermion-logo.ico docs/ARCHITECTURE.json tools/check_foundation.cjs)
+$paths=@(git ls-files -- CMakeLists.txt src assets/branding/thermion-logo.webp assets/branding/thermion-logo.ico assets/branding/thermion-logo-128.bgra docs/ARCHITECTURE.json tools/check_foundation.cjs)
 if($LASTEXITCODE -ne 0 -or $paths.Count -lt 2){throw 'Source inventory missing'}
 $inputs=@()
 foreach($path in $paths){

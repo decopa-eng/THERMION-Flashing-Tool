@@ -11,9 +11,10 @@ class Renderer final {
     Microsoft::WRL::ComPtr<IDWriteTextFormat> format_;
     Microsoft::WRL::ComPtr<ID2D1HwndRenderTarget> target_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> brush_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> logo_;
     bool software_only_{},hardware_target_{},prefer_software_{};
     bool resources(HWND,UINT)noexcept;
-    void gdi(HDC,const RECT&,UINT,const p::View&)noexcept;
+    void gdi(HDC,const RECT&,UINT,const p::View&,bool high_contrast)noexcept;
 public:
     explicit Renderer(bool software)noexcept:software_only_(software){}
     RenderStats stats{};
