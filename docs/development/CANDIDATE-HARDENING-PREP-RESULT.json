@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Validate package worker retired-close correction, actual native dialog fixture, exact candidate builds and packaging identity if changed. Preserve formal taskNext P06-01 and external gates.",
+  "nextAction": "Revalidate new exact binary pins with complete synthetic packaging and verify actual current artifacts; no production change in repin. External gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -7069,5 +7069,82 @@
     "marker": "M19_OLE_REENTRANCY_PASS query_denial=1 release_denial=1 owned_positive=1 malformed_release=1 release_callbacks=3 no_authority=1",
     "limits": "Synthetic IDataObject actual COM release callback on hosted Windows, not external shell, clean client, full source security or hardware acceptance.",
     "formalAdmission": false
+  },
+  "packageRetiredCloseSourceRevalidation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "14e9dabb9201b7a66899913f07f6396eaa27cdb3",
+    "designRun": 51986005116,
+    "hostRun": 51986005140,
+    "hostJobs": {
+      "windows": 160733118445,
+      "linux": 160733118068,
+      "sanitizer": 160733118366
+    },
+    "ctest": {
+      "windows": "25/25",
+      "linux": "22/22",
+      "sanitizer": "22/22"
+    },
+    "actualPackageWorkerMarker": "M20_PACKAGE_WORKER_PASS native_dialog=3 catalog_denial=1 stale_denial=1 retired_close=1 current_close=1 immutable=1 no_authority=1",
+    "diagnosticWorkerPassed": true,
+    "oleReentrancyPassed": true,
+    "reproRun": 51986005102,
+    "compareJob": 160733562228,
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "e14c71e3bd9aaa0853361716bb1cd2c6c307358e7b3146897e2c171f276f2d9f",
+      "builds": 2,
+      "inputs": 66,
+      "tools": 7,
+      "denials": 12
+    },
+    "benchmark": {
+      "run": 51986005096,
+      "job": 160733117579,
+      "negativeCases": 14,
+      "maxIdlePrivateBytes": 18567168,
+      "maxIdleCpuOneCorePercent": 0,
+      "maxObservedLifetimePrivateCommitBytes": 21704704,
+      "maxStartupMs": 153.902,
+      "maxLargeSubmitToResultMs": 125.028
+    },
+    "initialPackaging": {
+      "run": 51986005122,
+      "job": 160733117573,
+      "conclusion": "failure",
+      "failure": "exact previously tested canonical preview required",
+      "linkedBytes": 1737216,
+      "linkedSha256": "c76aede91dfe79097b9f3a25c107c83b61bc15eb3aa9cbc10cc87afe872b4151",
+      "linkedStaticAudits": 2,
+      "directDlls": 8,
+      "namedImports": 149,
+      "inventorySha256": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "readbackAndLinkedProcessExecution": "not reached"
+    },
+    "artifactsMetadataOnly": [
+      {
+        "id": 17926513513,
+        "bytes": 3186,
+        "sha256": "c3042fb7b06aee41ef5969c643770da231c88462a8887072176744ad098ddf62"
+      },
+      {
+        "id": 17926358510,
+        "bytes": 4711,
+        "sha256": "887953dab76bb5a0628e4ae4d79c3e34e48aee54560f8dc2b5ed43dc899c19a8"
+      },
+      {
+        "id": 17925968930,
+        "bytes": 4710,
+        "sha256": "dfce49026a9559bb2f402cfb0cbbfa84fc0e79f5eae54341311d1ffb426ae1da"
+      },
+      {
+        "id": 17927251212,
+        "bytes": 304427,
+        "sha256": "b13663c4d9ffa5fd6f2095e9f3b4d4ddaadfe3deaede54c23795aed45e7c15e2"
+      }
+    ],
+    "limits": "Exact hosted source candidate results and artifact metadata. No local ZIP/member checks in this record. New linked identities static audited only; require fresh full resource readback, linked smoke and benchmark. No actual native disk cancellation latency, independent security scan, clean client, device, vendor data or release acceptance.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
   }
 }
