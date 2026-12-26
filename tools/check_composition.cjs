@@ -30,4 +30,9 @@ for(const [from,to] of [
 console.log("M20_SHUTDOWN_SHAPE_PASS negative=5 (structural only)");
 for(const x of ["thermion_preview WIN32","MultiThreaded","/guard:cf","/DYNAMICBASE","/NXCOMPAT","/HIGHENTROPYVA"])if(!cm.includes(x))throw Error("portable build "+x);
 if(!m.includes('level="asInvoker"')||!m.includes('PerMonitorV2'))throw Error("manifest");
+const fixture=read("tests/composition/worker_tests.cpp");
+if(!fixture.includes('#include "../../src/composition/main.cpp"')||
+   !cm.includes("add_executable(composition_worker_tests tests/composition/worker_tests.cpp")||
+   cm.indexOf("add_executable(composition_worker_tests")<cm.indexOf("if(BUILD_TESTING)")||
+   c.includes("worker_tests")||c.includes("BUILD_TESTING"))throw Error("M20 isolated fixture boundary");
 console.log("M20_OFFLINE_COMPOSITION_BOUNDARY_PASS no device authority, no CLI/updater, event wait");

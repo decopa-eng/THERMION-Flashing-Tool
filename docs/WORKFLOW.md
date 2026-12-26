@@ -1,5 +1,5 @@
-# Binding development workflow v1.2
-2026-12-25 | Architecture Rev 1.2 / schema 2 | Owner directive: follow reviewed plan; standard free GitHub-hosted runners permitted.
+# Binding development workflow v1.3
+2026-12-25 | Architecture Rev 1.3 / schema 2 | Owner directive: follow reviewed plan; standard free GitHub-hosted runners permitted.
 
 [Machine-readable task graph](WORKFLOW.json) and [live progress ledger](PROGRESS.json) control task routing. [Architecture](ARCHITECTURE.md), [recovery contract](RECOVERY-CONTRACT.md) and [verification](VERIFICATION.md) remain controlling safety/design contracts. Architecture snapshot is frozen; progress lives separately. No scope change: 69 selected features, F025/F066/F072 excluded. No production implementation or physical operation in this planning turn.
 
@@ -109,3 +109,6 @@ Update architecture pin to 98109fdc12e3259d72f25307b070cf3652709ba5 (blob 3baf4f
 
 ## Deferred client qualification — preparation-only supplement (2026-12-26)
 The owner requests leaving the local runner and clean Windows 11 client test open while other software work progresses. This supplement authorizes P06-02 through P06-05 **preparation only**, following their internal dependency order, using free hosted runners and synthetic data; it does not admit or close dependent tasks. P06-04 preparation is packaging tooling and synthetic validation only, not a private factory package or brand acceptance. Existing Rev 1.2 machine graph, stage barriers, ledger, evidence routes, and physical/release gates remain unchanged. Record provisional results separately with exact commit, profile, digest and limitations, and repeat affected tests against the admitted candidate when dependencies are met. P06-01 client exit remains open; P05-06 original binary transfer and visual verification remain necessary. See AGENTS.md for scope. No VM, local runner, physical operation or paid resource is required for preparation; no personal-host runner is being configured. This is a sequencing clarification, not a new acceptance criterion or a release authorization.
+
+## Rev 1.3 — actual offline composition fixture (2026-12-26)
+Pin architecture df3d2431f212fdf3ce62e72dbbe7621858fba5b0 (blob 9a49e90034ef9c70c6378a23756626cfc2d29352), add the explicit T02 → M20 test-only edge, migrate only ledger planRevision. No task, dependency, acceptance route, external evidence, receipt or release status change. The test-only Windows fixture compiles the exact private M20 translation unit; no production test hook or physical authority. Existing receipts remain historical and scoped. Same-agent review.

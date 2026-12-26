@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision": "1.2",
+  "revision": "1.3",
   "architecture": {
-    "revision": "1.2",
+    "revision": "1.3",
     "schema": 2,
-    "commit": "98109fdc12e3259d72f25307b070cf3652709ba5",
-    "blob": "3baf4f441ff795249311267f93812a18df559bb5"
+    "commit": "df3d2431f212fdf3ce62e72dbbe7621858fba5b0",
+    "blob": "9a49e90034ef9c70c6378a23756626cfc2d29352"
   },
   "scope": {
     "approved": 69,
