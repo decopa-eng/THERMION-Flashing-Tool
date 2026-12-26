@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate new exact binary pins with complete synthetic packaging and verify actual current artifacts; no production change in repin. External gates remain open.",
+  "nextAction": "Retired-close exact candidate preparation evidence closed; do not repeat unchanged CI. Remaining materially useful work: linked static archive/member inventory and notices under R02, scoped security review; external clean client, rights, owner visual and physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -7226,6 +7226,83 @@
       "ownerVisualAccepted": false
     },
     "limits": "Same-agent local archive and record verification; canonical executable not present in A/B receipt archives, only host-profile executable bytes verified. PNG hashes/dimensions match previous captures; no new visual pixel review or owner acceptance. Repin packaging not yet complete; no local linked PE mapping, clean client, disk latency, full security/rights or device admission.",
+    "formalAdmission": false,
+    "formalTaskNext": "P06-01"
+  },
+  "packageRetiredClosePackagingClosure": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "sourceCommit": "14e9dabb9201b7a66899913f07f6396eaa27cdb3",
+    "repinCommit": "dd7991e14388d01c8ac05bfa6e3f386664c40353",
+    "designRuns": [
+      51986965809,
+      51987238200
+    ],
+    "packagingRun": 51986965857,
+    "packagingJob": 160736144414,
+    "conclusion": "success",
+    "historicalFailedRun": 51986005122,
+    "canonical": {
+      "bytes": 365056,
+      "sha256": "e14c71e3bd9aaa0853361716bb1cd2c6c307358e7b3146897e2c171f276f2d9f"
+    },
+    "linked": {
+      "bytes": 1737216,
+      "sha256": "c76aede91dfe79097b9f3a25c107c83b61bc15eb3aa9cbc10cc87afe872b4151",
+      "builds": 2,
+      "negativePackagingCases": 24,
+      "negativeMeasurementCases": 14,
+      "roles": 5,
+      "payloadBytes": 1371568,
+      "resourceBytes": 1371804,
+      "resourceSha256": "9b751ef51e9ef8f9c5d26ecbda17f54a29c52ed3721f1afc5afc72ab36fd6416"
+    },
+    "artifact": {
+      "id": 17927421212,
+      "bytes": 4495,
+      "sha256": "ee37beff4773203988d7fd687373b8beefb6e590c9782d4c592a2bf93d3627ed"
+    },
+    "localVerification": {
+      "zipSha256Crc": true,
+      "exactFiveMembers": true,
+      "syntheticResourceRegenerated": true,
+      "trials": 3,
+      "windows": 6,
+      "samples": 126,
+      "reviewTimings": 12,
+      "counterBoundsAndRatiosVerified": true,
+      "allBudgetFlagsRecomputed": true,
+      "nonAdmissionFlagsFalse": true,
+      "maxIdlePrivateBytes": 18264064,
+      "maxIdleCpuOneCorePercent": 0,
+      "maxObservedLifetimePrivateCommitBytes": 21516288,
+      "maxStartupMs": 167.805,
+      "maxLargeSubmitToResultMs": 122.693
+    },
+    "hostPeCrosscheck": {
+      "artifact": 17927251212,
+      "bytes": 364544,
+      "sha256": "e85a16da026e6b5bd59ecb5fd540479e63cd4614d0ca08b594bea21bd13069cf",
+      "method": "GNU objdump -p and -h on actual extracted host executable, without execution",
+      "format": "PE32+ x86-64 Windows GUI",
+      "dllCharacteristics": "0xc160",
+      "directDlls": [
+        "USER32.dll",
+        "ntdll.dll",
+        "d2d1.dll",
+        "DWrite.dll",
+        "GDI32.dll",
+        "ole32.dll",
+        "COMDLG32.dll",
+        "KERNEL32.dll"
+      ],
+      "sections": 7,
+      "noWritableCodeSectionObserved": true,
+      "relocationsPresent": true,
+      "loadConfigPresent": true,
+      "securityDirectoryEmpty": true,
+      "tlsDirectoryEmpty": true
+    },
+    "limits": "Same-agent local verification; actual canonical and linked EXE bytes not in the packaging receipts. Linked resource readback and native process execution observed in hosted logs. Host PE static check not a runtime test, full source security audit or entitlement/rights determination. No actual clean Windows client, disk cancellation latency or physical/release admission.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
   }
