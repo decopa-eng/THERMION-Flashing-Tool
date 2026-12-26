@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Finish corrected full-brand resource performance and synthetic packaging CI; review actual GCC/Newlib/miniz/generated notices from exact dependency inventory. Owner visual and external qualification remain open. No stub admission.",
+  "nextAction": "Complete remaining exact header/notice provenance in bounded batches; owner visual review, clean client, physical and comprehensive security gates remain open. No repeated unchanged brand CI or stub admission.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,11 +418,10 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "2fe4581ce97fbc1ba633f494768ad4d673c16146",
+    "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
     "workflowsPassed": 5,
     "workflowsTotal": 5,
-    "reference": "crashEnvelopeSha256Revalidation",
-    "productionSourceDelta": "M15 explicit SHA256 profile + M11 bounded borrowed digest facade; no new module edges",
+    "reference": "fullBrandAndPackagingRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -2031,129 +2030,6 @@
     "compilerRuntimeArchiveMentionsAbsent": true,
     "limits": "Independently reproduced JSON bytes from pinned upstream source in separate hosted job, not independent reviewer or attestation for original published ELF. Map mentions include discarded/LTO inputs; not complete final-object inventory. Header/generated/ROM/runtime/redistribution terms and physical capability still require qualification. No target payload or ELF committed, uploaded or executed."
   },
-  "pendingBrandNativeIntegration": {
-    "sourceWebp": "assets/branding/thermion-logo.webp",
-    "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
-    "derivativePath": "assets/branding/thermion-logo.ico",
-    "derivativeBytes": 19633,
-    "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
-    "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
-    "transform": {
-      "tool": "Pillow 12.3.0",
-      "cropBox": [
-        254,
-        96,
-        1000,
-        842
-      ],
-      "sourceMode": "RGB",
-      "resampling": "LANCZOS",
-      "sizes": [
-        16,
-        32,
-        48,
-        64
-      ],
-      "format": "ICO with four RGBA PNG images; original untouched"
-    },
-    "native": {
-      "groupId": 101,
-      "language": 0,
-      "windowClass": "LoadIconW shared handle",
-      "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
-      "runtimeDecoder": false
-    },
-    "importChange": {
-      "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
-      "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
-      "added": "user32.dll LoadIconW",
-      "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
-    },
-    "formalAdmission": false,
-    "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
-    "observedRuns": [
-      {
-        "id": 51912648630,
-        "name": "Host foundation and recovery",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 51912648400,
-        "name": "Preview resource benchmark preparation",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 51912648258,
-        "name": "Synthetic local packaging preparation",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 51912648254,
-        "name": "Architecture and workflow consistency",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 51912648528,
-        "name": "Reproducible preview preparation",
-        "status": "in_progress",
-        "conclusion": null
-      }
-    ],
-    "repositoryTreeIdentityVerified": true,
-    "hostEvidence": {
-      "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
-      "regressionPassed": 68,
-      "iconPe": "PASS 4/4 exact images",
-      "importInventory": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
-      "windowsJob": 160501260167,
-      "linuxJob": 160501260506,
-      "sanitizerJob": 160501260523,
-      "canonicalRepro": {
-        "run": 51912648528,
-        "compareJob": 160501573646,
-        "bytes": 278528,
-        "sha256": "61df350ecaa55c198b7f88ca052cd08cd20e463a91f60a0ef4867bef3731db1d",
-        "inputs": 65
-      }
-    },
-    "priorObservedRuns": [
-      {
-        "id": 51912648630,
-        "conclusion": "success"
-      },
-      {
-        "id": 51912648254,
-        "conclusion": "success"
-      },
-      {
-        "id": 51912648528,
-        "conclusion": "success"
-      },
-      {
-        "id": 51912648400,
-        "conclusion": "success"
-      },
-      {
-        "id": 51912648258,
-        "conclusion": "failure"
-      }
-    ],
-    "performance": {
-      "run": 51912648400,
-      "job": 160501259746,
-      "samples": 126,
-      "maxIdlePrivateBytes": 18497536,
-      "peakPrivateBytes": 21319680,
-      "startupMaxMs": 179.951,
-      "largeReviewMaxMs": 127.088,
-      "idleCpuMax": 0,
-      "budgetsPassed": 3
-    }
-  },
   "crashEnvelopeSha256Revalidation": {
     "scope": "Explicit v5.3.5 C3 ELF SHA-256 flash envelope. Additive M15 result, M11 bounded sample digest facade uses existing M02 provider. No new dependency edge, full fingerprint API unchanged.",
     "profile": "version 0x00050103, same six-word LE header/zero unused fields and 32-byte cache padding, 32 raw SHA-256 bytes covering declared image excluding trailer",
@@ -2263,120 +2139,6 @@
       "budgetsPassed": 3
     },
     "receiptReview": "Actual CI log markers; no fresh local artifact archive verification claimed"
-  },
-  "pendingFullBrandIntegration": {
-    "path": "assets/branding/thermion-logo-128.bgra",
-    "bytes": 65536,
-    "sha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
-    "gitBlob": "1de4107dd92d78aebecde4a3372040d1a57a1029",
-    "transform": "Pillow 12.3.0 whole original 1254x1254 RGBA conversion and Lanczos 128x128 resize, top-down opaque BGRA; no crop, retouch or runtime decoder",
-    "resource": 102,
-    "native": "Cached D2D bitmap per target, GDI StretchDIBits fallback, high contrast suppresses decorative artwork. Logo at 16..144 DIP, text at 160 DIP; map and controls unchanged.",
-    "importPrediction": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
-    "addedImports": [
-      "kernel32.dll FindResourceW",
-      "kernel32.dll SizeofResource",
-      "kernel32.dll LoadResource",
-      "kernel32.dll LockResource",
-      "gdi32.dll StretchDIBits"
-    ],
-    "formalAdmission": false,
-    "canonicalBuilders": {
-      "testedCommit": "71938af776576edc2251c101da5a22fb8874e827",
-      "run": 51913183496,
-      "jobs": [
-        160502954924,
-        160502955677
-      ],
-      "bytes": 344576,
-      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
-      "inputs": 66,
-      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
-      "eachPortableHostPassed": true,
-      "compareStatus": "success"
-    },
-    "hostEvidence": {
-      "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
-      "jobs": [
-        160503690558,
-        160503690194,
-        160503690450
-      ],
-      "passed": [
-        24,
-        22,
-        22
-      ],
-      "brandDraw": {
-        "software": 5,
-        "auto": 1,
-        "highContrastSuppression": 1
-      },
-      "iconImages": 4,
-      "fullResourceBytes": 65536,
-      "fullResourceSha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
-      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
-      "normalPeSha256": "72c7b5e88b733a75bd8a74a483fca33630d2b26c5d37038e4cc6b5532e01858a",
-      "canonical": {
-        "run": 51913412271,
-        "compareJob": 160504047038,
-        "bytes": 344576,
-        "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
-        "inputs": 66
-      }
-    }
-  },
-  "pendingBrandPackagingPinCorrection": {
-    "priorFailure": {
-      "commit": "885779ce3b0aec5654184097dd3046af52b8ba41",
-      "run": 51912648258,
-      "job": 160501258975,
-      "reason": "old exact pre-brand canonical size/hash rejected new branded baseline at regular_bytes input size"
-    },
-    "newBase": {
-      "testedCommit": "71938af776576edc2251c101da5a22fb8874e827",
-      "bytes": 344576,
-      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
-      "run": 51913183496,
-      "builders": [
-        160502954924,
-        160502955677
-      ]
-    },
-    "preserved": "No caller-controlled pin, no broadening size cap, existing modified-base/resource denials remain. Require exact brand-resource audit in canonical and both synthetic images.",
-    "status": "PENDING_FRESH_CI",
-    "observedRuns": [
-      {
-        "id": 51913412225,
-        "name": "Architecture and workflow consistency",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 51913412199,
-        "name": "Synthetic local packaging preparation",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 51913412271,
-        "name": "Reproducible preview preparation",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 51913412279,
-        "name": "Host foundation and recovery",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 51913412195,
-        "name": "Preview resource benchmark preparation",
-        "status": "completed",
-        "conclusion": "success"
-      }
-    ]
   },
   "stubDependencyNoticeValidation": {
     "scope": "Actual Ninja compiler dependency records and generated linker scripts of exact reference-only build; no new product dependency",
@@ -3840,5 +3602,347 @@
       "generatedLinkerWithoutSpdx": 1
     },
     "remaining": "Actual header and generated-file terms; GCC runtime exception and Newlib applicable notices; full LTO/ROM/runtime and redistribution review, no hardware admission"
+  },
+  "fullBrandAndPackagingRevalidation": {
+    "path": "assets/branding/thermion-logo-128.bgra",
+    "bytes": 65536,
+    "sha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
+    "gitBlob": "1de4107dd92d78aebecde4a3372040d1a57a1029",
+    "transform": "Pillow 12.3.0 whole original 1254x1254 RGBA conversion and Lanczos 128x128 resize, top-down opaque BGRA; no crop, retouch or runtime decoder",
+    "resource": 102,
+    "native": "Cached D2D bitmap per target, GDI StretchDIBits fallback, high contrast suppresses decorative artwork. Logo at 16..144 DIP, text at 160 DIP; map and controls unchanged.",
+    "importPrediction": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+    "addedImports": [
+      "kernel32.dll FindResourceW",
+      "kernel32.dll SizeofResource",
+      "kernel32.dll LoadResource",
+      "kernel32.dll LockResource",
+      "gdi32.dll StretchDIBits"
+    ],
+    "formalAdmission": false,
+    "canonicalBuilders": {
+      "testedCommit": "71938af776576edc2251c101da5a22fb8874e827",
+      "run": 51913183496,
+      "jobs": [
+        160502954924,
+        160502955677
+      ],
+      "bytes": 344576,
+      "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+      "inputs": 66,
+      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "eachPortableHostPassed": true,
+      "compareStatus": "success"
+    },
+    "hostEvidence": {
+      "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
+      "jobs": [
+        160503690558,
+        160503690194,
+        160503690450
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "brandDraw": {
+        "software": 5,
+        "auto": 1,
+        "highContrastSuppression": 1
+      },
+      "iconImages": 4,
+      "fullResourceBytes": 65536,
+      "fullResourceSha256": "b30012d2a102d78a3066dc406892f7447e58e3588fcbed6dc32b13a8fb71f7dd",
+      "importInventory": "3675d6118ba3c41f4c56c05620f52276ee3ba1ade72034a2f6f3f607dc665304",
+      "normalPeSha256": "72c7b5e88b733a75bd8a74a483fca33630d2b26c5d37038e4cc6b5532e01858a",
+      "canonical": {
+        "run": 51913412271,
+        "compareJob": 160504047038,
+        "bytes": 344576,
+        "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+        "inputs": 66
+      }
+    },
+    "packagingCorrection": {
+      "priorFailure": {
+        "commit": "885779ce3b0aec5654184097dd3046af52b8ba41",
+        "run": 51912648258,
+        "job": 160501258975,
+        "reason": "old exact pre-brand canonical size/hash rejected new branded baseline at regular_bytes input size"
+      },
+      "newBase": {
+        "testedCommit": "71938af776576edc2251c101da5a22fb8874e827",
+        "bytes": 344576,
+        "sha256": "2007cb36c0ed89e8ecfb2ce928b5cab0582fd75e1ebebf67a37f9dd74407cff2",
+        "run": 51913183496,
+        "builders": [
+          160502954924,
+          160502955677
+        ]
+      },
+      "preserved": "No caller-controlled pin, no broadening size cap, existing modified-base/resource denials remain. Require exact brand-resource audit in canonical and both synthetic images.",
+      "status": "PENDING_FRESH_CI",
+      "observedRuns": [
+        {
+          "id": 51913412225,
+          "name": "Architecture and workflow consistency",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51913412199,
+          "name": "Synthetic local packaging preparation",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 51913412271,
+          "name": "Reproducible preview preparation",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51913412279,
+          "name": "Host foundation and recovery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51913412195,
+          "name": "Preview resource benchmark preparation",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "priorIconEvidence": {
+      "sourceWebp": "assets/branding/thermion-logo.webp",
+      "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+      "derivativePath": "assets/branding/thermion-logo.ico",
+      "derivativeBytes": 19633,
+      "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
+      "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
+      "transform": {
+        "tool": "Pillow 12.3.0",
+        "cropBox": [
+          254,
+          96,
+          1000,
+          842
+        ],
+        "sourceMode": "RGB",
+        "resampling": "LANCZOS",
+        "sizes": [
+          16,
+          32,
+          48,
+          64
+        ],
+        "format": "ICO with four RGBA PNG images; original untouched"
+      },
+      "native": {
+        "groupId": 101,
+        "language": 0,
+        "windowClass": "LoadIconW shared handle",
+        "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
+        "runtimeDecoder": false
+      },
+      "importChange": {
+        "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+        "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+        "added": "user32.dll LoadIconW",
+        "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
+      },
+      "formalAdmission": false,
+      "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
+      "observedRuns": [
+        {
+          "id": 51912648630,
+          "name": "Host foundation and recovery",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 51912648400,
+          "name": "Preview resource benchmark preparation",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 51912648258,
+          "name": "Synthetic local packaging preparation",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 51912648254,
+          "name": "Architecture and workflow consistency",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51912648528,
+          "name": "Reproducible preview preparation",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "repositoryTreeIdentityVerified": true,
+      "hostEvidence": {
+        "testedCommit": "885779ce3b0aec5654184097dd3046af52b8ba41",
+        "regressionPassed": 68,
+        "iconPe": "PASS 4/4 exact images",
+        "importInventory": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+        "windowsJob": 160501260167,
+        "linuxJob": 160501260506,
+        "sanitizerJob": 160501260523,
+        "canonicalRepro": {
+          "run": 51912648528,
+          "compareJob": 160501573646,
+          "bytes": 278528,
+          "sha256": "61df350ecaa55c198b7f88ca052cd08cd20e463a91f60a0ef4867bef3731db1d",
+          "inputs": 65
+        }
+      },
+      "priorObservedRuns": [
+        {
+          "id": 51912648630,
+          "conclusion": "success"
+        },
+        {
+          "id": 51912648254,
+          "conclusion": "success"
+        },
+        {
+          "id": 51912648528,
+          "conclusion": "success"
+        },
+        {
+          "id": 51912648400,
+          "conclusion": "success"
+        },
+        {
+          "id": 51912648258,
+          "conclusion": "failure"
+        }
+      ],
+      "performance": {
+        "run": 51912648400,
+        "job": 160501259746,
+        "samples": 126,
+        "maxIdlePrivateBytes": 18497536,
+        "peakPrivateBytes": 21319680,
+        "startupMaxMs": 179.951,
+        "largeReviewMaxMs": 127.088,
+        "idleCpuMax": 0,
+        "budgetsPassed": 3
+      }
+    },
+    "status": "PASS_SCOPED_FULL_BRAND_AND_SYNTHETIC_PACKAGING",
+    "testedCommit": "1822404f6f1ca2c86f363dc197ac3b2f8a02bf59",
+    "runs": [
+      {
+        "id": 51913412195,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412199,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412225,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412271,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51913412279,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "performance": {
+      "run": 51913412195,
+      "job": 160503690286,
+      "artifact": 17897789014,
+      "archiveSha256": "5d65f839beabb8fd8787961c6290bdf97c9a240e4e751182b27f564cf50b0b17",
+      "samples": 126,
+      "maxIdlePrivateBytes": 17920000,
+      "peakPrivateBytes": 21438464,
+      "startupMaxMs": 185.302,
+      "largeReviewMaxMs": 128.167,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "run": 51913412199,
+      "job": 160503689952,
+      "artifact": 17899030909,
+      "archiveSha256": "4a52ab6b46e8c752c7fc07662eee2b261fe27816dbb64843e9b45681e5923ab0",
+      "bytes": 1716736,
+      "sha256": "be5c22e28225e44981c71116fb5b81f9ad40feea6f82c51e954d87cdbf44a2f2",
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "denials": 20,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18227200,
+      "peakPrivateBytes": 21413888,
+      "startupMaxMs": 180.287,
+      "largeReviewMaxMs": 126.593,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReceiptReview": "Actual downloaded archives SHA256 and CRC matched, all six trial identities, 12 idle windows, 252 samples, summary maxima and synthetic role totals rechecked locally. No raw factory inputs."
+  },
+  "stubToolchainSourceNoticeReview": {
+    "scope": "Reference-only source release configuration and selected license documents; does not prove installed file byte equivalence or full rights",
+    "crosstool": {
+      "tag": "esp-15.1.0_20250607",
+      "commit": "c66afa6eb0e370890d1bccafeae68b65deb2e9c1",
+      "config": "samples/riscv32-esp-elf/crosstool.config",
+      "blob": "d1921820a811fee9c31e5c6c4c98d2236c7d2a6e",
+      "declaredGcc": "15.1.0 esp-15.1.0_20250607",
+      "declaredNewlib": "4.5.0 esp-4.5.0_20250607",
+      "declaredPicolibc": "esp-1.8.10_20250607",
+      "declaredBinutils": "esp-2.44.50_20250607",
+      "revisionFieldsEmpty": true
+    },
+    "gcc": {
+      "resolvedReference": "6d6daccab0bf68cb3567e8fcb2ba63dca140cec7",
+      "copyingRuntimeBlob": "e1b3c69c179dfaff5744ea4bf853e6b0d90c9ef9",
+      "copying3Blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "selectedHeaders": [
+        {
+          "path": "gcc/ginclude/stdbool.h",
+          "blob": "02ae68546144ab02a098a10f748338eaf9044ae2"
+        },
+        {
+          "path": "gcc/ginclude/stddef.h",
+          "blob": "bacf24d2425c5c956c3ae4b53d6385188b0c443a"
+        }
+      ],
+      "notice": "GPLv3 with GCC Runtime Library Exception explicitly declared in both reviewed headers; eligible compilation and applicable file terms required; compiler itself distinct from output"
+    },
+    "newlib": {
+      "resolvedReference": "67537d91e601c40e2b52b9b865518abb7eecc85b",
+      "copyingNewlibBlob": "9a2680d0995d02d568346a7636aa461eabb5007f",
+      "copyingLibglossBlob": "7eed3ab2972fc8c54bbb3cd845603b28a2c47b4f",
+      "selectedStdintBlob": "4abdacb9f2f844159009a21c416838e2f75c7d4d",
+      "notice": "Collection of file-specific terms with default BSD terms where no other notice applies. Selected stdint.h separate permission notice; not a blanket single-license declaration."
+    },
+    "limitations": [
+      "Resolved public ref today, not cryptographic attestation of archived toolchain build; config revision fields empty",
+      "Exact installed-header-to-source byte matching not completed; batched connector limit encountered",
+      "Generated header and linker provenance, complete per-file and linked object obligations remain open",
+      "No product stub import, execution, release or legal clearance"
+    ],
+    "formalAdmission": false
   }
 }
