@@ -3,7 +3,7 @@
   "task": "P06-05",
   "scope": "PREPARATION_ONLY_NOT_FORMAL_ACCEPTANCE",
   "status": "OPEN",
-  "reviewedHead": "180d800c7131c89d4f7b13b478f8ccf4e5217178",
+  "reviewedHead": "246c3cbcb7efff81a40d331256adc844453774e0",
   "baseline": {
     "testedCommit": "9efe6fefd4e005cf39a0828f2874335d1fea5fbe",
     "workflows": [
@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "F044 producer-specific envelope admission requires verified wire profile and local sample/configuration evidence; retain structure-only status. External clean-client, logo, security and rights conditions remain open; avoid repeated unchanged hosted runs.",
+  "nextAction": "F021 exact release tag/root-license identities recorded; linked-object/payload provenance and capability qualification still required. F044 producer profile, clean client, logo, security and rights remain open. No repetitive unchanged tests.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -1025,5 +1025,68 @@
       "syntheticRolesVerified": 5,
       "documentationDesignRun": 51908367081
     }
+  },
+  "stubReleaseSourceReview": {
+    "scope": "F021 reference-only release provenance and license evidence; no code import, execution or admission",
+    "tag": "v2.2.0",
+    "tagObject": "b9740bfe9d72c449c18b4ef88c071cd6f78ff1c6",
+    "tagVerificationReported": false,
+    "tagCommit": "7eb09614639193a69d17446ce15c001f9a186a2d",
+    "tagTree": "7928d1d0453e8bd422b6243fa9613e226b183759",
+    "registeredResearchCommit": "8681bcbb97cbaff32e4b9147fd2ba59a71252e63",
+    "comparison": {
+      "tagBehindResearchCommit": 1,
+      "tagAhead": 0
+    },
+    "release": {
+      "id": 484988631,
+      "asset": 891010874,
+      "bytes": 10652,
+      "reportedSha256": "f7a743c914f8c79e59f2aa5d534f34216129ef7006d710986390017ad2c3923d",
+      "previousContainerDigestVerified": true
+    },
+    "license": {
+      "rootDeclared": "Apache-2.0 OR MIT",
+      "mitBlob": "73068b768c59810784f26b00b6e1f5caed4aade8",
+      "apacheBlob": "d11f8e7ae81a61d117dcb9624240250778f1af93",
+      "linkedStubLibCommit": "a42b0902a4bd19727fb5337268daa84735dcae7b",
+      "linkedStubLibRootLicenseBlobsMatch": true,
+      "testSubmodules": [
+        {
+          "name": "CMock",
+          "commit": "94dcd39765859fb681d500307bbe1b5da4851df2"
+        },
+        {
+          "name": "Unity",
+          "commit": "36e9b197ec3c36951ec6abf1f57252116e04acc3"
+        }
+      ],
+      "testSubmoduleProductExclusionVerified": false
+    },
+    "buildReference": {
+      "workflowBlob": "87235ec39cbab514f69815f73e543599c92e5617",
+      "topCmakeBlob": "4bdaffdd3c1f63e10728d0515bc1268a50e7dc7a",
+      "sourceCmakeBlob": "8d1b2f692ea7788cebffa1cd357a4fdc7fd34304",
+      "stubLibCmakeBlob": "d99ab7645da7fad7e8f1d91f6d07e9514c4b8679",
+      "toolchainSetupBlob": "b55a6ac0af3ab8fe3374cbcb874334331e271421",
+      "riscvToolchainDeclared": "esp-15.1.0_20250607",
+      "observedSuccessfulUpstreamRunIds": [
+        49818162902,
+        49818162597,
+        49818154222,
+        49818154271
+      ],
+      "releaseAssetBuildAttestationVerified": false,
+      "linkedObjectInventoryVerified": false
+    },
+    "remaining": [
+      "Decoded payload and fixed layout identity",
+      "Exact release build/toolchain and linked-object provenance",
+      "File-specific and transitive notices and redistribution rights",
+      "Plugin inventory and capability exclusion; no arbitrary RAM code",
+      "Actual qualified dual-engine evidence"
+    ],
+    "decision": "Keep reference-only and stub_admitted=false. Preserve original S03 research identity; separate release tag identity. No formal feature or gate claim.",
+    "status": "REFERENCE_TAG_AND_ROOT_LICENSE_IDENTITIES_VERIFIED"
   }
 }
