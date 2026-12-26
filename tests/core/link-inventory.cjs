@@ -5,7 +5,7 @@ const fs=require("node:fs");
 function parseMap(raw){
     if(typeof raw!=="string"||!raw.length||raw.length>8*1024*1024||raw.includes("\0"))throw Error("Map size or encoding");
     const pairs=new Map();
-    let started=false,ended=false,publicRows=0,archiveRows=0,otherRows=0,linkerDefinedRows=0;
+    let started=false,ended=false,publicRows=0,archiveRows=0,otherRows=0,linkerDefinedRows=0,absoluteRows=0;
     function leaf(v,ext){
         const name=v.split(/[\\/]/).pop();
         if(!name||name.length>240||!/^[A-Za-z0-9_.$@+-]+$/.test(name)||!ext.test(name))throw Error("Unrecognized map origin");
@@ -26,6 +26,7 @@ function parseMap(raw){
         // MSVC MAP uses this exact pseudo-origin for linker-created symbols.
         // It is not an object or library, and must not be counted as one.
         if(origin.toLowerCase()==="<linker-defined>"){++linkerDefinedRows;++otherRows;continue;}
+        if(origin.toLowerCase()==="<absolute>"){++absoluteRows;++otherRows;continue;}
         if(/^\*(?:ABS|UND|IMPORT|LINKER)\*$/i.test(origin)){++otherRows;continue;}
         // Archive names in MAP commonly omit .lib; normalize that suffix.
         // Drive-colon in a standalone path is not an archive separator.
@@ -50,12 +51,13 @@ function parseMap(raw){
     const members=[...pairs.values()].sort((a,b)=>a.library===b.library?(a.member<b.member?-1:a.member>b.member?1:0):(a.library<b.library?-1:1));
     const archives=[...new Set(members.map(x=>x.library))];
     if(!archives.includes("thermion_win32_ui.lib")||!archives.includes("libcmt.lib"))throw Error("Expected project and static CRT map origins absent");
-    return {method:"MSVC_MAP_PUBLIC_SYMBOL_ORIGINS",publicRows,archiveRows,otherRows,linkerDefinedRows,uniquePairs:members.length,archives,members};
+    return {method:"MSVC_MAP_PUBLIC_SYMBOL_ORIGINS",publicRows,archiveRows,otherRows,linkerDefinedRows,absoluteRows,uniquePairs:members.length,archives,members};
 }
 function selfTest(){
     const header=" Address Publics by Value Rva+Base Lib:Object";
     const end=" entry point at 0001:00000000";
     const rows=[
+      " 0000:00000000 fake_absolute 0000000000000000 <absolute>",
       " 0001:00000000 fake_main 0000000140001000 f main.cpp.obj",
       " 0001:00000010 fake_crt 0000000140001010 f libcmt:exe_main.obj",
       " 0001:00000020 fake_ui 0000000140001020 f i thermion_win32_ui.lib:window.cpp.obj",
@@ -67,8 +69,8 @@ function selfTest(){
     ];
     const valid=[header,...rows,end," Static symbols"," ignored"].join("\n");
     const x=parseMap(valid);
-    if(x.publicRows!==8||x.archiveRows!==4||x.otherRows!==4||x.linkerDefinedRows!==1||x.uniquePairs!==3||x.members.find(v=>v.library==="libcmt.lib").publicSymbols!==2||JSON.stringify(x).includes("fake_")||JSON.stringify(x).includes("Build"))throw Error("Positive map fixture");
-    const bad=["",valid.replace(header,""),valid.replace(end,""),valid.replace(header,header+"\n"+header),valid.replace("libcmt:exe_main.obj","libcmt:private file.obj"),valid.replace("window.cpp.obj","window.txt"),valid.replace(/libcmt/g,"other"),valid.replace(/thermion_win32_ui/g,"other"),[header,rows[0],end].join("\n"),valid.replace(rows[1],"broken row"),valid+"\0",valid.replace("<linker-defined>","<unknown-origin>"),valid.replace("<linker-defined>","<linker-defined> extra.obj")];
+    if(x.publicRows!==9||x.archiveRows!==4||x.otherRows!==5||x.linkerDefinedRows!==1||x.absoluteRows!==1||x.uniquePairs!==3||x.members.find(v=>v.library==="libcmt.lib").publicSymbols!==2||JSON.stringify(x).includes("fake_")||JSON.stringify(x).includes("Build"))throw Error("Positive map fixture");
+    const bad=["",valid.replace(header,""),valid.replace(end,""),valid.replace(header,header+"\n"+header),valid.replace("libcmt:exe_main.obj","libcmt:private file.obj"),valid.replace("window.cpp.obj","window.txt"),valid.replace(/libcmt/g,"other"),valid.replace(/thermion_win32_ui/g,"other"),[header,rows[1],end].join("\n"),valid.replace(rows[2],"broken row"),valid+"\0",valid.replace("<linker-defined>","<unknown-origin>"),valid.replace("<linker-defined>","<linker-defined> extra.obj"),valid.replace("<absolute>","<absolutex>"),valid.replace("<absolute>","<absolute> extra.obj")];
     let denied=0;
     for(const input of bad){let rejected=false;try{parseMap(input)}catch{rejected=true}if(!rejected)throw Error("Map negative fixture survived");++denied}
     return denied;
