@@ -2,7 +2,8 @@
 #include <algorithm>
 namespace thermion::ui {
 namespace {
-constexpr UINT32 background=0x171c23,foreground=0xe9eef2,unknown=0x626a74,planned=0xe5a94d,retained=0x527f88;
+// Brand samples from the approved original WebP; safety map colors stay unchanged.
+constexpr UINT32 background=0x070d14,foreground=0xebeaef,brand_accent=0x00ecf5,unknown=0x626a74,planned=0xe5a94d,retained=0x527f88;
 UINT32 color(p::d::Mark m)noexcept{
     return m==p::d::Mark::planned_write?planned:m==p::d::Mark::expected_retained?retained:unknown;
 }
@@ -77,7 +78,9 @@ void Renderer::draw(HWND hwnd,HDC dc,UINT dpi,const p::View& v,bool high_contras
     target_->BeginDraw();target_->Clear(D2D1::ColorF(background));
     brush_->SetColor(D2D1::ColorF(foreground));
     const auto title=heading(v),state=phase(v);
+    brush_->SetColor(D2D1::ColorF(brand_accent));
     target_->DrawText(title.data(),static_cast<UINT32>(title.size()),format_.Get(),D2D1::RectF(20,18,width-188,56),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    brush_->SetColor(D2D1::ColorF(foreground));
     target_->DrawText(state.data(),static_cast<UINT32>(state.size()),format_.Get(),D2D1::RectF(20,62,width-188,152),brush_.Get(),D2D1_DRAW_TEXT_OPTIONS_CLIP);
     const float start=width-178.0f;
     for(std::size_t i=0;i<v.map.marks.size();++i){

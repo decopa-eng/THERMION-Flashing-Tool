@@ -223,6 +223,24 @@ if(WIN32)
   target_compile_definitions(thermion_preview PRIVATE UNICODE _UNICODE WINVER=0x0A00 _WIN32_WINNT=0x0A00)
   set_target_properties(thermion_preview PROPERTIES CXX_EXTENSIONS OFF MSVC_RUNTIME_LIBRARY "MultiThreaded" OUTPUT_NAME "THERMION-Offline-Preview")
   target_compile_options(thermion_preview PRIVATE /W4 /WX /EHsc /utf-8)
+  # Owner-approved public brand derivative only; no runtime image decoder.
+  # The original WebP and this exact derived ICO are separately hash-pinned.
+  set(brand_icon "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/thermion-logo.ico")
+  file(SHA256 "${brand_icon}" brand_digest)
+  if(NOT brand_digest STREQUAL "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb")
+    message(FATAL_ERROR "Unexpected approved brand icon identity")
+  endif()
+  find_program(THERMION_RESOURCE_COMPILER NAMES rc.exe REQUIRED)
+  set(brand_dir "${CMAKE_CURRENT_BINARY_DIR}/brand-resource")
+  file(MAKE_DIRECTORY "${brand_dir}")
+  file(WRITE "${brand_dir}/brand.rc" "LANGUAGE 0, 0\n101 ICON \"${brand_icon}\"\n")
+  add_custom_command(OUTPUT "${brand_dir}/brand.res"
+    COMMAND "${THERMION_RESOURCE_COMPILER}" /nologo /fo "${brand_dir}/brand.res" "${brand_dir}/brand.rc"
+    DEPENDS "${brand_dir}/brand.rc" "${brand_icon}"
+    VERBATIM)
+  set_source_files_properties("${brand_dir}/brand.res" PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+  target_sources(thermion_preview PRIVATE "${brand_dir}/brand.res")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${brand_icon}")
   if(THERMION_SYNTHETIC_RESOURCE_TEST)
     # Compile generated, deterministic non-firmware resource with admitted SDK.
     # No caller-provided payload path and no post-link mutation.

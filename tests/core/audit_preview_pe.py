@@ -15,7 +15,8 @@ DLLS = frozenset(("comdlg32.dll", "d2d1.dll", "dwrite.dll", "gdi32.dll",
 ORDINALS = frozenset((("d2d1.dll", 1),))
 # Reviewed normal preview artifacts 17892970225 and 17892224285.
 # Case-normalized DLL, exact symbol; sort without deduplicating.
-INVENTORY_SHA256 = "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75"
+# Prior verified inventory plus exactly USER32!LoadIconW for the fixed PE icon.
+INVENTORY_SHA256 = "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840"
 FORBIDDEN = re.compile(
     r"^(?:SetupDi|CM_Get_Device_Interface|WinUsb_|HidD_|HidP_|"
     r"WinHttp|InternetOpen|InternetConnect|HttpSendRequest|WSA|"

@@ -228,6 +228,8 @@ std::unique_ptr<Window> Window::create(Requests& r,bool software,bool offline)no
     try{
         auto s=std::make_unique<State>(r,software,offline);
         WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=State::proc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=class_name;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
+        // Shared icon from the exact approved derived PE resource; test hosts may omit it.
+        wc.hIcon=LoadIconW(wc.hInstance,MAKEINTRESOURCEW(101));wc.hIconSm=wc.hIcon;
         if(!RegisterClassExW(&wc)){
             WNDCLASSEXW existing{};existing.cbSize=sizeof(existing);
             if(GetLastError()!=ERROR_CLASS_ALREADY_EXISTS||!GetClassInfoExW(wc.hInstance,class_name,&existing)||existing.lpfnWndProc!=State::proc)return {};

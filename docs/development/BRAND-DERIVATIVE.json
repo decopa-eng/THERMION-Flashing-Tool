@@ -1,0 +1,40 @@
+{
+  "sourceWebp": "assets/branding/thermion-logo.webp",
+  "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+  "derivativePath": "assets/branding/thermion-logo.ico",
+  "derivativeBytes": 19633,
+  "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
+  "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
+  "transform": {
+    "tool": "Pillow 12.3.0",
+    "cropBox": [
+      254,
+      96,
+      1000,
+      842
+    ],
+    "sourceMode": "RGB",
+    "resampling": "LANCZOS",
+    "sizes": [
+      16,
+      32,
+      48,
+      64
+    ],
+    "format": "ICO with four RGBA PNG images; original untouched"
+  },
+  "native": {
+    "groupId": 101,
+    "language": 0,
+    "windowClass": "LoadIconW shared handle",
+    "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
+    "runtimeDecoder": false
+  },
+  "importChange": {
+    "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+    "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+    "added": "user32.dll LoadIconW",
+    "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
+  },
+  "formalAdmission": false
+}

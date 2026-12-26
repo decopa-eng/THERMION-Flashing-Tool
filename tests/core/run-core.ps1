@@ -79,10 +79,11 @@ $excluded=@(Get-ChildItem -LiteralPath $noTests -Recurse -File | Where-Object { 
 if($excluded.Count -ne 0) { throw 'T01 leaked into test-disabled build' }
 Write-Output 'SIMULATION_EXCLUSION_PASS'
 Checked python.exe @('tests/core/audit_preview_pe.py',(Join-Path $noTests 'THERMION-Offline-Preview.exe'))
+Checked python.exe @('tests/core/audit_brand_pe.py',(Join-Path $noTests 'THERMION-Offline-Preview.exe'))
 & (Join-Path $PSScriptRoot 'portable-smoke.ps1') -Exe (Join-Path $noTests 'THERMION-Offline-Preview.exe')
 if (-not $?) { throw 'Portable smoke failed' }
 
-# CI-only synthetic preview handoff. No original binaries, brand or device data.
+# CI-only offline preview: approved public brand derivative only, no private factory/device data.
 $artifact=Join-Path $env:RUNNER_TEMP 'thermion-preview-ci-artifact'
 if(Test-Path -LiteralPath $artifact){throw 'Preview artifact directory already exists'}
 New-Item -ItemType Directory -Path $artifact|Out-Null

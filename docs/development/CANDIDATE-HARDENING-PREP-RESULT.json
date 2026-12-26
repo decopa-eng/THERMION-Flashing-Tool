@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Validate exact SHA256/CRC32 candidate and preserve original logo source; continue native branding and F021 rights evidence once exact CI known.",
+  "nextAction": "Verify exact icon PE resource contents, reviewed import delta, UI regressions, reproducible build and performance on brand candidate; complete SHA256 prior five-workflow receipt. Visual approval and clean Windows 11/physical gates remain open.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -2045,6 +2045,74 @@
     "plannedDenials": 269,
     "plannedSampleContractChecks": 4,
     "limits": "Digest not authenticity, actual installed producer unknown, no symbol interpretation or physical acceptance",
+    "formalAdmission": false,
+    "hostValidation": {
+      "testedCommit": "2fe4581ce97fbc1ba633f494768ad4d673c16146",
+      "positivePerProfile": 3,
+      "denialsPerProfile": 269,
+      "sampleContractPerProfile": 4,
+      "additionalDumpExecutions": 816,
+      "totalDumpExecutions": 2028,
+      "regressionPassed": 68,
+      "jobs": [
+        {
+          "id": 160499447663,
+          "profile": "windows",
+          "passed": 24
+        },
+        {
+          "id": 160499447813,
+          "profile": "linux",
+          "passed": 22
+        },
+        {
+          "id": 160499447871,
+          "profile": "sanitizer",
+          "passed": 22
+        }
+      ],
+      "observedReproCompareJob": 160499809269,
+      "reproMarker": "2026-12-26T06:56:33.0295206Z P06_02_REPRO_PREPARATION_PASS builds=2 bytes=258560 sha256=35315967eef67a5031fa37d6d11246ed74e379ffdabe327445a207e429eed789 inputs=63 tools=7 denials=12 actual_client_runs=0"
+    }
+  },
+  "pendingBrandNativeIntegration": {
+    "sourceWebp": "assets/branding/thermion-logo.webp",
+    "sourceSha256": "76ffc6afae9880bd468cf0b9dd6aaf558922706f1e5f5e3055ca7286049934b9",
+    "derivativePath": "assets/branding/thermion-logo.ico",
+    "derivativeBytes": 19633,
+    "derivativeGitBlob": "30fd131f057b26a618cbd87d7a8ebb18a85f01e6",
+    "derivativeSha256": "bcc205e838492e632a62ebae1aad354fc6a15738c7fe83fb7fb50cb87cd990eb",
+    "transform": {
+      "tool": "Pillow 12.3.0",
+      "cropBox": [
+        254,
+        96,
+        1000,
+        842
+      ],
+      "sourceMode": "RGB",
+      "resampling": "LANCZOS",
+      "sizes": [
+        16,
+        32,
+        48,
+        64
+      ],
+      "format": "ICO with four RGBA PNG images; original untouched"
+    },
+    "native": {
+      "groupId": 101,
+      "language": 0,
+      "windowClass": "LoadIconW shared handle",
+      "theme": "derived dark_anthracite #070D14, silver #EBEAEF, turquoise #00ECF5; unchanged safety marks and system high contrast",
+      "runtimeDecoder": false
+    },
+    "importChange": {
+      "prior": "0220a0b868d272bc1d360ded07b9e5a6d7b5da64047001f3a520fc9b00b29b75",
+      "expected": "73b2264fb2ad4e1098add58be17ab542bd65111b5049a622470f972977717840",
+      "added": "user32.dll LoadIconW",
+      "method": "Recomputed from prior downloaded exact reviewed 144-symbol PE inventory plus one symbol; actual candidate import audit pending"
+    },
     "formalAdmission": false
   }
 }
