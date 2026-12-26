@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "CPU-boundary regression and shared validator revalidation closed on the exact hosted candidate. No further identical benchmark reruns warranted. P06-01 remains owner-deferred; only materially useful scoped security and rights preparation may continue. Actual client, physical and release gates cannot advance without required evidence.",
+  "nextAction": "Validate package worker retired-close correction, actual native dialog fixture, exact candidate builds and packaging identity if changed. Preserve formal taskNext P06-01 and external gates.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -7053,5 +7053,21 @@
     "limits": "Same-agent hosted and local receipt verification; no actual canonical/linked EXE bytes in receipt archives, no independent security scan, clean Windows client, actual in-flight disk cancellation latency, injected wait failure, actual vendor package, hardware or release admission. Formal gates unchanged.",
     "formalAdmission": false,
     "formalTaskNext": "P06-01"
+  },
+  "oleReentrancyFixtureRevalidation": {
+    "scope": "HOST_PREPARATION_ONLY",
+    "testedCommit": "f507b778f29470bead7f9a0ad48e13ed6a78970b",
+    "designRun": 51985570716,
+    "hostRun": 51985570763,
+    "jobs": {
+      "windows": 160731733238,
+      "linux": 160731732796,
+      "sanitizer": 160731733235
+    },
+    "conclusion": "success",
+    "windowsTests": "25/25",
+    "marker": "M19_OLE_REENTRANCY_PASS query_denial=1 release_denial=1 owned_positive=1 malformed_release=1 release_callbacks=3 no_authority=1",
+    "limits": "Synthetic IDataObject actual COM release callback on hosted Windows, not external shell, clean client, full source security or hardware acceptance.",
+    "formalAdmission": false
   }
 }

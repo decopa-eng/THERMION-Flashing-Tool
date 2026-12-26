@@ -345,8 +345,10 @@ std::optional<ImportJob> Window::take_import()noexcept{
 bool Window::finish_import(std::uint64_t ticket,IntakeOutcome outcome)noexcept{
     if(GetCurrentThreadId()!=state_->thread||!state_->hwnd)return false;
     const bool close=state_->close_requested;
+    const bool was_working=state_->mailbox->working();
     const auto result=state_->mailbox->finish(ticket,outcome);state_->refresh(true);
-    if(result&&close&&state_->offline_only&&!state_->mailbox->working()&&!state_->last.cancel_request&&!state_->last.stream_error)DestroyWindow(state_->hwnd);
+    // Matching retired completion settles the joined worker without publishing.
+    if(close&&state_->offline_only&&was_working&&!state_->mailbox->working()&&!state_->last.cancel_request&&!state_->last.stream_error)DestroyWindow(state_->hwnd);
     return result;
 }
 bool Window::submit_crash(CrashProfile profile,std::wstring_view path)noexcept{

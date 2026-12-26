@@ -63,6 +63,64 @@ std::unique_ptr<ui::Window> create(Worker& worker){
     d::Frame frame{};frame.operation=1;frame.generation=1;frame.sequence=1;
     CHECK(w->ingest(frame)==p::Update::accepted);idle(*w);return w;
 }
+// Native package selection: use the same visible filename-control contract
+// as the hosted process smoke, with no production test hook. The helper
+// thread only drives the modal dialog; Window methods stay on the UI thread.
+struct DialogSearch{HWND owner,dialog{},edit{};unsigned edits{};};
+BOOL CALLBACK find_dialog(HWND h,LPARAM param){
+    auto& q=*reinterpret_cast<DialogSearch*>(param);
+    wchar_t cls[128]{};
+    if(GetWindow(h,GW_OWNER)==q.owner&&IsWindowVisible(h)&&
+       GetClassNameW(h,cls,128)>0&&std::wstring_view(cls)==L"#32770"){
+        q.dialog=h;return FALSE;
+    }
+    return TRUE;
+}
+BOOL CALLBACK find_edit(HWND h,LPARAM param){
+    auto& q=*reinterpret_cast<DialogSearch*>(param);
+    wchar_t cls[128]{};
+    if(!IsWindowVisible(h)||!IsWindowEnabled(h)||GetClassNameW(h,cls,128)<=0||std::wstring_view(cls)!=L"Edit")return TRUE;
+    bool filename=GetDlgCtrlID(h)==0x480;
+    for(HWND parent=GetParent(h);!filename&&parent&&parent!=q.dialog;parent=GetParent(parent))
+        filename=GetDlgCtrlID(parent)==0x47c;
+    if(filename){q.edit=h;++q.edits;}
+    return TRUE;
+}
+void select_package(ui::Window& w,const fs::path& file){
+    const HWND owner=w.handle(),browse=GetDlgItem(owner,ui::browse_id);
+    const DWORD thread=GetWindowThreadProcessId(owner,nullptr);
+    CHECK(owner&&thread&&browse&&IsWindowEnabled(browse));
+    const auto path=file.wstring();
+    std::thread helper([owner,thread,path]{
+        const auto start=GetTickCount64();
+        DialogSearch q{owner};
+        while(GetTickCount64()-start<15000){
+            q.dialog=nullptr;q.edit=nullptr;q.edits=0;
+            EnumThreadWindows(thread,find_dialog,reinterpret_cast<LPARAM>(&q));
+            if(q.dialog){
+                EnumChildWindows(q.dialog,find_edit,reinterpret_cast<LPARAM>(&q));
+                if(q.edit&&q.edits==1)break;
+            }
+            Sleep(25);
+        }
+        CHECK(q.dialog&&q.edit&&q.edits==1);
+        DWORD_PTR result{};
+        CHECK(SendMessageTimeoutW(q.edit,WM_SETTEXT,0,reinterpret_cast<LPARAM>(path.c_str()),SMTO_ABORTIFHUNG,3000,&result)&&result);
+        const HWND ok=GetDlgItem(q.dialog,IDOK);
+        CHECK(ok&&PostMessageW(q.dialog,WM_COMMAND,MAKEWPARAM(IDOK,BN_CLICKED),reinterpret_cast<LPARAM>(ok)));
+    });
+    SendMessageW(owner,WM_COMMAND,MAKEWPARAM(ui::browse_id,BN_CLICKED),reinterpret_cast<LPARAM>(browse));
+    helper.join();
+    CHECK(shown(w).find(L"Review request queued")!=std::wstring::npos);
+}
+std::uint64_t start_package(Worker& worker,ui::Window& w,const fs::path& file){
+    CHECK(!worker.active());select_package(w,file);
+    auto job=w.take_import();CHECK(job);const auto ticket=job->ticket;
+    worker.start(w,std::move(*job));CHECK(worker.active());
+    CHECK(shown(w).find(L"Review pending")!=std::wstring::npos);
+    CHECK(!IsWindowEnabled(GetDlgItem(w.handle(),ui::review_id)));
+    return ticket;
+}
 std::uint64_t start(Worker& worker,ui::Window& w,const fs::path& file){
     CHECK(!worker.active());CHECK(w.submit_crash(ui::CrashProfile::elf32_riscv,file.wstring()));
     auto job=w.take_crash();CHECK(job);const auto ticket=job->ticket;
@@ -130,6 +188,46 @@ int main(){
         CHECK(in.gcount()==static_cast<std::streamsize>(actual.size()));
         CHECK(actual==original&&in.peek()==std::char_traits<char>::eof());
     }
-    CHECK(fs::remove(file)&&fs::remove(dir));CoUninitialize();
+    // Real M20 package lane and native dialog: untrusted synthetic bytes
+    // can only be reviewed, never admitted. Retire an active generation
+    // after requesting close, then ensure only its matching completion settles.
+    const auto package=dir/L"synthetic.bin";
+    constexpr std::array package_bytes{std::byte{0xe9},std::byte{1},std::byte{2},std::byte{3}};
+    {
+        std::ofstream out(package,std::ios::binary|std::ios::trunc);CHECK(out);
+        out.write(reinterpret_cast<const char*>(package_bytes.data()),static_cast<std::streamsize>(package_bytes.size()));
+        out.close();CHECK(out);
+    }
+    {
+        Worker worker;auto w=create(worker);
+        ShowWindow(w->handle(),SW_SHOWNOACTIVATE);
+        const auto first=start_package(worker,*w,package);wait_finished(worker);
+        worker.complete(*w);CHECK(!worker.active());idle(*w);
+        CHECK(shown(*w).find(L"Package catalog mismatch")!=std::wstring::npos);
+        const auto retired=start_package(worker,*w,package);CHECK(retired!=first);wait_finished(worker);
+        const HWND h=w->handle();SendMessageW(h,WM_CLOSE,0,0);SendMessageW(h,WM_CLOSE,0,0);
+        CHECK(w->handle()==h&&worker.active());
+        d::Frame fresh{};fresh.operation=2;fresh.generation=2;fresh.sequence=1;
+        CHECK(w->ingest(fresh)==p::Update::accepted);
+        CHECK(shown(*w).find(L"Request retired")!=std::wstring::npos);
+        CHECK(!w->finish_import(first,ui::IntakeOutcome::content_match));
+        CHECK(w->handle()==h&&worker.active());
+        CHECK(!IsWindowEnabled(GetDlgItem(h,ui::review_id)));
+        worker.complete(*w);CHECK(!worker.active()&&!w->handle());
+        w.reset();
+        w=create(worker);ShowWindow(w->handle(),SW_SHOWNOACTIVATE);
+        (void)start_package(worker,*w,package);wait_finished(worker);
+        SendMessageW(w->handle(),WM_CLOSE,0,0);
+        CHECK(w->handle()&&worker.active());
+        worker.complete(*w);CHECK(!worker.active()&&!w->handle());
+    }
+    {
+        std::array<std::byte,4> actual{};
+        std::ifstream in(package,std::ios::binary);CHECK(in);
+        in.read(reinterpret_cast<char*>(actual.data()),static_cast<std::streamsize>(actual.size()));
+        CHECK(in.gcount()==static_cast<std::streamsize>(actual.size())&&actual==package_bytes&&in.peek()==std::char_traits<char>::eof());
+    }
+    CHECK(fs::remove(package)&&fs::remove(file)&&fs::remove(dir));CoUninitialize();
+    std::cout<<"M20_PACKAGE_WORKER_PASS native_dialog=3 catalog_denial=1 stale_denial=1 retired_close=1 current_close=1 immutable=1 no_authority=1\n";
     std::cout<<"M20_ACTUAL_WORKER_PASS positive=2 late_cancel=1 early_cancel=1 stale_denial=1 close_join=1 discard=1 idempotent=1 immutable=1 no_device_authority=1\n";
 }
