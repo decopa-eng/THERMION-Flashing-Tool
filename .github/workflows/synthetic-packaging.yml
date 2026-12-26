@@ -6,6 +6,7 @@ on:
       - 'tests/core/audit_preview_pe.py'
       - 'tests/core/run-repro.*'
       - 'tests/core/portable-smoke.ps1'
+      - 'tests/core/aggregate-performance.ps1'
       - 'CMakeLists.txt'
       - 'src/**'
       - 'tools/local-packaging/**'
