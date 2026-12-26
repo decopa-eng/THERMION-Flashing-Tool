@@ -1,0 +1,46 @@
+name: Synthetic local packaging preparation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/local-packaging/**'
+      - '.github/workflows/synthetic-packaging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packaging:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      REPRO_SLOT: a
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          path: canonical-source
+      - name: Exact canonical preview build and smoke
+        shell: cmd
+        working-directory: canonical-source
+        run: call tests\core\run-repro.cmd
+      - name: Synthetic embedding and actual resource readback
+        shell: pwsh
+        working-directory: canonical-source
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+          $out=Join-Path $env:RUNNER_TEMP 'thermion-synthetic-packaging'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          python tools/local-packaging/test_synthetic_package.py (Join-Path $env:RUNNER_TEMP 'thermion-repro-build/THERMION-Offline-Preview.exe') $out
+          if ($LASTEXITCODE -ne 0) { throw 'Synthetic packaging failed' }
+      - name: Packaged preview native smoke
+        shell: cmd
+        working-directory: canonical-source
+        run: call tools\local-packaging\smoke.cmd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: synthetic-packaging-receipt-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/thermion-synthetic-packaging/packaging-result.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
