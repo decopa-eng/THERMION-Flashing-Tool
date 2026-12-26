@@ -245,7 +245,7 @@
   ],
   "limitations": "No independent security certification, no complete transitive runtime or SBOM audit, no physical access, no proprietary payload, no final package or product admission. Prior host evidence applies to the exact named baseline, not automatically to newer commits. Revalidate after formal prerequisites.",
   "hostPreparationSubresult": "PASS_SCOPED_HOST_PREPARATION_WITH_ELF_STRUCTURE",
-  "nextAction": "Revalidate explicit synthetic packaging repin; preserve first failure. F044 model only; full resource readback/launch/budgets still required.",
+  "nextAction": "F044 model projection and exact packaging repin complete. Public preview factory-only remains unchanged; actual producer/device, explicit local crash file workflow, semantic diagnosis, stub rights/provider, full security scan and formal gates remain open. Continue only material new defects or evidence.",
   "rightsReview": {
     "scope": "OFFICIAL_SOURCE_REVIEW_NOT_ENTITLEMENT",
     "status": "OPEN",
@@ -418,10 +418,13 @@
     "limits": "Preview benchmark does not exercise the backup model or establish physical backup throughput; synthetic tests establish only the documented model contract. No native provider, clean client or formal admission."
   },
   "latestScopedCandidate": {
-    "testedCommit": "ce2e32c85812149a20e748d4223780b8fa1fabba",
-    "workflowsPassed": 5,
+    "testedCommit": "8e0bd15fe42d6f4035f6da7045308fa537ed0529",
+    "workflowsPassed": 4,
     "workflowsTotal": 5,
-    "reference": "featureReview20261226Revalidation",
+    "packagingCorrectionCommit": "a53549fbb3a413f485f2b51082fb4af2f1df8648",
+    "correctionWorkflowsPassed": 2,
+    "correctionWorkflowsTotal": 2,
+    "reference": "crashDisplayProjectionRevalidation",
     "formalAdmission": false
   },
   "journalFixRevalidation": {
@@ -732,11 +735,11 @@
     "limits": "File-backed synthetic A1/B2 exercise; real hosted run A1/B1. Earlier Status timeout cause unknown. Prior benchmark/packaging results retain their exact commit identity, not new runs. No native storage, physical operation, independent review or formal admission."
   },
   "latestScopedCiRefinement": {
-    "testedCommit": "ce2e32c85812149a20e748d4223780b8fa1fabba",
-    "reference": "featureReview20261226Revalidation",
-    "workflowsPassed": 5,
-    "workflowsTotal": 5,
-    "productionSourceDelta": "M07 explicit availability/ROM guard and M15 aggregate dump summary and cancellation; no native provider or UI integration"
+    "testedCommit": "a53549fbb3a413f485f2b51082fb4af2f1df8648",
+    "reference": "crashDisplayProjectionRevalidation",
+    "workflowsPassed": 2,
+    "workflowsTotal": 2,
+    "productionSourceDelta": "none in repin; prior F044 model projection and native rendering"
   },
   "liveMixedAttemptRevalidation": {
     "scope": "Targeted hosted CI rerun for new mixed-attempt evidence, no source changes or artificial failure",
@@ -5455,7 +5458,7 @@
     },
     "localReview": "Actual downloaded archives checked using Python SHA256 and zipfile.testzip; six trial identities, exit/isolation fields, 12 windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, budget flags, five linked role byte totals and non-admission flags checked. 252 raw samples. No new screenshot pixel or payload body regeneration claim."
   },
-  "pendingCrashDisplayProjection": {
+  "crashDisplayProjectionRevalidation": {
     "scope": "F044 M15/M17/M18 and Win32 descriptive model-only projection; no public preview input widening",
     "priorDesignRun": 51953044737,
     "change": "Typed aggregate states, shared bounded shape validation, explicit offline frame, immutable until review close, failure counters zero, bilingual native text and offline-only rejection",
@@ -5504,6 +5507,115 @@
         "correction": "Explicitly repin both sizes and SHA256s based on matching independent canonical builders and two static-audited clean linked builds; retain all identity denials, require full new packaging verification",
         "formalAdmission": false
       }
-    }
+    },
+    "status": "PASS_SCOPED_F044_DISPLAY_AND_EXACT_PACKAGING_REPIN",
+    "productionTestedCommit": "8e0bd15fe42d6f4035f6da7045308fa537ed0529",
+    "packagingTestedCommit": "a53549fbb3a413f485f2b51082fb4af2f1df8648",
+    "productionRuns": [
+      {
+        "id": 51953440586,
+        "name": "Preview resource benchmark preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51953440521,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51953440492,
+        "name": "Reproducible preview preparation",
+        "conclusion": "success"
+      },
+      {
+        "id": 51953440520,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "failure"
+      },
+      {
+        "id": 51953440493,
+        "name": "Host foundation and recovery",
+        "conclusion": "success"
+      }
+    ],
+    "correctionRuns": [
+      {
+        "id": 51954006230,
+        "name": "Architecture and workflow consistency",
+        "conclusion": "success"
+      },
+      {
+        "id": 51954006201,
+        "name": "Synthetic local packaging preparation",
+        "conclusion": "success"
+      }
+    ],
+    "host": {
+      "jobs": [
+        160630243573,
+        160630243522,
+        160630243225
+      ],
+      "passed": [
+        24,
+        22,
+        22
+      ],
+      "total": 68,
+      "projectionExecutions": 21,
+      "presentationExecutions": 51,
+      "nativeLanguages": 2,
+      "nativeRetirement": 1,
+      "offlineOnlyDenial": 1
+    },
+    "canonical": {
+      "bytes": 348672,
+      "sha256": "f530cf703c54a14323ccaf825a4671fee9c99e638c8751e7151986a55d6e1a34",
+      "compareJob": 160630601571,
+      "inputs": 66,
+      "tools": 7
+    },
+    "normal": {
+      "sha256": "7d74fb9702d745a281434ff6757d7186394074e5fdac04bcfebbdb3974e6f123",
+      "runtimeFlags": {
+        "dep": 3,
+        "permanent": 1,
+        "aslr": 5,
+        "cfg": 1
+      }
+    },
+    "linked": {
+      "bytes": 1720832,
+      "sha256": "5aa77697739d60d45fa47f8abc9056d6fa9d939357470c5d6fce283e69cd79ae",
+      "identical": 2,
+      "roles": 5,
+      "resourceBytes": 1371804,
+      "negativeCases": 24
+    },
+    "performance": {
+      "artifact": 17914256533,
+      "archiveSha256": "5827c5a05ca5ae3ee483fa44f0c57792916c69e055ec6bbfbb0ec2a06cda4fa0",
+      "bytes": 3175,
+      "samples": 126,
+      "maxIdlePrivateBytes": 17989632,
+      "peakPrivateBytes": 21372928,
+      "startupMaxMs": 173.31,
+      "largeReviewMaxMs": 122.972,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "packaging": {
+      "artifact": 17914272212,
+      "archiveSha256": "c4dd257aa250625d39aa394921d0778a5bb40857ec27d87f3e16af4a199973c3",
+      "bytes": 4525,
+      "samples": 126,
+      "maxIdlePrivateBytes": 18395136,
+      "peakPrivateBytes": 22216704,
+      "startupMaxMs": 167.432,
+      "largeReviewMaxMs": 123.343,
+      "idleCpuMax": 0,
+      "budgetsPassed": 3
+    },
+    "localReview": "Actual downloaded archives independently checked via Python SHA256 and ZIP CRC; all six trial identities and exit/isolation fields, 12 windows of 21 samples, per-window private maxima and CPU ratios, aggregate idle/peak/startup/last-review maxima, recorded budget flags and non-admission flags checked. Additionally regenerated all five deterministic synthetic bodies, verified their digests and reconstructed complete resource digest and byte count against receipt. No independent local EXE resource extraction or screenshot pixel review claimed."
   }
 }
