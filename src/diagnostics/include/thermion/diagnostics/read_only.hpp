@@ -44,6 +44,14 @@ inline constexpr std::size_t dump_segment_cap=128,dump_note_cap=4096;
 // Explicit separate v5.3.5 ESP32-C3 ELF+SHA-256 profile. The digest covers
 // the declared header, ELF and zero padding; it does not authenticate origin.
 [[nodiscard]] DumpStatus inspect_esp_idf_v535_sha256_dump(std::span<const std::byte>,const core::CancellationToken&)noexcept;
+// Explicit caller-selected profile: never guess a producer or scan for magic.
+// Aggregate counts only; unsuccessful/cancelled results expose zero counters.
+enum class DumpProfile : std::uint8_t { elf32_riscv, esp_idf_v535_crc32, esp_idf_v535_sha256 };
+struct DumpSummary {
+    DumpStatus status{DumpStatus::unsupported};
+    std::uint32_t load_segments{},note_segments{},notes{},load_file_bytes{},elf_bytes{},padding_bytes{},declared_bytes{};
+};
+[[nodiscard]] DumpSummary summarize_crash_dump(std::span<const std::byte>,DumpProfile,const core::CancellationToken&)noexcept;
 enum class Consistency : std::uint8_t { consistent_samples,different_samples };
 struct FlashReadReport {Consistency result;backup::Comparison comparison;};
 // Two distinct full records from the same qualified identity, not an

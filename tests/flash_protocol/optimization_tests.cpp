@@ -41,6 +41,28 @@ int main(int argc,char** argv){
         Negotiation stub;reject(stub.begin(Engine::stub,f,1,1,0,100,token),Error::denied);
     }
     static_assert(!stub_admitted);
+    static_assert(availability(Engine::rom)==EngineAvailability::rom_host_model_only);
+    static_assert(availability(Engine::stub)==EngineAvailability::stub_reference_only);
+    static_assert(availability(static_cast<Engine>(99))==EngineAvailability::unsupported);
+    unsigned extra_denials=0;
+    {Negotiation n;reject(n.begin(static_cast<Engine>(99),yes,1,0,0,10,token),Error::denied);++extra_denials;}
+    for(unsigned i=0;i<5;++i){
+        auto f=yes;Evidence* fields[]{&f.security,&f.geometry,&f.identity,&f.isolation,&f.link_profile};
+        *fields[i]=static_cast<Evidence>(99);Negotiation n;
+        reject(n.begin(Engine::rom,f,1,0,0,10,token),Error::denied);++extra_denials;
+    }
+    for(const auto duration:{core::Tick{0},core::Tick{10000001}}){
+        Negotiation n;reject(n.begin(Engine::rom,yes,1,0,0,duration,token),Error::invalid);++extra_denials;
+    }
+    {Negotiation n;auto p=n.begin(Engine::rom,yes,1,0,0,10000000,token);CHECK(p);
+     CHECK(n.confirm(*p,1,Evidence::yes,Evidence::yes,9999999));}
+    for(const bool reply_bad:{false,true}){
+        Negotiation n;auto p=n.begin(Engine::rom,yes,1,0,0,10,token);CHECK(p);
+        reject(n.confirm(*p,1,reply_bad?static_cast<Evidence>(99):Evidence::yes,
+            reply_bad?Evidence::yes:static_cast<Evidence>(99),1),Error::denied);++extra_denials;
+    }
+    CHECK(extra_denials==10);
+    std::cout<<"F021_CAPABILITY_MATRIX_PASS rom_model=1 stub_reference=1 unsupported=1 boundary_positive=1 denials="<<extra_denials<<"\n";
     for(unsigned rate=0;rate<rates.size();++rate)for(unsigned a=0;a<3;++a)for(unsigned b=0;b<3;++b){
         Negotiation n;auto p=n.begin(Engine::rom,yes,7,rate,0,10,token);CHECK(p);
         auto r=n.confirm(*p,7,static_cast<Evidence>(a),static_cast<Evidence>(b),1);

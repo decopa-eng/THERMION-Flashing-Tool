@@ -293,6 +293,49 @@ void dump_max_envelope_checks(const c::CancellationToken& token){
     CHECK(positive==4&&denials==6);
     std::cout<<"F044_MAX_ENVELOPE_PASS positive="<<positive<<" denials="<<denials<<"\n";
 }
+void dump_summary_checks(const c::CancellationToken& token){
+    using S=d::DumpStatus;using P=d::DumpProfile;
+    const auto empty_counts=[](const d::DumpSummary& s){
+        return !s.load_segments&&!s.note_segments&&!s.notes&&!s.load_file_bytes&&!s.elf_bytes&&!s.padding_bytes&&!s.declared_bytes;
+    };
+    const auto elf=core_fixture();
+    const auto verify=[&](const d::DumpSummary& s,S expected,std::uint32_t declared,std::uint32_t padding){
+        CHECK(s.status==expected&&s.load_segments==1&&s.note_segments==1&&s.notes==1&&
+              s.load_file_bytes==4&&s.elf_bytes==140&&s.padding_bytes==padding&&s.declared_bytes==declared);
+    };
+    verify(d::summarize_crash_dump(elf,P::elf32_riscv,token),S::elf32_riscv_structure_only,140,0);
+    auto multi=bounded_core(2,2048,2048);
+    const auto m=d::summarize_crash_dump(multi,P::elf32_riscv,token);
+    CHECK(m.status==S::elf32_riscv_structure_only&&m.load_segments==2&&m.note_segments==2&&m.notes==4096&&m.load_file_bytes==8&&m.elf_bytes==multi.size()&&m.padding_bytes==0&&m.declared_bytes==multi.size());
+    std::vector<std::byte> crc(196);fixture_put(crc,0,196);fixture_put(crc,4,0x00050102u);fixture_put(crc,20,101);
+    std::copy(elf.begin(),elf.end(),crc.begin()+24);fixture_put(crc,192,0x3b858dc9u);
+    verify(d::summarize_crash_dump(crc,P::esp_idf_v535_crc32,token),S::esp_idf_crc32_structure_only,196,28);
+    std::vector<std::byte> sha(224);fixture_put(sha,0,224);fixture_put(sha,4,0x00050103u);fixture_put(sha,20,101);
+    std::copy(elf.begin(),elf.end(),sha.begin()+24);
+    const auto digest=digest_fixture("b50dfba2b24937e25ba84b228bf193c91d5a56cf14a67087364dec5c7b2cb122");
+    std::copy(digest.begin(),digest.end(),sha.begin()+192);
+    sha.resize(4096,std::byte{0xff});
+    verify(d::summarize_crash_dump(sha,P::esp_idf_v535_sha256,token),S::esp_idf_sha256_structure_only,224,28);
+    unsigned denials=0;
+    const auto reject=[&](std::span<const std::byte> data,P profile,S expected,const c::CancellationToken& t){
+        const auto result=d::summarize_crash_dump(data,profile,t);
+        CHECK(result.status==expected&&empty_counts(result));++denials;
+    };
+    reject({},P::elf32_riscv,S::empty,token);
+    reject(elf,static_cast<P>(255),S::unsupported,token);
+    reject(elf,P::esp_idf_v535_crc32,S::unsupported,token);
+    reject(crc,P::esp_idf_v535_sha256,S::unsupported,token);
+    reject(std::span(elf).first(139),P::elf32_riscv,S::malformed,token);
+    auto bad=elf;fixture_put(bad,124,0xffffffffu);reject(bad,P::elf32_riscv,S::malformed,token);
+    crc[160]^=std::byte{1};reject(crc,P::esp_idf_v535_crc32,S::checksum_mismatch,token);
+    sha[192]^=std::byte{1};reject(sha,P::esp_idf_v535_sha256,S::checksum_mismatch,token);
+    auto cancelled=c::CancellationSource::create();CHECK(cancelled&&cancelled->request_cancel());
+    for(const auto profile:{P::elf32_riscv,P::esp_idf_v535_crc32,P::esp_idf_v535_sha256})
+        reject(elf,profile,S::cancelled,cancelled->token());
+    reject(elf,P::elf32_riscv,S::cancelled,c::CancellationToken{});
+    CHECK(denials==12);
+    std::cout<<"F044_SUMMARY_PASS positive=4 denials="<<denials<<" no_raw_payload=1\n";
+}
 int main(){
     auto cs=c::CancellationSource::create();CHECK(cs);const auto token=cs->token();
     constexpr std::string_view log="ESP-ROM:esp32c3-test\r\nrst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)\nESP-ROM:esp32c3-test\nESP-ROM:esp32c3-test\nGuru Meditation Error: synthetic\nCore  0 register dump:\npassword=SECRET\n";
@@ -322,6 +365,7 @@ int main(){
     dump_envelope_checks(token);
     dump_sha256_checks(token);
     dump_max_envelope_checks(token);
+    dump_summary_checks(token);
     Source src;Store a,z,y;const std::array ranges{b::Range{0,b::geometry}};
     const auto one=b::capture({src.identity,1,b::Kind::pre_operation_full,ranges},src,a,token);
     const auto two=b::capture({src.identity,2,b::Kind::pre_operation_full,ranges},src,z,token);CHECK(one&&two);

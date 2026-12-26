@@ -59,7 +59,9 @@ std::uint32_t little(std::span<const std::byte> data,std::size_t at,unsigned n)n
     for(unsigned i=0;i<n;++i)value|=std::to_integer<std::uint32_t>(data[at+i])<<(i*8u);
     return value;
 }
-DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexcept{
+DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding,
+    const core::CancellationToken* token=nullptr,DumpSummary* summary=nullptr)noexcept{
+    if(token&&token->cancelled())return DumpStatus::cancelled;
     if(data.empty())return DumpStatus::empty;
     if(data.size()>backup::geometry)return DumpStatus::too_large;
     // Narrow sectionless, little-endian ELF32 ET_CORE / EM_RISCV profile.
@@ -80,9 +82,10 @@ DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexce
     const auto table_end=table+count*ph;
     struct Range{std::size_t first,last;};
     std::array<Range,dump_segment_cap> ranges{};
-    bool load=false,note=false;
+    std::uint32_t loads=0,note_segments=0,load_bytes=0;
     std::size_t max_end=table_end,notes=0;
     for(std::size_t i=0;i<count;++i){
+        if(token&&token->cancelled())return DumpStatus::cancelled;
         const auto at=table+i*ph;
         const auto type=le(at,4),va=le(at+8,4),mem=le(at+20,4),align=le(at+28,4);
         const std::size_t off=le(at+4,4),len=le(at+16,4);
@@ -96,11 +99,12 @@ DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexce
         if(type==1){
             if(len>mem||static_cast<std::uint64_t>(va)+mem>0x100000000ULL||
                (align>1&&off%align!=va%align))return DumpStatus::malformed;
-            load=true;continue;
+            ++loads;load_bytes+=static_cast<std::uint32_t>(len);continue;
         }
         if(off%4!=0)return DumpStatus::malformed;
         std::size_t pos=off;
         while(pos<end){
+            if(token&&token->cancelled())return DumpStatus::cancelled;
             if(end-pos<12)return DumpStatus::malformed;
             if(++notes>dump_note_cap)return DumpStatus::unsupported;
             const std::size_t name=le(pos,4),desc=le(pos+4,4);
@@ -113,9 +117,9 @@ DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexce
                 pos+=padded;
             }
         }
-        note=true;
+        ++note_segments;
     }
-    if(!load||!note)return DumpStatus::unsupported;
+    if(!loads||!note_segments)return DumpStatus::unsupported;
     if(max_end!=data.size()){
         if(!flash_padding)return DumpStatus::unsupported;
         // Only the zero-fill required by the producer's 32-byte cache is allowed.
@@ -123,6 +127,12 @@ DumpStatus inspect_elf(std::span<const std::byte> data,bool flash_padding)noexce
         if(padding.size()>31||!std::all_of(padding.begin(),padding.end(),[](std::byte v){return v==std::byte{};}))
             return DumpStatus::malformed;
     }
+    if(token&&token->cancelled())return DumpStatus::cancelled;
+    // All file ranges are nonoverlapping and bounded by 4 MiB; the
+    // aggregate load size and counts therefore fit in uint32_t.
+    if(summary)*summary={DumpStatus::elf32_riscv_structure_only,loads,note_segments,
+        static_cast<std::uint32_t>(notes),load_bytes,static_cast<std::uint32_t>(max_end),
+        static_cast<std::uint32_t>(data.size()-max_end),static_cast<std::uint32_t>(data.size())};
     return DumpStatus::elf32_riscv_structure_only;
 }
 }
@@ -130,7 +140,7 @@ DumpStatus inspect_crash_dump(std::span<const std::byte> data)noexcept{
     return inspect_elf(data,false);
 }
 namespace {
-DumpStatus inspect_idf_dump(std::span<const std::byte> data,const core::CancellationToken& token,bool sha)noexcept{
+DumpStatus inspect_idf_dump(std::span<const std::byte> data,const core::CancellationToken& token,bool sha,DumpSummary* summary=nullptr)noexcept{
     constexpr std::size_t header=24,cache=32;
     const std::size_t trailer=sha?32u:4u;
     const std::uint32_t version=sha?0x00050103u:0x00050102u;
@@ -161,10 +171,14 @@ DumpStatus inspect_idf_dump(std::span<const std::byte> data,const core::Cancella
     if(token.cancelled())return DumpStatus::cancelled;
     if((crc^0xffffffffu)!=little(data,covered,4))return DumpStatus::checksum_mismatch;
     }
-    const auto status=inspect_elf(data.subspan(header,covered-header),true);
+    DumpSummary local{};
+    const auto status=inspect_elf(data.subspan(header,covered-header),true,&token,&local);
     if(token.cancelled())return DumpStatus::cancelled;
     if(status!=DumpStatus::elf32_riscv_structure_only)return status;
-    return sha?DumpStatus::esp_idf_sha256_structure_only:DumpStatus::esp_idf_crc32_structure_only;
+    local.status=sha?DumpStatus::esp_idf_sha256_structure_only:DumpStatus::esp_idf_crc32_structure_only;
+    local.declared_bytes=static_cast<std::uint32_t>(total);
+    if(summary)*summary=local;
+    return local.status;
 }
 }
 DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
@@ -172,6 +186,21 @@ DumpStatus inspect_esp_idf_v535_crc32_dump(std::span<const std::byte> data,const
 }
 DumpStatus inspect_esp_idf_v535_sha256_dump(std::span<const std::byte> data,const core::CancellationToken& token)noexcept{
     return inspect_idf_dump(data,token,true);
+}
+DumpSummary summarize_crash_dump(std::span<const std::byte> data,DumpProfile profile,const core::CancellationToken& token)noexcept{
+    if(token.cancelled())return {DumpStatus::cancelled};
+    DumpSummary out{};
+    DumpStatus status=DumpStatus::unsupported;
+    switch(profile){
+    case DumpProfile::elf32_riscv:status=inspect_elf(data,false,&token,&out);break;
+    case DumpProfile::esp_idf_v535_crc32:status=inspect_idf_dump(data,token,false,&out);break;
+    case DumpProfile::esp_idf_v535_sha256:status=inspect_idf_dump(data,token,true,&out);break;
+    default:break;
+    }
+    if(token.cancelled())return {DumpStatus::cancelled};
+    if(status!=DumpStatus::elf32_riscv_structure_only&&status!=DumpStatus::esp_idf_crc32_structure_only&&
+       status!=DumpStatus::esp_idf_sha256_structure_only)return {status};
+    return out;
 }
 backup::Result<FlashReadReport> compare_read_samples(const backup::Receipt& a,backup::StoreModel& sa,
     const backup::Receipt& b,backup::StoreModel& sb,const core::CancellationToken& t)noexcept{

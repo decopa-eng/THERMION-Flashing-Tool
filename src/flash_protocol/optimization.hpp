@@ -10,6 +10,15 @@ enum class Engine { rom, stub };
 enum class Evidence { unknown, no, yes };
 struct Facts {Evidence security{},geometry{},identity{},isolation{},link_profile{};};
 inline constexpr bool stub_admitted=false;
+// Host capability projection only: no native provider is granted authority.
+enum class EngineAvailability { rom_host_model_only, stub_reference_only, unsupported };
+[[nodiscard]] constexpr EngineAvailability availability(Engine engine)noexcept{
+    switch(engine){
+    case Engine::rom:return EngineAvailability::rom_host_model_only;
+    case Engine::stub:return EngineAvailability::stub_reference_only;
+    default:return EngineAvailability::unsupported;
+    }
+}
 inline constexpr std::array<std::uint32_t,3> rates{115200,230400,460800};
 class Proposal final{
     friend class Negotiation;
